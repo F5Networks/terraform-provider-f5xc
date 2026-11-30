@@ -25,13 +25,15 @@ To get more information about f5xc_dns_zone_record, refer:
 
 - [API documentation](https://docs.cloud.f5.com/docs-v2/api/dns-zone-rrset)
 
+> **Note:** Standalone `f5xc_dns_zone_record` resources mutate the parent DNS zone's `spec.primary.rr_set_group` on the F5 XC backend. When the parent `f5xc_dns_zone` is also managed by Terraform, omit inline record-set attributes (`rr_set_group`, `default_rr_set_group`) on `f5xc_dns_zone` and configure `lifecycle { ignore_changes = [dns_type_choice.primary.rr_set_group, dns_type_choice.primary.default_rr_set_group] }` on the parent `f5xc_dns_zone` resource (see the example below) so Terraform does not detect child records as drift or remove them on zone updates.
+
 ## Example Usage
 
 ```terraform
 # Example: Dns Zone Record - Full
 
 resource "f5xc_dns_zone" "zone" {
-  name      = "example-dns-zone-91b5rt-454000.example.com"
+  name      = "example-dns-zone-91b5rt-184000.example.com"
   namespace = "system"
 
   dns_type_choice = {
@@ -40,6 +42,13 @@ resource "f5xc_dns_zone" "zone" {
         default_soa_parameters = true
       }
     }
+  }
+
+  lifecycle {
+    ignore_changes = [
+      dns_type_choice.primary.rr_set_group,
+      dns_type_choice.primary.default_rr_set_group,
+    ]
   }
 }
 

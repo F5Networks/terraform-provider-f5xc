@@ -58,8 +58,8 @@ func (d *DataSourceF5XCAllowedDomain) Metadata(ctx context.Context, request data
 func (r *DataSourceF5XCAllowedDomain) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Allowed Domain Object defines which domains will be allowed by Client-Side Defense<br>Client-Side Defense Objects is used to configure Client-Side Defense to detect/mitigate anomalous URLs for enterprise webpages<br>Custom handler in Client-Side Defense microservice will forward request(s) to backend API(s)",
-		Description:         "Allowed Domain Object defines which domains will be allowed by Client-Side Defense Client-Side Defense Objects is used to configure Client-Side Defense to detect/mitigate anomalous URLs for enterprise webpages Custom handler in Client-Side Defense microservice will forward request(s) to backend API(s)",
+		MarkdownDescription: "Use this data source to get information about an existing allowed_domain object.",
+		Description:         "Use this data source to get information about an existing allowed_domain object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

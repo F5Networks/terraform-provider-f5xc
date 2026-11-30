@@ -14,12 +14,12 @@
 page_title: "f5xc_tcp_loadbalancer Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  TCP load balancer view defines a required parameters that can be used in CRUD, to create and manage TCP load balancer.<br>It can be used to create TCP load balancer and TCP load balancer with SNI.<br><br>View will create following child objects.<br><br>* Virtual-host<br>* default route<br>* clusters<br>* endpoints<br>* advertise policy
+  Use this data source to get information about an existing tcp_loadbalancer object.
 ---
 
 # f5xc_tcp_loadbalancer (Data Source)
 
-TCP load balancer view defines a required parameters that can be used in CRUD, to create and manage TCP load balancer.<br>It can be used to create TCP load balancer and TCP load balancer with SNI.<br><br>View will create following child objects.<br><br>* Virtual-host<br>* default route<br>* clusters<br>* endpoints<br>* advertise policy
+Use this data source to get information about an existing tcp_loadbalancer object.
 
 ## Example Usage
 

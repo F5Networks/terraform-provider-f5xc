@@ -81,8 +81,8 @@ func (d *DataSourceF5XCCrl) Metadata(ctx context.Context, request datasource.Met
 func (r *DataSourceF5XCCrl) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Certificate Revocation List(CRL)<br><br>It contains information about CRL server and how to download the CRL file<br>CRL file is used to validate the certificate presented to check whether it is revoked or not.<br>Clients offerring revoked certificate will not be allowed to access the HTTP Loadbalancer.<br>CRL file is downloaded/refreshed based on the refresh interval.",
-		Description:         "Certificate Revocation List(CRL) It contains information about CRL server and how to download the CRL file CRL file is used to validate the certificate presented to check whether it is revoked or not. Clients offerring revoked certificate will not be allowed to access the HTTP Loadbalancer. CRL file is downloaded/refreshed based on the refresh interval.",
+		MarkdownDescription: "Use this data source to get information about an existing crl object.",
+		Description:         "Use this data source to get information about an existing crl object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

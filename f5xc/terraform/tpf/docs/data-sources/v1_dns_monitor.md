@@ -14,12 +14,12 @@
 page_title: "f5xc_v1_dns_monitor Data Source - F5 XC Distributed Cloud"
 subcategory: "DNS & Edge Services"
 description: |-
-  DNS Monitor defines a DNS synthetic monitor.
+  Use this data source to get information about an existing v1_dns_monitor object.
 ---
 
 # f5xc_v1_dns_monitor (Data Source)
 
-DNS Monitor defines a DNS synthetic monitor.
+Use this data source to get information about an existing v1_dns_monitor object.
 
 ## Example Usage
 

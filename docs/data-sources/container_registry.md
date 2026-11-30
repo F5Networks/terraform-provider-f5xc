@@ -14,12 +14,12 @@
 page_title: "f5xc_container_registry Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  Container registry is the container or docker registry information
+  Use this data source to get information about an existing container_registry object.
 ---
 
 # f5xc_container_registry (Data Source)
 
-Container registry is the container or docker registry information
+Use this data source to get information about an existing container_registry object.
 
 ## Example Usage
 

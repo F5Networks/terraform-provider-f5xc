@@ -3965,16 +3965,29 @@ func (r *ResourceF5XCDnsZoneRecord) Create(ctx context.Context, request resource
 	// (e.g. ListUserRoleResponseItem) that includes all fields such as group_names.
 	// This avoids having to transform the Create response (which may use a different
 	// proto type than the Read response) into the TPF model manually.
-	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
-	if response.Diagnostics.HasError() {
-		return
-	}
 	{
-		readReq := resource.ReadRequest{State: response.State}
-		readResp := &resource.ReadResponse{State: response.State}
+		// Populate a temporary state copy for Read(). If Read() fails after the backend
+		// create succeeded, sanitize Unknown and WriteOnly values to null so Terraform
+		// tracks the remote object as tainted without raising an invalid-result error.
+		tempState := response.State
+		response.Diagnostics.Append(tempState.Set(ctx, &data)...)
+		if response.Diagnostics.HasError() {
+			return
+		}
+		readReq := resource.ReadRequest{State: tempState}
+		readResp := &resource.ReadResponse{State: tempState}
 		r.Read(ctx, readReq, readResp)
 		response.Diagnostics.Append(readResp.Diagnostics...)
 		if response.Diagnostics.HasError() {
+			response.State = utils.SanitizeTaintedCreateState(ctx, &tempState)
+			return
+		}
+		if readResp.State.Raw.IsNull() {
+			response.Diagnostics.AddError(
+				"Read After Create Error",
+				fmt.Sprintf("Resource %s was not found immediately after create", "dns_zone_record"),
+			)
+			response.State = utils.SanitizeTaintedCreateState(ctx, &tempState)
 			return
 		}
 		response.State = readResp.State
@@ -4053,15 +4066,17 @@ func (r *ResourceF5XCDnsZoneRecord) Read(ctx context.Context, request resource.R
 		rrsetElement := specData.GetRrset()
 
 		// resource specToModelNested StringField --> Description
-		// State Healing: API returns "" for this field — preserve prior state value instead of converting to null.
+		// State Healing: preserve prior value when API returns empty or redacted for this field.
 		{
 			apiValDescription := rrsetElement.GetDescription()
-			if apiValDescription != "" {
+			isRedactedDescription := false
+
+			if apiValDescription != "" && !isRedactedDescription {
 				dnsZoneRecordRRSetModel.Description = types.StringValue(apiValDescription)
 			} else {
 				var priorValDescription types.String
-				response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rrset").AtName("description"), &priorValDescription)...)
-				if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
+				priorDiagsDescription := request.State.GetAttribute(ctx, path.Root("rrset").AtName("description"), &priorValDescription)
+				if !priorDiagsDescription.HasError() && !priorValDescription.IsNull() && !utils.ValueContainsUnknown(priorValDescription) {
 					dnsZoneRecordRRSetModel.Description = priorValDescription
 				} else {
 					dnsZoneRecordRRSetModel.Description = types.StringNull()
@@ -4489,6 +4504,7 @@ func (r *ResourceF5XCDnsZoneRecord) Read(ctx context.Context, request resource.R
 								dnsZoneRecordDSRecordValueModel.DigestChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dnsZoneRecordDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneRecordRrsetTypeRecordSetCdsRecordValuesDigestChoiceModelAttributeMap)
 							}
 
@@ -4814,6 +4830,7 @@ func (r *ResourceF5XCDnsZoneRecord) Read(ctx context.Context, request resource.R
 								dnsZoneRecordDSRecordValueModel.DigestChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dnsZoneRecordDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneRecordRrsetTypeRecordSetDsRecordValuesDigestChoiceModelAttributeMap)
 							}
 
@@ -4998,11 +5015,10 @@ func (r *ResourceF5XCDnsZoneRecord) Read(ctx context.Context, request resource.R
 						lbRecordAttributeMap["value"] = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						lbRecordAttributeMap["value"] = types.ObjectNull(DnsZoneRecordRrsetTypeRecordSetLbRecordValueModelAttributeMap)
 					}
@@ -5601,6 +5617,7 @@ func (r *ResourceF5XCDnsZoneRecord) Read(ctx context.Context, request resource.R
 								dnsZoneRecordSSHFPRecordValueModel.FingerprintTypeChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dnsZoneRecordSSHFPRecordValueModel.FingerprintTypeChoice = types.ObjectNull(DnsZoneRecordRrsetTypeRecordSetSshfpRecordValuesFingerprintTypeModelAttributeMap)
 							}
 
@@ -5803,6 +5820,7 @@ func (r *ResourceF5XCDnsZoneRecord) Read(ctx context.Context, request resource.R
 			dnsZoneRecordRRSetModel.TypeRecordSetChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsZoneRecordRRSetModel.TypeRecordSetChoice = types.ObjectNull(DnsZoneRecordRrsetTypeRecordSetModelAttributeMap)
 		}
 
@@ -7259,8 +7277,10 @@ func (r *ResourceF5XCDnsZoneRecord) Update(ctx context.Context, request resource
 		)
 		return
 	}
-
-	_, err = r.client.CustomAPI(ctx, "PUT", customUpdateURI, customUpdateRPCFQN, yamlReq)
+	err = utils.UpdateWithTransientRetry(ctx, "dns_zone_record", func() error {
+		_, updateErr := r.client.CustomAPI(ctx, "PUT", customUpdateURI, customUpdateRPCFQN, yamlReq)
+		return updateErr
+	})
 	if err != nil {
 		response.Diagnostics.AddError(
 			"Client Error", utils.SanitizeAPIError(ctx, "update", "dns_zone_record", err),
@@ -7273,16 +7293,26 @@ func (r *ResourceF5XCDnsZoneRecord) Update(ctx context.Context, request resource
 	// (e.g. ListUserRoleResponseItem) that includes all fields such as group_names.
 	// This avoids having to transform the Update response (which may use a different
 	// proto type than the Read response) into the TPF model manually.
-	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
-	if response.Diagnostics.HasError() {
-		return
-	}
 	{
-		readReq := resource.ReadRequest{State: response.State}
-		readResp := &resource.ReadResponse{State: response.State}
+		// Populate a temporary state copy for Read() so that if Read() fails,
+		// response.State retains the prior valid state rather than Unknown plan values.
+		tempState := response.State
+		response.Diagnostics.Append(tempState.Set(ctx, &data)...)
+		if response.Diagnostics.HasError() {
+			return
+		}
+		readReq := resource.ReadRequest{State: tempState}
+		readResp := &resource.ReadResponse{State: tempState}
 		r.Read(ctx, readReq, readResp)
 		response.Diagnostics.Append(readResp.Diagnostics...)
 		if response.Diagnostics.HasError() {
+			return
+		}
+		if readResp.State.Raw.IsNull() {
+			response.Diagnostics.AddError(
+				"Read After Update Error",
+				fmt.Sprintf("Resource %s was not found immediately after update", "dns_zone_record"),
+			)
 			return
 		}
 		response.State = readResp.State
@@ -7322,21 +7352,24 @@ func (r *ResourceF5XCDnsZoneRecord) Delete(ctx context.Context, request resource
 	customDeleteRPCFQN := "ves.io.schema.dns_zone.rrset.CustomAPI.Delete"
 
 	customDeleteURI := fmt.Sprintf("/public/namespaces/system/dns_zones/%s/rrsets/%s/%s/%s", data.DnsZoneName.ValueString(), data.GroupName.ValueString(), data.RecordName.ValueString(), data.Type.ValueString())
-	_, err = r.client.CustomAPI(ctx, "DELETE", customDeleteURI, customDeleteRPCFQN, "")
-	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") {
-			response.Diagnostics.AddError(
-				"Client Error", utils.SanitizeAPIError(ctx, "delete", "dns_zone_record", err),
-			)
-			return
+	deleteFn := func() error {
+		_, deleteErr := r.client.CustomAPI(ctx, "DELETE", customDeleteURI, customDeleteRPCFQN, "")
+		if utils.IsServerError(deleteErr) {
+			customReadCheckRPCFQN := "ves.io.schema.dns_zone.rrset.CustomAPI.Get"
+			customReadCheckURI := fmt.Sprintf("/public/namespaces/system/dns_zones/%s/rrsets/%s/%s/%s", data.DnsZoneName.ValueString(), data.GroupName.ValueString(), data.RecordName.ValueString(), data.Type.ValueString())
+			if _, getErr := r.client.CustomAPI(ctx, "GET", customReadCheckURI, customReadCheckRPCFQN, ""); utils.IsNotFoundError(getErr) {
+				return nil
+			}
 		}
+		return deleteErr
 	}
+	err = utils.DeleteWithTransientRetry(ctx, "dns_zone_record", deleteFn)
 
 	// needed for eywa to sync with akar
 	time.Sleep(5 * time.Millisecond)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

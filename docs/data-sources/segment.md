@@ -14,12 +14,12 @@
 page_title: "f5xc_segment Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  Network Segment.
+  Use this data source to get information about an existing segment object.
 ---
 
 # f5xc_segment (Data Source)
 
-Network Segment.
+Use this data source to get information about an existing segment object.
 
 ## Example Usage
 

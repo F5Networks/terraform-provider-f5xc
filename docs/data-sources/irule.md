@@ -14,12 +14,12 @@
 page_title: "f5xc_irule Data Source - F5 XC Distributed Cloud"
 subcategory: "System & Governance"
 description: |-
-  iRule object defines the iRule that can be used in CRUD, to create and manage iRule for manipulating the application traffic.
+  Use this data source to get information about an existing irule object.
 ---
 
 # f5xc_irule (Data Source)
 
-iRule object defines the iRule that can be used in CRUD, to create and manage iRule for manipulating the application traffic.
+Use this data source to get information about an existing irule object.
 
 ## Example Usage
 

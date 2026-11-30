@@ -14,12 +14,12 @@
 page_title: "f5xc_dns_load_balancer Data Source - F5 XC Distributed Cloud"
 subcategory: "DNS & Edge Services"
 description: |-
-  DNS Load Balancer Record is used for configuring DNS Load Balancer for a record.
+  Use this data source to get information about an existing dns_load_balancer object.
 ---
 
 # f5xc_dns_load_balancer (Data Source)
 
-DNS Load Balancer Record is used for configuring DNS Load Balancer for a record.
+Use this data source to get information about an existing dns_load_balancer object.
 
 ## Example Usage
 

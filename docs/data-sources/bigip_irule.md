@@ -14,12 +14,12 @@
 page_title: "f5xc_bigip_irule Data Source - F5 XC Distributed Cloud"
 subcategory: "System & Governance"
 description: |-
-  BIG-IP iRule Service manages iRule Library for customers
+  Use this data source to get information about an existing bigip_irule object.
 ---
 
 # f5xc_bigip_irule (Data Source)
 
-BIG-IP iRule Service manages iRule Library for customers
+Use this data source to get information about an existing bigip_irule object.
 
 ## Example Usage
 

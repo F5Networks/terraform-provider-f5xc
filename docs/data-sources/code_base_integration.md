@@ -14,12 +14,12 @@
 page_title: "f5xc_code_base_integration Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  Code base integration
+  Use this data source to get information about an existing code_base_integration object.
 ---
 
 # f5xc_code_base_integration (Data Source)
 
-Code base integration
+Use this data source to get information about an existing code_base_integration object.
 
 ## Example Usage
 

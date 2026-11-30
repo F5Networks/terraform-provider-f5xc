@@ -14,12 +14,12 @@
 page_title: "f5xc_service_policy_rule Data Source - F5 XC Distributed Cloud"
 subcategory: "Network Security & Firewalls"
 description: |-
-  A service_policy_rule object consists of an unordered list of predicates and an action. The predicates are evaluated against a set of input fields that are<br>extracted from or derived from an L7 request API. A request API is considered to match a rule if all predicates in the rule evaluate to true for that request.<br>Any predicates that are not specified in a rule are implicitly considered to be true. If a request API matches a rule, the action specified for the rule is<br>enforced for that request.<br><br>A service_policy_rule can be part of exactly one service_policy and must belong to the same namespace as the service policy.
+  Use this data source to get information about an existing service_policy_rule object.
 ---
 
 # f5xc_service_policy_rule (Data Source)
 
-A service_policy_rule object consists of an unordered list of predicates and an action. The predicates are evaluated against a set of input fields that are<br>extracted from or derived from an L7 request API. A request API is considered to match a rule if all predicates in the rule evaluate to true for that request.<br>Any predicates that are not specified in a rule are implicitly considered to be true. If a request API matches a rule, the action specified for the rule is<br>enforced for that request.<br><br>A service_policy_rule can be part of exactly one service_policy and must belong to the same namespace as the service policy.
+Use this data source to get information about an existing service_policy_rule object.
 
 ## Example Usage
 

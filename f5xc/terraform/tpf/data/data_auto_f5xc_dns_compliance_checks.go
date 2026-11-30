@@ -67,8 +67,8 @@ func (d *DataSourceF5XCDnsComplianceChecks) Metadata(ctx context.Context, reques
 func (r *DataSourceF5XCDnsComplianceChecks) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DNS Compliance Checks view defines the required parameters that can be used in CRUD, to create and manage DNS Compliance Checks.<br>It can be used to create DNS Compliance Checks.",
-		Description:         "DNS Compliance Checks view defines the required parameters that can be used in CRUD, to create and manage DNS Compliance Checks. It can be used to create DNS Compliance Checks.",
+		MarkdownDescription: "Use this data source to get information about an existing dns_compliance_checks object.",
+		Description:         "Use this data source to get information about an existing dns_compliance_checks object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

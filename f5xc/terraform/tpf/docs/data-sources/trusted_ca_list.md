@@ -14,12 +14,12 @@
 page_title: "f5xc_trusted_ca_list Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  A Root CA Certificate represents list of trusted root CAs
+  Use this data source to get information about an existing trusted_ca_list object.
 ---
 
 # f5xc_trusted_ca_list (Data Source)
 
-A Root CA Certificate represents list of trusted root CAs
+Use this data source to get information about an existing trusted_ca_list object.
 
 ## Example Usage
 

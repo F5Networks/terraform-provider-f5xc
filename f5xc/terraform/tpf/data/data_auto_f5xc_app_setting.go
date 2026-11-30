@@ -305,8 +305,8 @@ func (d *DataSourceF5XCAppSetting) Metadata(ctx context.Context, request datasou
 func (r *DataSourceF5XCAppSetting) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "'App Setting' controls advanced monitoring of applications defined by 'App type'. This configuration is per namespace.<br>There is only one App Setting per namespace. It has list of references to 'App type' objects for which various<br>anomaly detection algorithms can be enabled.",
-		Description:         "'App Setting' controls advanced monitoring of applications defined by 'App type'. This configuration is per namespace. There is only one App Setting per namespace. It has list of references to 'App type' objects for which various anomaly detection algorithms can be enabled.",
+		MarkdownDescription: "Use this data source to get information about an existing app_setting object.",
+		Description:         "Use this data source to get information about an existing app_setting object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

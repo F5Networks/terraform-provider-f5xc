@@ -172,8 +172,8 @@ func (d *DataSourceF5XCK8SClusterRole) Metadata(ctx context.Context, request dat
 func (r *DataSourceF5XCK8SClusterRole) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "K8s Cluster Role is K8s ClusterRole object, which represents set of permissions for<br>user, group or service account to which this role is assigned.",
-		Description:         "K8s Cluster Role is K8s ClusterRole object, which represents set of permissions for user, group or service account to which this role is assigned.",
+		MarkdownDescription: "Use this data source to get information about an existing k8s_cluster_role object.",
+		Description:         "Use this data source to get information about an existing k8s_cluster_role object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

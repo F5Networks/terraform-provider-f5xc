@@ -14,12 +14,12 @@
 page_title: "f5xc_k8s_cluster Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  K8s cluster represents the real physical K8s cluster on the site. It can be used to configure various aspect of of the K8s cluster<br>e.g. Pod security, k8s_cluster roles, k8s_cluster role binding, User access to the K8s cluster etc.
+  Use this data source to get information about an existing k8s_cluster object.
 ---
 
 # f5xc_k8s_cluster (Data Source)
 
-K8s cluster represents the real physical K8s cluster on the site. It can be used to configure various aspect of of the K8s cluster<br>e.g. Pod security, k8s_cluster roles, k8s_cluster role binding, User access to the K8s cluster etc.
+Use this data source to get information about an existing k8s_cluster object.
 
 ## Example Usage
 

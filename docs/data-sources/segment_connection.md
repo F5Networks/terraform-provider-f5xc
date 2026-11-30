@@ -14,12 +14,12 @@
 page_title: "f5xc_segment_connection Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  Configure a Segment Connector to allow network traffic between Segments
+  Use this data source to get information about an existing segment_connection object.
 ---
 
 # f5xc_segment_connection (Data Source)
 
-Configure a Segment Connector to allow network traffic between Segments
+Use this data source to get information about an existing segment_connection object.
 
 ## Example Usage
 

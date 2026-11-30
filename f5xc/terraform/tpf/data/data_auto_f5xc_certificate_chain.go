@@ -81,8 +81,8 @@ func (d *DataSourceF5XCCertificateChain) Metadata(ctx context.Context, request d
 func (r *DataSourceF5XCCertificateChain) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Certificate chain is list of certificates used to establish chain of trust from server or client certificate to trusted CA root certificates.",
-		Description:         "Certificate chain is list of certificates used to establish chain of trust from server or client certificate to trusted CA root certificates.",
+		MarkdownDescription: "Use this data source to get information about an existing certificate_chain object.",
+		Description:         "Use this data source to get information about an existing certificate_chain object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

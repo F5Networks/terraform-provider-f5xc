@@ -14,12 +14,12 @@
 page_title: "f5xc_k8s_cluster_role_binding Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  Cluster role binding allows administrator to assign cluster wide cluster role to a users, groups or service accounts
+  Use this data source to get information about an existing k8s_cluster_role_binding object.
 ---
 
 # f5xc_k8s_cluster_role_binding (Data Source)
 
-Cluster role binding allows administrator to assign cluster wide cluster role to a users, groups or service accounts
+Use this data source to get information about an existing k8s_cluster_role_binding object.
 
 ## Example Usage
 

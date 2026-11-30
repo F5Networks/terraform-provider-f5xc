@@ -3099,7 +3099,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -3165,8 +3165,8 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -3214,8 +3214,8 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -3302,6 +3302,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 			bgpBgpParametersModel.RouterIdChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			bgpBgpParametersModel.RouterIdChoice = types.ObjectNull(BgpBgpParametersRouterIdChoiceModelAttributeMap)
 		}
 
@@ -3391,6 +3392,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 				bgpPeerModel.BfdChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.BfdChoice = types.ObjectNull(BgpPeersBfdChoiceModelAttributeMap)
 			}
 
@@ -3438,6 +3440,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 				bgpPeerModel.EbgpMultihopChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.EbgpMultihopChoice = types.ObjectNull(BgpPeersEbgpMultihopChoiceModelAttributeMap)
 			}
 
@@ -3522,6 +3525,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 									bgpBgpRoutePolicyModel.DirectionChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									bgpBgpRoutePolicyModel.DirectionChoice = types.ObjectNull(BgpPeersEnableChoiceRoutingPoliciesRoutePolicyDirectionModelAttributeMap)
 								}
 
@@ -3595,6 +3599,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 									bgpBgpRoutePolicyModel.NodeChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									bgpBgpRoutePolicyModel.NodeChoice = types.ObjectNull(BgpPeersEnableChoiceRoutingPoliciesRoutePolicyNodeChoiceModelAttributeMap)
 								}
 
@@ -3693,6 +3698,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 				bgpPeerModel.EnableChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.EnableChoice = types.ObjectNull(BgpPeersEnableChoiceModelAttributeMap)
 			}
 
@@ -3737,11 +3743,10 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 				bgpPeerModel.Metadata = bgpMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				bgpPeerModel.Metadata = types.ObjectNull(BgpPeersMetadataModelAttributeMap)
 			}
@@ -3790,6 +3795,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 				bgpPeerModel.PassiveChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.PassiveChoice = types.ObjectNull(BgpPeersPassiveChoiceModelAttributeMap)
 			}
 
@@ -3907,6 +3913,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 							externalAttributeMap["address_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["address_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalAddressChoiceModelAttributeMap)
 						}
 
@@ -3993,6 +4000,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 							externalAttributeMap["address_choice_v6_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["address_choice_v6_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalAddressChoiceV6ModelAttributeMap)
 						}
 
@@ -4015,17 +4023,15 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 							if isMd5AuthKey {
 								apiValMd5AuthKey := string(md5AuthKeyItem.Md5AuthKey)
 								isRedactedMd5AuthKey := false
-								isRedactedMd5AuthKey = strings.EqualFold(apiValMd5AuthKey, "Redacted")
+								isRedactedMd5AuthKey = strings.EqualFold(apiValMd5AuthKey, "Redacted") || strings.EqualFold(apiValMd5AuthKey, "[redacted]") || (len(apiValMd5AuthKey) >= 4 && strings.Trim(apiValMd5AuthKey, "*") == "")
 
 								if apiValMd5AuthKey != "" && !isRedactedMd5AuthKey {
 									externalauthChoiceChoicesAttributeMap["md5_auth_key"] = types.StringValue(apiValMd5AuthKey)
 								} else {
 									var priorValMd5AuthKey types.String
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("peers").AtListIndex(i).AtName("type_choice").AtName("external").AtName("auth_choice").AtName("md5_auth_key"), &priorValMd5AuthKey)...)
-									if !priorValMd5AuthKey.IsNull() && !priorValMd5AuthKey.IsUnknown() {
+									priorDiagsMd5AuthKey := request.Plan.GetAttribute(ctx, path.Root("peers").AtListIndex(i).AtName("type_choice").AtName("external").AtName("auth_choice").AtName("md5_auth_key"), &priorValMd5AuthKey)
+									if !priorDiagsMd5AuthKey.HasError() && !priorValMd5AuthKey.IsNull() && !utils.ValueContainsUnknown(priorValMd5AuthKey) {
 										externalauthChoiceChoicesAttributeMap["md5_auth_key"] = priorValMd5AuthKey
-									} else if apiValMd5AuthKey != "" {
-										externalauthChoiceChoicesAttributeMap["md5_auth_key"] = types.StringValue(apiValMd5AuthKey)
 									} else {
 										externalauthChoiceChoicesAttributeMap["md5_auth_key"] = types.StringNull()
 									}
@@ -4060,7 +4066,23 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 							externalAttributeMap["auth_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["auth_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalAuthChoiceModelAttributeMap)
+							{
+								// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+								// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+								savedOneOfPath := path.Root("peers").AtListIndex(i).AtName("type_choice").AtName("external").AtName("auth_choice").AtName("md5_auth_key").ParentPath()
+								var savedOneOfObj types.Object
+								oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+								if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+									savedOneOfAttrs := savedOneOfObj.Attributes()
+									if externalAttributeMap["auth_choice"].IsNull() {
+										if savedChildVal, hasSavedChild := savedOneOfAttrs["md5_auth_key"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+											externalAttributeMap["auth_choice"] = savedOneOfObj
+										}
+									}
+								}
+							}
 						}
 
 						// resource specToModelNested PointerField --> FamilyInet
@@ -4160,6 +4182,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 															bgpAggregationOptionModel.AggregationChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bgpAggregationOptionModel.AggregationChoice = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetEnableChoiceEnableAggregationOptionsAggregationChoiceModelAttributeMap)
 														}
 
@@ -4226,6 +4249,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 								bgpFamilyInetModel.EnableChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								bgpFamilyInetModel.EnableChoice = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetEnableChoiceModelAttributeMap)
 							}
 
@@ -4238,11 +4262,10 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 							externalAttributeMap["family_inet"] = bgpFamilyInetModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							externalAttributeMap["family_inet"] = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetModelAttributeMap)
 						}
@@ -4343,6 +4366,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 															bgpAggregationOptionModel.AggregationChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bgpAggregationOptionModel.AggregationChoice = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetV6EnableChoiceEnableAggregationOptionsAggregationChoiceModelAttributeMap)
 														}
 
@@ -4409,6 +4433,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 								bgpFamilyInet6Model.EnableChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								bgpFamilyInet6Model.EnableChoice = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetV6EnableChoiceModelAttributeMap)
 							}
 
@@ -4421,11 +4446,10 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 							externalAttributeMap["family_inet_v6"] = bgpFamilyInet6ModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							externalAttributeMap["family_inet_v6"] = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetV6ModelAttributeMap)
 						}
@@ -4573,6 +4597,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 							externalAttributeMap["interface_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["interface_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalInterfaceChoiceModelAttributeMap)
 						}
 
@@ -4606,6 +4631,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 				bgpPeerModel.TypeChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.TypeChoice = types.ObjectNull(BgpPeersTypeChoiceModelAttributeMap)
 			}
 
@@ -4801,6 +4827,7 @@ func (r *ResourceF5XCBgp) Create(ctx context.Context, request resource.CreateReq
 			bgpSiteVirtualSiteRefSelectorModel.RefOrSelectorChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			bgpSiteVirtualSiteRefSelectorModel.RefOrSelectorChoice = types.ObjectNull(BgpWhereRefOrSelectorModelAttributeMap)
 		}
 
@@ -4918,20 +4945,7 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -5187,6 +5201,7 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 				bgpPeerModel.EbgpMultihopChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.EbgpMultihopChoice = types.ObjectNull(BgpPeersEbgpMultihopChoiceModelAttributeMap)
 			}
 
@@ -5271,6 +5286,7 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 									bgpBgpRoutePolicyModel.DirectionChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									bgpBgpRoutePolicyModel.DirectionChoice = types.ObjectNull(BgpPeersEnableChoiceRoutingPoliciesRoutePolicyDirectionModelAttributeMap)
 								}
 
@@ -5344,6 +5360,7 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 									bgpBgpRoutePolicyModel.NodeChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									bgpBgpRoutePolicyModel.NodeChoice = types.ObjectNull(BgpPeersEnableChoiceRoutingPoliciesRoutePolicyNodeChoiceModelAttributeMap)
 								}
 
@@ -5489,11 +5506,10 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 				bgpPeerModel.Metadata = bgpMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				bgpPeerModel.Metadata = types.ObjectNull(BgpPeersMetadataModelAttributeMap)
 			}
@@ -5662,6 +5678,7 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 							externalAttributeMap["address_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["address_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalAddressChoiceModelAttributeMap)
 						}
 
@@ -5777,17 +5794,15 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 							if isMd5AuthKey {
 								apiValMd5AuthKey := string(md5AuthKeyItem.Md5AuthKey)
 								isRedactedMd5AuthKey := false
-								isRedactedMd5AuthKey = strings.EqualFold(apiValMd5AuthKey, "Redacted")
+								isRedactedMd5AuthKey = strings.EqualFold(apiValMd5AuthKey, "Redacted") || strings.EqualFold(apiValMd5AuthKey, "[redacted]") || (len(apiValMd5AuthKey) >= 4 && strings.Trim(apiValMd5AuthKey, "*") == "")
 
 								if apiValMd5AuthKey != "" && !isRedactedMd5AuthKey {
 									externalauthChoiceChoicesAttributeMap["md5_auth_key"] = types.StringValue(apiValMd5AuthKey)
 								} else {
 									var priorValMd5AuthKey types.String
-									response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("peers").AtListIndex(i).AtName("type_choice").AtName("external").AtName("auth_choice").AtName("md5_auth_key"), &priorValMd5AuthKey)...)
-									if !priorValMd5AuthKey.IsNull() && !priorValMd5AuthKey.IsUnknown() {
+									priorDiagsMd5AuthKey := request.State.GetAttribute(ctx, path.Root("peers").AtListIndex(i).AtName("type_choice").AtName("external").AtName("auth_choice").AtName("md5_auth_key"), &priorValMd5AuthKey)
+									if !priorDiagsMd5AuthKey.HasError() && !priorValMd5AuthKey.IsNull() && !utils.ValueContainsUnknown(priorValMd5AuthKey) {
 										externalauthChoiceChoicesAttributeMap["md5_auth_key"] = priorValMd5AuthKey
-									} else if apiValMd5AuthKey != "" {
-										externalauthChoiceChoicesAttributeMap["md5_auth_key"] = types.StringValue(apiValMd5AuthKey)
 									} else {
 										externalauthChoiceChoicesAttributeMap["md5_auth_key"] = types.StringNull()
 									}
@@ -5822,7 +5837,23 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 							externalAttributeMap["auth_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["auth_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalAuthChoiceModelAttributeMap)
+							{
+								// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+								// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+								savedOneOfPath := path.Root("peers").AtListIndex(i).AtName("type_choice").AtName("external").AtName("auth_choice").AtName("md5_auth_key").ParentPath()
+								var savedOneOfObj types.Object
+								oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+								if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+									savedOneOfAttrs := savedOneOfObj.Attributes()
+									if externalAttributeMap["auth_choice"].IsNull() {
+										if savedChildVal, hasSavedChild := savedOneOfAttrs["md5_auth_key"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+											externalAttributeMap["auth_choice"] = savedOneOfObj
+										}
+									}
+								}
+							}
 						}
 
 						// resource specToModelNested PointerField --> FamilyInet
@@ -5990,6 +6021,7 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 								bgpFamilyInetModel.EnableChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								bgpFamilyInetModel.EnableChoice = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetEnableChoiceModelAttributeMap)
 							}
 
@@ -6002,11 +6034,10 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 							externalAttributeMap["family_inet"] = bgpFamilyInetModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							externalAttributeMap["family_inet"] = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetModelAttributeMap)
 						}
@@ -6190,11 +6221,10 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 							externalAttributeMap["family_inet_v6"] = bgpFamilyInet6ModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							externalAttributeMap["family_inet_v6"] = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetV6ModelAttributeMap)
 						}
@@ -6342,6 +6372,7 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 							externalAttributeMap["interface_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["interface_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalInterfaceChoiceModelAttributeMap)
 						}
 
@@ -6375,6 +6406,7 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 				bgpPeerModel.TypeChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.TypeChoice = types.ObjectNull(BgpPeersTypeChoiceModelAttributeMap)
 			}
 
@@ -6570,6 +6602,7 @@ func (r *ResourceF5XCBgp) Read(ctx context.Context, request resource.ReadRequest
 			bgpSiteVirtualSiteRefSelectorModel.RefOrSelectorChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			bgpSiteVirtualSiteRefSelectorModel.RefOrSelectorChoice = types.ObjectNull(BgpWhereRefOrSelectorModelAttributeMap)
 		}
 
@@ -7660,7 +7693,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -7723,8 +7756,8 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -7772,8 +7805,8 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -7860,6 +7893,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 			bgpBgpParametersModel.RouterIdChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			bgpBgpParametersModel.RouterIdChoice = types.ObjectNull(BgpBgpParametersRouterIdChoiceModelAttributeMap)
 		}
 
@@ -7949,6 +7983,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 				bgpPeerModel.BfdChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.BfdChoice = types.ObjectNull(BgpPeersBfdChoiceModelAttributeMap)
 			}
 
@@ -7996,6 +8031,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 				bgpPeerModel.EbgpMultihopChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.EbgpMultihopChoice = types.ObjectNull(BgpPeersEbgpMultihopChoiceModelAttributeMap)
 			}
 
@@ -8080,6 +8116,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 									bgpBgpRoutePolicyModel.DirectionChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									bgpBgpRoutePolicyModel.DirectionChoice = types.ObjectNull(BgpPeersEnableChoiceRoutingPoliciesRoutePolicyDirectionModelAttributeMap)
 								}
 
@@ -8153,6 +8190,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 									bgpBgpRoutePolicyModel.NodeChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									bgpBgpRoutePolicyModel.NodeChoice = types.ObjectNull(BgpPeersEnableChoiceRoutingPoliciesRoutePolicyNodeChoiceModelAttributeMap)
 								}
 
@@ -8251,6 +8289,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 				bgpPeerModel.EnableChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.EnableChoice = types.ObjectNull(BgpPeersEnableChoiceModelAttributeMap)
 			}
 
@@ -8295,11 +8334,10 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 				bgpPeerModel.Metadata = bgpMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				bgpPeerModel.Metadata = types.ObjectNull(BgpPeersMetadataModelAttributeMap)
 			}
@@ -8348,6 +8386,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 				bgpPeerModel.PassiveChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.PassiveChoice = types.ObjectNull(BgpPeersPassiveChoiceModelAttributeMap)
 			}
 
@@ -8465,6 +8504,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 							externalAttributeMap["address_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["address_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalAddressChoiceModelAttributeMap)
 						}
 
@@ -8551,6 +8591,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 							externalAttributeMap["address_choice_v6_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["address_choice_v6_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalAddressChoiceV6ModelAttributeMap)
 						}
 
@@ -8573,17 +8614,15 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 							if isMd5AuthKey {
 								apiValMd5AuthKey := string(md5AuthKeyItem.Md5AuthKey)
 								isRedactedMd5AuthKey := false
-								isRedactedMd5AuthKey = strings.EqualFold(apiValMd5AuthKey, "Redacted")
+								isRedactedMd5AuthKey = strings.EqualFold(apiValMd5AuthKey, "Redacted") || strings.EqualFold(apiValMd5AuthKey, "[redacted]") || (len(apiValMd5AuthKey) >= 4 && strings.Trim(apiValMd5AuthKey, "*") == "")
 
 								if apiValMd5AuthKey != "" && !isRedactedMd5AuthKey {
 									externalauthChoiceChoicesAttributeMap["md5_auth_key"] = types.StringValue(apiValMd5AuthKey)
 								} else {
 									var priorValMd5AuthKey types.String
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("peers").AtListIndex(i).AtName("type_choice").AtName("external").AtName("auth_choice").AtName("md5_auth_key"), &priorValMd5AuthKey)...)
-									if !priorValMd5AuthKey.IsNull() && !priorValMd5AuthKey.IsUnknown() {
+									priorDiagsMd5AuthKey := request.Plan.GetAttribute(ctx, path.Root("peers").AtListIndex(i).AtName("type_choice").AtName("external").AtName("auth_choice").AtName("md5_auth_key"), &priorValMd5AuthKey)
+									if !priorDiagsMd5AuthKey.HasError() && !priorValMd5AuthKey.IsNull() && !utils.ValueContainsUnknown(priorValMd5AuthKey) {
 										externalauthChoiceChoicesAttributeMap["md5_auth_key"] = priorValMd5AuthKey
-									} else if apiValMd5AuthKey != "" {
-										externalauthChoiceChoicesAttributeMap["md5_auth_key"] = types.StringValue(apiValMd5AuthKey)
 									} else {
 										externalauthChoiceChoicesAttributeMap["md5_auth_key"] = types.StringNull()
 									}
@@ -8618,7 +8657,23 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 							externalAttributeMap["auth_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["auth_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalAuthChoiceModelAttributeMap)
+							{
+								// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+								// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+								savedOneOfPath := path.Root("peers").AtListIndex(i).AtName("type_choice").AtName("external").AtName("auth_choice").AtName("md5_auth_key").ParentPath()
+								var savedOneOfObj types.Object
+								oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+								if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+									savedOneOfAttrs := savedOneOfObj.Attributes()
+									if externalAttributeMap["auth_choice"].IsNull() {
+										if savedChildVal, hasSavedChild := savedOneOfAttrs["md5_auth_key"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+											externalAttributeMap["auth_choice"] = savedOneOfObj
+										}
+									}
+								}
+							}
 						}
 
 						// resource specToModelNested PointerField --> FamilyInet
@@ -8718,6 +8773,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 															bgpAggregationOptionModel.AggregationChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bgpAggregationOptionModel.AggregationChoice = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetEnableChoiceEnableAggregationOptionsAggregationChoiceModelAttributeMap)
 														}
 
@@ -8784,6 +8840,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 								bgpFamilyInetModel.EnableChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								bgpFamilyInetModel.EnableChoice = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetEnableChoiceModelAttributeMap)
 							}
 
@@ -8796,11 +8853,10 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 							externalAttributeMap["family_inet"] = bgpFamilyInetModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							externalAttributeMap["family_inet"] = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetModelAttributeMap)
 						}
@@ -8901,6 +8957,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 															bgpAggregationOptionModel.AggregationChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bgpAggregationOptionModel.AggregationChoice = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetV6EnableChoiceEnableAggregationOptionsAggregationChoiceModelAttributeMap)
 														}
 
@@ -8967,6 +9024,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 								bgpFamilyInet6Model.EnableChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								bgpFamilyInet6Model.EnableChoice = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetV6EnableChoiceModelAttributeMap)
 							}
 
@@ -8979,11 +9037,10 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 							externalAttributeMap["family_inet_v6"] = bgpFamilyInet6ModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							externalAttributeMap["family_inet_v6"] = types.ObjectNull(BgpPeersTypeChoiceExternalFamilyInetV6ModelAttributeMap)
 						}
@@ -9131,6 +9188,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 							externalAttributeMap["interface_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							externalAttributeMap["interface_choice"] = types.ObjectNull(BgpPeersTypeChoiceExternalInterfaceChoiceModelAttributeMap)
 						}
 
@@ -9164,6 +9222,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 				bgpPeerModel.TypeChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				bgpPeerModel.TypeChoice = types.ObjectNull(BgpPeersTypeChoiceModelAttributeMap)
 			}
 
@@ -9359,6 +9418,7 @@ func (r *ResourceF5XCBgp) Update(ctx context.Context, request resource.UpdateReq
 			bgpSiteVirtualSiteRefSelectorModel.RefOrSelectorChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			bgpSiteVirtualSiteRefSelectorModel.RefOrSelectorChoice = types.ObjectNull(BgpWhereRefOrSelectorModelAttributeMap)
 		}
 
@@ -9442,7 +9502,7 @@ func (r *ResourceF5XCBgp) Delete(ctx context.Context, request resource.DeleteReq
 	err = r.client.DeleteObject(ctx, ves_io_schema_bgp.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

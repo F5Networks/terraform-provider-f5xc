@@ -14,12 +14,12 @@
 page_title: "f5xc_policy_based_routing Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  Policy based routing is used to control how different classes of traffic is forwarded and QOS is<br>applied over WAN interfaces in SDWAN scenarios.
+  Use this data source to get information about an existing policy_based_routing object.
 ---
 
 # f5xc_policy_based_routing (Data Source)
 
-Policy based routing is used to control how different classes of traffic is forwarded and QOS is<br>applied over WAN interfaces in SDWAN scenarios.
+Use this data source to get information about an existing policy_based_routing object.
 
 ## Example Usage
 

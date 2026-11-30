@@ -839,8 +839,8 @@ func (d *DataSourceF5XCForwardProxyPolicy) Metadata(ctx context.Context, request
 func (r *DataSourceF5XCForwardProxyPolicy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Forward Proxy policy defines access control rules for connections going via forward<br>Proxy. It is view type of config object that uses service policy mechanism to achieve<br>Required functionality.<br><br>View will create following child objects.<br><br>* Service Policy<br>* Service Policy Rule",
-		Description:         "Forward Proxy policy defines access control rules for connections going via forward Proxy. It is view type of config object that uses service policy mechanism to achieve Required functionality. View will create following child objects. Service Policy Service Policy Rule",
+		MarkdownDescription: "Use this data source to get information about an existing forward_proxy_policy object.",
+		Description:         "Use this data source to get information about an existing forward_proxy_policy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

@@ -14,12 +14,12 @@
 page_title: "f5xc_infraprotect_asn_prefix Data Source - F5 XC Distributed Cloud"
 subcategory: "Network Security & Firewalls"
 description: |-
-  DDoS transit Prefix Information
+  Use this data source to get information about an existing infraprotect_asn_prefix object.
 ---
 
 # f5xc_infraprotect_asn_prefix (Data Source)
 
-DDoS transit Prefix Information
+Use this data source to get information about an existing infraprotect_asn_prefix object.
 
 ## Example Usage
 

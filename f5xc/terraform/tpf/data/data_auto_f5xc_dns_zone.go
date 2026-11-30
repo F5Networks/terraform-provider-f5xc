@@ -1791,8 +1791,8 @@ func (d *DataSourceF5XCDnsZone) Metadata(ctx context.Context, request datasource
 func (r *DataSourceF5XCDnsZone) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DNS Zone object is used for configuring Primary and Secondary DNS zones.<br><br>User configures zone 'example.com'<br><br>Status for this object will show following<br><br>* List of nameservers<br><br>User can configure DNS records for a Primary zone and a Secondary zone will<br>transfer the DNS records from the primary DNS servers.",
-		Description:         "DNS Zone object is used for configuring Primary and Secondary DNS zones. User configures zone 'example.com' Status for this object will show following List of nameservers User can configure DNS records for a Primary zone and a Secondary zone will transfer the DNS records from the primary DNS servers.",
+		MarkdownDescription: "Use this data source to get information about an existing dns_zone object.",
+		Description:         "Use this data source to get information about an existing dns_zone object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -7893,12 +7893,8 @@ func (d *DataSourceF5XCDnsZone) Read(ctx context.Context, request datasource.Rea
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(DnsZoneDnsTypeSecondaryTsigKeyValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)

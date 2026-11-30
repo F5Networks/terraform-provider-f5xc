@@ -14,12 +14,12 @@
 page_title: "f5xc_securemesh_site_v2 Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  Secure Mesh site defines a required parameters that can be used in CRUD, to create and manage an Secure Mesh site.
+  Use this data source to get information about an existing securemesh_site_v2 object.
 ---
 
 # f5xc_securemesh_site_v2 (Data Source)
 
-Secure Mesh site defines a required parameters that can be used in CRUD, to create and manage an Secure Mesh site.
+Use this data source to get information about an existing securemesh_site_v2 object.
 
 ## Example Usage
 

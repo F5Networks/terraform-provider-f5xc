@@ -83,8 +83,8 @@ func (d *DataSourceF5XCInfraprotectAsn) Metadata(ctx context.Context, request da
 func (r *DataSourceF5XCInfraprotectAsn) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DDoS transit ASN information",
-		Description:         "DDoS transit ASN information",
+		MarkdownDescription: "Use this data source to get information about an existing infraprotect_asn object.",
+		Description:         "Use this data source to get information about an existing infraprotect_asn object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

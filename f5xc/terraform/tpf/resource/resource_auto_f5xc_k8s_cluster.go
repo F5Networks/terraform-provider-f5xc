@@ -2390,8 +2390,8 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -2439,8 +2439,8 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -2572,12 +2572,8 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -2617,11 +2613,23 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("apps_choice").AtName("cluster_wide_app_list").AtName("cluster_wide_apps").AtListIndex(i).AtName("app_choice").AtName("argo_cd").AtName("local_domain").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -2660,7 +2668,19 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 												k8SClusterSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												k8SClusterSecretTypeModel.SecretInfoChoice = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("apps_choice").AtName("cluster_wide_app_list").AtName("cluster_wide_apps").AtListIndex(i).AtName("app_choice").AtName("argo_cd").AtName("local_domain").AtName("password").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														k8SClusterSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														k8SClusterSecretTypeModel.SecretInfoChoice = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -2672,13 +2692,21 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 											k8SClusterLocalAccessArgoCDTypeModel.Password = k8SClusterSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											k8SClusterLocalAccessArgoCDTypeModel.Password = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("apps_choice").AtName("cluster_wide_app_list").AtName("cluster_wide_apps").AtListIndex(i).AtName("app_choice").AtName("argo_cd").AtName("local_domain").AtName("password")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													k8SClusterLocalAccessArgoCDTypeModel.Password = savedPointerObject
+												} else {
+													k8SClusterLocalAccessArgoCDTypeModel.Password = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordModelAttributeMap)
+												}
+											}
 										}
 
 										// resource specToModelNested OneOfField --> PortChoice
@@ -2726,6 +2754,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 											k8SClusterLocalAccessArgoCDTypeModel.PortChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											k8SClusterLocalAccessArgoCDTypeModel.PortChoice = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPortChoiceModelAttributeMap)
 										}
 
@@ -2738,11 +2767,10 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 										argoCdAttributeMap["local_domain"] = k8SClusterLocalAccessArgoCDTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										argoCdAttributeMap["local_domain"] = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainModelAttributeMap)
 									}
@@ -2801,6 +2829,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 							k8SClusterClusterWideAppTypeModel.AppChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8SClusterClusterWideAppTypeModel.AppChoice = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceModelAttributeMap)
 						}
 
@@ -2862,6 +2891,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.AppsChoice = types.ObjectNull(K8sClusterAppsChoiceModelAttributeMap)
 	}
 
@@ -2975,6 +3005,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ClusterRoleBindingsChoice = types.ObjectNull(K8sClusterClusterRoleBindingsChoiceModelAttributeMap)
 	}
 
@@ -3088,6 +3119,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ClusterRoleChoice = types.ObjectNull(K8sClusterClusterRoleChoiceModelAttributeMap)
 	}
 
@@ -3139,6 +3171,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ClusterScopedResourceAccessChoice = types.ObjectNull(K8sClusterClusterScopedResourceAccessChoiceModelAttributeMap)
 	}
 
@@ -3190,6 +3223,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.GlobalAccessChoice = types.ObjectNull(K8sClusterGlobalAccessChoiceModelAttributeMap)
 	}
 
@@ -3267,6 +3301,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.InsecureRegistriesChoice = types.ObjectNull(K8sClusterInsecureRegistriesChoiceModelAttributeMap)
 	}
 
@@ -3346,6 +3381,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 					localAccessConfigAttributeMap["port_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					localAccessConfigAttributeMap["port_choice"] = types.ObjectNull(K8sClusterLocalAccessChoiceLocalAccessConfigPortChoiceModelAttributeMap)
 				}
 
@@ -3386,6 +3422,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LocalAccessChoice = types.ObjectNull(K8sClusterLocalAccessChoiceModelAttributeMap)
 	}
 
@@ -3473,6 +3510,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.PodSecurityAdmissionChoice = types.ObjectNull(K8sClusterPodSecurityAdmissionChoiceModelAttributeMap)
 	}
 
@@ -3586,6 +3624,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.PodSecurityPolicyChoice = types.ObjectNull(K8sClusterPodSecurityPolicyChoiceModelAttributeMap)
 	}
 
@@ -3637,6 +3676,7 @@ func (r *ResourceF5XCK8SCluster) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.Vk8SNamespaceAccessChoice = types.ObjectNull(K8sClusterVk8SNamespaceAccessChoiceModelAttributeMap)
 	}
 
@@ -3682,7 +3722,6 @@ func (r *ResourceF5XCK8SCluster) Read(ctx context.Context, request resource.Read
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorAppsChoice := data.AppsChoice
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_k8s_cluster.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -3741,20 +3780,7 @@ func (r *ResourceF5XCK8SCluster) Read(ctx context.Context, request resource.Read
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -3912,12 +3938,8 @@ func (r *ResourceF5XCK8SCluster) Read(ctx context.Context, request resource.Read
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -3957,11 +3979,23 @@ func (r *ResourceF5XCK8SCluster) Read(ctx context.Context, request resource.Read
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("apps_choice").AtName("cluster_wide_app_list").AtName("cluster_wide_apps").AtListIndex(i).AtName("app_choice").AtName("argo_cd").AtName("local_domain").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -4001,13 +4035,13 @@ func (r *ResourceF5XCK8SCluster) Read(ctx context.Context, request resource.Read
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
 												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-												// secret_info_choice object from prior Terraform state so that the model reflects what the
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 												// user originally configured and Terraform does not detect a false drift.
 												{
 													savedSecretInfoChoicePath := path.Root("apps_choice").AtName("cluster_wide_app_list").AtName("cluster_wide_apps").AtListIndex(i).AtName("app_choice").AtName("argo_cd").AtName("local_domain").AtName("password").AtName("secret_info_choice")
 													var savedSecretInfoChoice types.Object
 													stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 														k8SClusterSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 													} else {
 														k8SClusterSecretTypeModel.SecretInfoChoice = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordSecretInfoOneofModelAttributeMap)
@@ -4024,13 +4058,21 @@ func (r *ResourceF5XCK8SCluster) Read(ctx context.Context, request resource.Read
 											k8SClusterLocalAccessArgoCDTypeModel.Password = k8SClusterSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											k8SClusterLocalAccessArgoCDTypeModel.Password = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("apps_choice").AtName("cluster_wide_app_list").AtName("cluster_wide_apps").AtListIndex(i).AtName("app_choice").AtName("argo_cd").AtName("local_domain").AtName("password")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													k8SClusterLocalAccessArgoCDTypeModel.Password = savedPointerObject
+												} else {
+													k8SClusterLocalAccessArgoCDTypeModel.Password = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordModelAttributeMap)
+												}
+											}
 										}
 
 										// resource specToModelNested OneOfField --> PortChoice
@@ -4093,11 +4135,10 @@ func (r *ResourceF5XCK8SCluster) Read(ctx context.Context, request resource.Read
 										argoCdAttributeMap["local_domain"] = k8SClusterLocalAccessArgoCDTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										argoCdAttributeMap["local_domain"] = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainModelAttributeMap)
 									}
@@ -4156,6 +4197,7 @@ func (r *ResourceF5XCK8SCluster) Read(ctx context.Context, request resource.Read
 							k8SClusterClusterWideAppTypeModel.AppChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8SClusterClusterWideAppTypeModel.AppChoice = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceModelAttributeMap)
 						}
 
@@ -5058,12 +5100,6 @@ func (r *ResourceF5XCK8SCluster) Read(ctx context.Context, request resource.Read
 		}
 	}
 
-	// Restore prior state for AppsChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorAppsChoice.IsNull() && !priorAppsChoice.IsUnknown() {
-		data.AppsChoice = priorAppsChoice
-	}
-
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -5088,7 +5124,6 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planAppsChoice := data.AppsChoice
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -5914,8 +5949,8 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -5963,8 +5998,8 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -6096,12 +6131,8 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -6141,11 +6172,23 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("apps_choice").AtName("cluster_wide_app_list").AtName("cluster_wide_apps").AtListIndex(i).AtName("app_choice").AtName("argo_cd").AtName("local_domain").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -6184,7 +6227,19 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 												k8SClusterSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												k8SClusterSecretTypeModel.SecretInfoChoice = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("apps_choice").AtName("cluster_wide_app_list").AtName("cluster_wide_apps").AtListIndex(i).AtName("app_choice").AtName("argo_cd").AtName("local_domain").AtName("password").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														k8SClusterSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														k8SClusterSecretTypeModel.SecretInfoChoice = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -6196,13 +6251,21 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 											k8SClusterLocalAccessArgoCDTypeModel.Password = k8SClusterSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											k8SClusterLocalAccessArgoCDTypeModel.Password = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("apps_choice").AtName("cluster_wide_app_list").AtName("cluster_wide_apps").AtListIndex(i).AtName("app_choice").AtName("argo_cd").AtName("local_domain").AtName("password")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													k8SClusterLocalAccessArgoCDTypeModel.Password = savedPointerObject
+												} else {
+													k8SClusterLocalAccessArgoCDTypeModel.Password = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordModelAttributeMap)
+												}
+											}
 										}
 
 										// resource specToModelNested OneOfField --> PortChoice
@@ -6250,6 +6313,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 											k8SClusterLocalAccessArgoCDTypeModel.PortChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											k8SClusterLocalAccessArgoCDTypeModel.PortChoice = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPortChoiceModelAttributeMap)
 										}
 
@@ -6262,11 +6326,10 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 										argoCdAttributeMap["local_domain"] = k8SClusterLocalAccessArgoCDTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										argoCdAttributeMap["local_domain"] = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainModelAttributeMap)
 									}
@@ -6325,6 +6388,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 							k8SClusterClusterWideAppTypeModel.AppChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8SClusterClusterWideAppTypeModel.AppChoice = types.ObjectNull(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceModelAttributeMap)
 						}
 
@@ -6386,6 +6450,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.AppsChoice = types.ObjectNull(K8sClusterAppsChoiceModelAttributeMap)
 	}
 
@@ -6499,6 +6564,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ClusterRoleBindingsChoice = types.ObjectNull(K8sClusterClusterRoleBindingsChoiceModelAttributeMap)
 	}
 
@@ -6612,6 +6678,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ClusterRoleChoice = types.ObjectNull(K8sClusterClusterRoleChoiceModelAttributeMap)
 	}
 
@@ -6663,6 +6730,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ClusterScopedResourceAccessChoice = types.ObjectNull(K8sClusterClusterScopedResourceAccessChoiceModelAttributeMap)
 	}
 
@@ -6714,6 +6782,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.GlobalAccessChoice = types.ObjectNull(K8sClusterGlobalAccessChoiceModelAttributeMap)
 	}
 
@@ -6791,6 +6860,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.InsecureRegistriesChoice = types.ObjectNull(K8sClusterInsecureRegistriesChoiceModelAttributeMap)
 	}
 
@@ -6870,6 +6940,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 					localAccessConfigAttributeMap["port_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					localAccessConfigAttributeMap["port_choice"] = types.ObjectNull(K8sClusterLocalAccessChoiceLocalAccessConfigPortChoiceModelAttributeMap)
 				}
 
@@ -6910,6 +6981,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LocalAccessChoice = types.ObjectNull(K8sClusterLocalAccessChoiceModelAttributeMap)
 	}
 
@@ -6997,6 +7069,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.PodSecurityAdmissionChoice = types.ObjectNull(K8sClusterPodSecurityAdmissionChoiceModelAttributeMap)
 	}
 
@@ -7110,6 +7183,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.PodSecurityPolicyChoice = types.ObjectNull(K8sClusterPodSecurityPolicyChoiceModelAttributeMap)
 	}
 
@@ -7161,6 +7235,7 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.Vk8SNamespaceAccessChoice = types.ObjectNull(K8sClusterVk8SNamespaceAccessChoiceModelAttributeMap)
 	}
 
@@ -7189,9 +7264,6 @@ func (r *ResourceF5XCK8SCluster) Update(ctx context.Context, request resource.Up
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for AppsChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.AppsChoice = utils.ResolveUnknowns(planAppsChoice, data.AppsChoice)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -7233,7 +7305,7 @@ func (r *ResourceF5XCK8SCluster) Delete(ctx context.Context, request resource.De
 	err = r.client.DeleteObject(ctx, ves_io_schema_k8s_cluster.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

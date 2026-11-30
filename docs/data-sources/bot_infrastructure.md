@@ -14,12 +14,12 @@
 page_title: "f5xc_bot_infrastructure Data Source - F5 XC Distributed Cloud"
 subcategory: "Bot Defense"
 description: |-
-  Configures Bot Infrastructure by bot infrastructure
+  Use this data source to get information about an existing bot_infrastructure object.
 ---
 
 # f5xc_bot_infrastructure (Data Source)
 
-Configures Bot Infrastructure by bot infrastructure
+Use this data source to get information about an existing bot_infrastructure object.
 
 ## Example Usage
 

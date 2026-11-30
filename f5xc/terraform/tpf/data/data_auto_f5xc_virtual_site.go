@@ -68,8 +68,8 @@ func (d *DataSourceF5XCVirtualSite) Metadata(ctx context.Context, request dataso
 func (r *DataSourceF5XCVirtualSite) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Virtual site object is mechanism to create arbitrary set of sites<br>It selects all the sites for which label selector expression return true.<br>Selector is goes thru all customer edge sites for a given tenant and all regional sites from volterra",
-		Description:         "Virtual site object is mechanism to create arbitrary set of sites It selects all the sites for which label selector expression return true. Selector is goes thru all customer edge sites for a given tenant and all regional sites from volterra",
+		MarkdownDescription: "Use this data source to get information about an existing virtual_site object.",
+		Description:         "Use this data source to get information about an existing virtual_site object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

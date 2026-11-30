@@ -697,7 +697,7 @@ func (r *ResourceF5XCApiCrawler) Create(ctx context.Context, request resource.Cr
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -763,8 +763,8 @@ func (r *ResourceF5XCApiCrawler) Create(ctx context.Context, request resource.Cr
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -812,8 +812,8 @@ func (r *ResourceF5XCApiCrawler) Create(ctx context.Context, request resource.Cr
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -899,12 +899,8 @@ func (r *ResourceF5XCApiCrawler) Create(ctx context.Context, request resource.Cr
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -944,11 +940,23 @@ func (r *ResourceF5XCApiCrawler) Create(ctx context.Context, request resource.Cr
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("domains").AtListIndex(i).AtName("simple_login").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ApiCrawlerDomainsSimpleLoginPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -987,7 +995,19 @@ func (r *ResourceF5XCApiCrawler) Create(ctx context.Context, request resource.Cr
 						apiCrawlerSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						apiCrawlerSecretTypeModel.SecretInfoChoice = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("domains").AtListIndex(i).AtName("simple_login").AtName("password").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								apiCrawlerSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								apiCrawlerSecretTypeModel.SecretInfoChoice = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -999,13 +1019,21 @@ func (r *ResourceF5XCApiCrawler) Create(ctx context.Context, request resource.Cr
 					apiCrawlerSimpleLoginModel.Password = apiCrawlerSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					apiCrawlerSimpleLoginModel.Password = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("domains").AtListIndex(i).AtName("simple_login").AtName("password")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							apiCrawlerSimpleLoginModel.Password = savedPointerObject
+						} else {
+							apiCrawlerSimpleLoginModel.Password = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested StringField --> User
@@ -1025,11 +1053,10 @@ func (r *ResourceF5XCApiCrawler) Create(ctx context.Context, request resource.Cr
 				apiCrawlerDomainCfgModel.SimpleLogin = apiCrawlerSimpleLoginModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				apiCrawlerDomainCfgModel.SimpleLogin = types.ObjectNull(ApiCrawlerDomainsSimpleLoginModelAttributeMap)
 			}
@@ -1094,7 +1121,6 @@ func (r *ResourceF5XCApiCrawler) Read(ctx context.Context, request resource.Read
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorDomains := data.Domains
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_api_sec_api_crawler.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -1153,20 +1179,7 @@ func (r *ResourceF5XCApiCrawler) Read(ctx context.Context, request resource.Read
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -1278,12 +1291,8 @@ func (r *ResourceF5XCApiCrawler) Read(ctx context.Context, request resource.Read
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -1323,11 +1332,23 @@ func (r *ResourceF5XCApiCrawler) Read(ctx context.Context, request resource.Read
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("domains").AtListIndex(i).AtName("simple_login").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ApiCrawlerDomainsSimpleLoginPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -1367,13 +1388,13 @@ func (r *ResourceF5XCApiCrawler) Read(ctx context.Context, request resource.Read
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
 						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-						// secret_info_choice object from prior Terraform state so that the model reflects what the
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 						// user originally configured and Terraform does not detect a false drift.
 						{
 							savedSecretInfoChoicePath := path.Root("domains").AtListIndex(i).AtName("simple_login").AtName("password").AtName("secret_info_choice")
 							var savedSecretInfoChoice types.Object
 							stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 								apiCrawlerSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 							} else {
 								apiCrawlerSecretTypeModel.SecretInfoChoice = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordSecretInfoOneofModelAttributeMap)
@@ -1390,13 +1411,21 @@ func (r *ResourceF5XCApiCrawler) Read(ctx context.Context, request resource.Read
 					apiCrawlerSimpleLoginModel.Password = apiCrawlerSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					apiCrawlerSimpleLoginModel.Password = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("domains").AtListIndex(i).AtName("simple_login").AtName("password")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							apiCrawlerSimpleLoginModel.Password = savedPointerObject
+						} else {
+							apiCrawlerSimpleLoginModel.Password = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested StringField --> User
@@ -1416,11 +1445,10 @@ func (r *ResourceF5XCApiCrawler) Read(ctx context.Context, request resource.Read
 				apiCrawlerDomainCfgModel.SimpleLogin = apiCrawlerSimpleLoginModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				apiCrawlerDomainCfgModel.SimpleLogin = types.ObjectNull(ApiCrawlerDomainsSimpleLoginModelAttributeMap)
 			}
@@ -1441,12 +1469,6 @@ func (r *ResourceF5XCApiCrawler) Read(ctx context.Context, request resource.Read
 		}
 
 		data.Domains = domainsList
-	}
-
-	// Restore prior state for Domains. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorDomains.IsNull() && !priorDomains.IsUnknown() {
-		data.Domains = priorDomains
 	}
 
 	if response.Diagnostics.HasError() {
@@ -1473,7 +1495,6 @@ func (r *ResourceF5XCApiCrawler) Update(ctx context.Context, request resource.Up
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planDomains := data.Domains
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -1695,7 +1716,7 @@ func (r *ResourceF5XCApiCrawler) Update(ctx context.Context, request resource.Up
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -1758,8 +1779,8 @@ func (r *ResourceF5XCApiCrawler) Update(ctx context.Context, request resource.Up
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -1807,8 +1828,8 @@ func (r *ResourceF5XCApiCrawler) Update(ctx context.Context, request resource.Up
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -1894,12 +1915,8 @@ func (r *ResourceF5XCApiCrawler) Update(ctx context.Context, request resource.Up
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -1939,11 +1956,23 @@ func (r *ResourceF5XCApiCrawler) Update(ctx context.Context, request resource.Up
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("domains").AtListIndex(i).AtName("simple_login").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ApiCrawlerDomainsSimpleLoginPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -1982,7 +2011,19 @@ func (r *ResourceF5XCApiCrawler) Update(ctx context.Context, request resource.Up
 						apiCrawlerSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						apiCrawlerSecretTypeModel.SecretInfoChoice = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("domains").AtListIndex(i).AtName("simple_login").AtName("password").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								apiCrawlerSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								apiCrawlerSecretTypeModel.SecretInfoChoice = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -1994,13 +2035,21 @@ func (r *ResourceF5XCApiCrawler) Update(ctx context.Context, request resource.Up
 					apiCrawlerSimpleLoginModel.Password = apiCrawlerSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					apiCrawlerSimpleLoginModel.Password = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("domains").AtListIndex(i).AtName("simple_login").AtName("password")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							apiCrawlerSimpleLoginModel.Password = savedPointerObject
+						} else {
+							apiCrawlerSimpleLoginModel.Password = types.ObjectNull(ApiCrawlerDomainsSimpleLoginPasswordModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested StringField --> User
@@ -2020,11 +2069,10 @@ func (r *ResourceF5XCApiCrawler) Update(ctx context.Context, request resource.Up
 				apiCrawlerDomainCfgModel.SimpleLogin = apiCrawlerSimpleLoginModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				apiCrawlerDomainCfgModel.SimpleLogin = types.ObjectNull(ApiCrawlerDomainsSimpleLoginModelAttributeMap)
 			}
@@ -2072,9 +2120,6 @@ func (r *ResourceF5XCApiCrawler) Update(ctx context.Context, request resource.Up
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for Domains. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.Domains = utils.ResolveUnknowns(planDomains, data.Domains)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -2116,7 +2161,7 @@ func (r *ResourceF5XCApiCrawler) Delete(ctx context.Context, request resource.De
 	err = r.client.DeleteObject(ctx, ves_io_schema_api_sec_api_crawler.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

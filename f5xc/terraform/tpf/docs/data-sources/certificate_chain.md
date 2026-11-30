@@ -14,12 +14,12 @@
 page_title: "f5xc_certificate_chain Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  Certificate chain is list of certificates used to establish chain of trust from server or client certificate to trusted CA root certificates.
+  Use this data source to get information about an existing certificate_chain object.
 ---
 
 # f5xc_certificate_chain (Data Source)
 
-Certificate chain is list of certificates used to establish chain of trust from server or client certificate to trusted CA root certificates.
+Use this data source to get information about an existing certificate_chain object.
 
 ## Example Usage
 

@@ -10,19 +10,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"reflect"
-	"strings"
 	"time"
 
 	"github.com/gogo/protobuf/jsonpb"
-	"github.com/gogo/protobuf/proto"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
-	"gopkg.volterra.us/stdlib/client/vesapi"
-	"gopkg.volterra.us/stdlib/server"
 
 	"gopkg.volterra.us/terraform-provider-f5xc/f5xc/terraform/tpf/client"
 	"gopkg.volterra.us/terraform-provider-f5xc/f5xc/terraform/tpf/utils"
@@ -63,8 +58,8 @@ func (d *DataSourceF5XCRole) Metadata(ctx context.Context, request datasource.Me
 func (r *DataSourceF5XCRole) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Defines the role the user has in a namespace. There are two kinds of roles:<br>* user defines roles - each tenant can define a set of their roles suiting their needs.<br>* built-in roles - volterra defined roles. Admins are free to use them but can't amend them nor can they remove them.",
-		Description:         "Defines the role the user has in a namespace. There are two kinds of roles: user defines roles - each tenant can define a set of their roles suiting their needs. built-in roles - volterra defined roles. Admins are free to use them but can't amend them nor can they remove them.",
+		MarkdownDescription: "Use this data source to get information about an existing role object.",
+		Description:         "Use this data source to get information about an existing role object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -167,133 +162,82 @@ func (d *DataSourceF5XCRole) Read(ctx context.Context, request datasource.ReadRe
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	// Custom-list responses carry spec fields which are absent from GetObject responses.
-	customReadRPCFQN := "ves.io.schema.role.CustomAPI.CustomList"
-	customReadURI := fmt.Sprintf("/public/custom/namespaces/%s/roles", data.Namespace.ValueString())
-	customListMsg, err := d.client.CustomAPI(ctx, "GET", customReadURI, customReadRPCFQN, "")
+	// Targeted CustomGet with embedded Object: fetch metadata, system_metadata, spec,
+	// and custom fields (e.g. api_groups) in a single CustomGet call (no GetObject).
+	customReadRPCFQN := "ves.io.schema.role.CustomAPI.CustomGet"
+	customReadURI := fmt.Sprintf("/public/custom/namespaces/%s/roles/%s", data.Namespace.ValueString(), data.Name.ValueString())
+	customReadMsg, err := d.client.CustomAPI(ctx, "GET", customReadURI, customReadRPCFQN, "")
 	if err != nil {
-		response.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to list %s, got error: %s", "role", err))
-		return
-	}
-
-	var customListItemRawMap map[string]interface{}
-	if customListMsg != nil {
-		var listBuf bytes.Buffer
-		listMarshaler := &jsonpb.Marshaler{OrigName: true}
-		if marshalErr := listMarshaler.Marshal(&listBuf, customListMsg); marshalErr == nil {
-			var listRsp map[string]interface{}
-			if jsonErr := json.Unmarshal(listBuf.Bytes(), &listRsp); jsonErr == nil {
-				if items, ok := listRsp["items"].([]interface{}); ok {
-					for _, item := range items {
-						if itemMap, ok := item.(map[string]interface{}); ok {
-							if name, ok := itemMap["name"].(string); ok && name == data.Name.ValueString() {
-								customListItemRawMap = itemMap
-								break
-							}
-						}
-					}
-				}
-			}
+		if utils.IsNotFoundError(err) {
+			response.Diagnostics.AddError("Not Found", fmt.Sprintf("No %s matching the given attributes was found", "role"))
+			return
 		}
-	}
-	if customListItemRawMap == nil {
-		response.Diagnostics.AddError("Not Found", fmt.Sprintf("No %s matching the given attributes was found", "role"))
+		response.Diagnostics.AddError("Client Error", utils.SanitizeAPIError(ctx, "read", "role", err))
 		return
 	}
-	readGetRspType := strings.Replace(ves_io_schema_role.ObjectType, "Object", "GetResponse", 1)
-	readGetProtoMsgType := proto.MessageType(readGetRspType).Elem()
-	readCallRsp := &server.CallResponse{
-		ProtoMsg: reflect.New(readGetProtoMsgType).Interface().(proto.Message),
+	readResp, ok := customReadMsg.(*ves_io_schema_role.CustomGetResponse)
+	if !ok {
+		response.Diagnostics.AddError("Type Assertion Error", fmt.Sprintf("Failed to cast read response to *ves_io_schema_role.CustomGetResponse, got: %T", customReadMsg))
+		return
 	}
-	opts := []vesapi.CallOpt{vesapi.WithOutCallResponse(readCallRsp)}
-	httpResp, err := d.client.GetObject(ctx, ves_io_schema_role.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
-	if err != nil {
-		response.Diagnostics.AddError("Client Error", utils.SanitizeAPIError(ctx, "read", "role", err))
+	if readResp.GetObject() == nil {
+		response.Diagnostics.AddError("Client Error", fmt.Sprintf("Read response for %s did not include an object payload", "role"))
 		return
 	}
 
 	// Write back the response to the model
-	metaData := httpResp.GetObjMetadata()
+	metaData := readResp.GetObject().GetMetadata()
+	systemMetaData := readResp.GetObject().GetSystemMetadata()
 	var specData ves_io_schema_role.CustomCreateRequest
 	var rawSpecMap map[string]interface{}
-	var readRspRawSpecMap map[string]interface{}
-	if readCallRsp.ProtoMsg != nil {
-		var rspBuf bytes.Buffer
-		rspMarshaler := &jsonpb.Marshaler{OrigName: true}
-		if marshalErr := rspMarshaler.Marshal(&rspBuf, readCallRsp.ProtoMsg); marshalErr == nil {
-			var fullRspMap map[string]interface{}
-			if jsonErr := json.Unmarshal(rspBuf.Bytes(), &fullRspMap); jsonErr == nil {
-				// Path 2b: GetResponse envelope – spec is under "object.spec"
-				if objMap, ok := fullRspMap["object"].(map[string]interface{}); ok {
-					if specMap, ok := objMap["spec"].(map[string]interface{}); ok && len(specMap) > 0 {
-						readRspRawSpecMap = specMap
+	{
+		var customBuf bytes.Buffer
+		customMarshaler := &jsonpb.Marshaler{OrigName: true}
+		if marshalErr := customMarshaler.Marshal(&customBuf, readResp); marshalErr == nil {
+			var customRsp map[string]interface{}
+			if jsonErr := json.Unmarshal(customBuf.Bytes(), &customRsp); jsonErr == nil {
+				readRspRawSpecMap := make(map[string]interface{})
+				if objMap, ok := customRsp["object"].(map[string]interface{}); ok {
+					if specMap, ok := objMap["spec"].(map[string]interface{}); ok {
+						if gcSpecMap, ok := specMap["gc_spec"].(map[string]interface{}); ok {
+							for k, v := range gcSpecMap {
+								readRspRawSpecMap[k] = v
+							}
+						}
+						for k, v := range specMap {
+							if k == "gc_spec" {
+								continue
+							}
+							if _, exists := readRspRawSpecMap[k]; !exists {
+								readRspRawSpecMap[k] = v
+							}
+						}
 					}
 				}
-				// Path 2a fallback: spec directly at top level (CreateResponse envelope)
-				if readRspRawSpecMap == nil {
-					if specMap, ok := fullRspMap["spec"].(map[string]interface{}); ok && len(specMap) > 0 {
-						readRspRawSpecMap = specMap
+				for k, v := range customRsp {
+					if k == "object" {
+						continue
+					}
+					if _, exists := readRspRawSpecMap[k]; !exists {
+						readRspRawSpecMap[k] = v
+					}
+				}
+				if len(readRspRawSpecMap) > 0 {
+					rawSpecMap = readRspRawSpecMap
+					unmarshaler := &jsonpb.Unmarshaler{AllowUnknownFields: true}
+					if specBytes, marshalErr := json.Marshal(rawSpecMap); marshalErr == nil {
+						if err := unmarshaler.Unmarshal(bytes.NewReader(specBytes), &specData); err != nil {
+							response.Diagnostics.AddError("Unmarshal Error", fmt.Sprintf("Failed to unmarshal read spec: %s", err))
+							return
+						}
+					} else {
+						response.Diagnostics.AddError("Marshal Error", fmt.Sprintf("Failed to marshal readRspRawSpecMap: %s", marshalErr))
+						return
 					}
 				}
 			}
 		}
 	}
-	if readRspRawSpecMap == nil {
-		readRspRawSpecMap = make(map[string]interface{})
-	}
-	for k, v := range customListItemRawMap {
-		if _, exists := readRspRawSpecMap[k]; !exists {
-			readRspRawSpecMap[k] = v
-		}
-	}
-	if readRspRawSpecMap != nil {
-		rawSpecMap = readRspRawSpecMap
-		unmarshaler := &jsonpb.Unmarshaler{AllowUnknownFields: true}
-		if specBytes, marshalErr := json.Marshal(rawSpecMap); marshalErr == nil {
-			if err := unmarshaler.Unmarshal(bytes.NewReader(specBytes), &specData); err != nil {
-				response.Diagnostics.AddError("Unmarshal Error", fmt.Sprintf("Failed to unmarshal read spec: %s", err))
-				return
-			}
-		} else {
-			response.Diagnostics.AddError("Marshal Error", fmt.Sprintf("Failed to marshal readRspRawSpecMap: %s", marshalErr))
-			return
-		}
-	} else if objSpec := httpResp.GetObjSpec(); objSpec != nil {
-		var buf bytes.Buffer
-		marshaler := &jsonpb.Marshaler{
-			OrigName: true,
-		}
-
-		specMsg, ok := interface{}(objSpec).(proto.Message)
-		if !ok {
-			response.Diagnostics.AddError("Internal Error", "objSpec is not a proto message")
-			return
-		}
-
-		if err := marshaler.Marshal(&buf, specMsg); err != nil {
-			response.Diagnostics.AddError("Marshal Error", fmt.Sprintf("Failed to marshal: %s", err))
-			return
-		}
-
-		if err := json.Unmarshal(buf.Bytes(), &rawSpecMap); err != nil {
-			response.Diagnostics.AddError("JSON Unmarshal Error", fmt.Sprintf("Failed to marshal: %s", err))
-			return
-		}
-
-		unmarshaler := &jsonpb.Unmarshaler{AllowUnknownFields: true}
-		specBytes := buf.Bytes()
-		if gcSpec, ok := rawSpecMap["gc_spec"]; ok {
-			if gcSpecBytes, err := json.Marshal(gcSpec); err == nil {
-				specBytes = gcSpecBytes
-			}
-		}
-
-		if err := unmarshaler.Unmarshal(bytes.NewReader(specBytes), &specData); err != nil {
-			response.Diagnostics.AddError("Unmarshal Error", fmt.Sprintf("Failed to unmarshal: %s", err))
-			return
-		}
-	}
-	systemMetaData := httpResp.GetObjSystemMetadata()
 
 	tflog.Info(ctx, fmt.Sprintf("meta_type: %v", metaData))
 	tflog.Info(ctx, fmt.Sprintf("spec_type: %v", specData))

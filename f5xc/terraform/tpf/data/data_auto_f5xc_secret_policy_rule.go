@@ -110,8 +110,8 @@ func (d *DataSourceF5XCSecretPolicyRule) Metadata(ctx context.Context, request d
 func (r *DataSourceF5XCSecretPolicyRule) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Secret Policy Rule defines a rule controlling access to a secret.<br>A secret_policy_rule object consists of an unordered list of predicates and an action.<br>The predicates are evaluated against a set of input fields that are extracted from client certificate.<br>A rule is considered to match if all predicates in the rule evaluate to true for that request.<br>Any predicates that are not specified in a rule are implicitly considered to be true.<br>If a rule is matched, the action specified for the rule is enforced for that request.<br><br>A secret_policy_rule can be part of exactly one secret_policy and must belong to the same namespace as the secret policy.",
-		Description:         "Secret Policy Rule defines a rule controlling access to a secret. A secret_policy_rule object consists of an unordered list of predicates and an action. The predicates are evaluated against a set of input fields that are extracted from client certificate. A rule is considered to match if all predicates in the rule evaluate to true for that request. Any predicates that are not specified in a rule are implicitly considered to be true. If a rule is matched, the action specified for the rule is enforced for that request. A secret_policy_rule can be part of exactly one secret_policy and must belong to the same namespace as the secret policy.",
+		MarkdownDescription: "Use this data source to get information about an existing secret_policy_rule object.",
+		Description:         "Use this data source to get information about an existing secret_policy_rule object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

@@ -14,12 +14,12 @@
 page_title: "f5xc_virtual_site Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  Virtual site object is mechanism to create arbitrary set of sites<br>It selects all the sites for which label selector expression return true.<br>Selector is goes thru all customer edge sites for a given tenant and all regional sites from volterra
+  Use this data source to get information about an existing virtual_site object.
 ---
 
 # f5xc_virtual_site (Data Source)
 
-Virtual site object is mechanism to create arbitrary set of sites<br>It selects all the sites for which label selector expression return true.<br>Selector is goes thru all customer edge sites for a given tenant and all regional sites from volterra
+Use this data source to get information about an existing virtual_site object.
 
 ## Example Usage
 

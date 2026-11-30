@@ -14,12 +14,12 @@
 page_title: "f5xc_bgp_routing_policy Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  BGP Routing Policy is a list of rules, which contains match criteria and<br>action to be taken upon match. This helps in filtering routes which are<br>exported or imported by BGP peers
+  Use this data source to get information about an existing bgp_routing_policy object.
 ---
 
 # f5xc_bgp_routing_policy (Data Source)
 
-BGP Routing Policy is a list of rules, which contains match criteria and<br>action to be taken upon match. This helps in filtering routes which are<br>exported or imported by BGP peers
+Use this data source to get information about an existing bgp_routing_policy object.
 
 ## Example Usage
 

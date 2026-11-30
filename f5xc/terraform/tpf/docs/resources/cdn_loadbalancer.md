@@ -56,6 +56,9 @@ resource "f5xc_cdn_loadbalancer" "example" {
   }
 
   origin_pool = {
+    public_name = {
+      dns_name = "origin.example-cdn-lb.cdn-acc.example.com"
+    }
     origin_servers = [{
       choice = {
         public_ip = {

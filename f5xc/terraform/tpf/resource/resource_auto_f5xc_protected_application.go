@@ -9343,7 +9343,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -9481,8 +9481,8 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -9530,8 +9530,8 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -9840,6 +9840,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -9870,6 +9871,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppJavaScriptExclusionRuleModel.DomainMatcherChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppJavaScriptExclusionRuleModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListDomainMatcherChoiceModelAttributeMap)
 									}
 
@@ -9906,11 +9908,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppJavaScriptExclusionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppJavaScriptExclusionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListMetadataModelAttributeMap)
 									}
@@ -9982,6 +9983,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 											protectedAppPathMatcherTypeModel.PathMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppPathMatcherTypeModel.PathMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListPathPathMatchModelAttributeMap)
 										}
 
@@ -9994,11 +9996,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppJavaScriptExclusionRuleModel.Path = protectedAppPathMatcherTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppJavaScriptExclusionRuleModel.Path = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListPathModelAttributeMap)
 									}
@@ -10156,6 +10157,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -10186,6 +10188,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppJavaScriptInsertionRuleModel.DomainMatcherChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppJavaScriptInsertionRuleModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesDomainMatcherChoiceModelAttributeMap)
 									}
 
@@ -10222,11 +10225,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppJavaScriptInsertionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppJavaScriptInsertionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesMetadataModelAttributeMap)
 									}
@@ -10290,6 +10292,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppJavaScriptInsertionRuleModel.UriPathChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppJavaScriptInsertionRuleModel.UriPathChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesUriPathModelAttributeMap)
 									}
 
@@ -10367,6 +10370,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 					cloudflareAttributeMap["java_script_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudflareAttributeMap["java_script_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceModelAttributeMap)
 				}
 
@@ -10502,6 +10506,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 											protectedAppHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareMobileSdkChoiceMobileSdkConfigMobileIdentifierHeadersValueMatchModelAttributeMap)
 										}
 
@@ -10532,11 +10537,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 								mobileSdkConfigAttributeMap["mobile_identifier"] = protectedAppMobileTrafficIdentifierTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								mobileSdkConfigAttributeMap["mobile_identifier"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareMobileSdkChoiceMobileSdkConfigMobileIdentifierModelAttributeMap)
 							}
@@ -10568,6 +10572,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 					cloudflareAttributeMap["mobile_sdk_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudflareAttributeMap["mobile_sdk_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareMobileSdkChoiceModelAttributeMap)
 				}
 
@@ -10750,6 +10755,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceMobileClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -10780,6 +10786,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										mobileClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										mobileClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceMobileClientMitigationModelAttributeMap)
 									}
 
@@ -10952,6 +10959,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -11027,6 +11035,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										webClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebClientMitigationModelAttributeMap)
 									}
 
@@ -11199,6 +11208,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													continueMobileAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueMobileAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationContinueMobileAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -11229,6 +11239,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationModelAttributeMap)
 									}
 
@@ -11380,6 +11391,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													continueWebAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueWebAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationContinueWebAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -11455,6 +11467,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										webMobileClientAttributeMap["web_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["web_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationModelAttributeMap)
 									}
 
@@ -11485,6 +11498,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppProtectedEndpointTypeModel.ClientTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppProtectedEndpointTypeModel.ClientTypeChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceModelAttributeMap)
 						}
 
@@ -11591,6 +11605,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										domainAttributeMap["domain_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 									}
 
@@ -11621,6 +11636,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppProtectedEndpointTypeModel.DomainMatcherChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppProtectedEndpointTypeModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsDomainMatcherChoiceModelAttributeMap)
 						}
 
@@ -11677,11 +11693,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppProtectedEndpointTypeModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppProtectedEndpointTypeModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsMetadataModelAttributeMap)
 						}
@@ -11714,11 +11729,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppProtectedEndpointTypeModel.Path = protectedAppPathTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppProtectedEndpointTypeModel.Path = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsPathModelAttributeMap)
 						}
@@ -11847,6 +11861,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 												protectedAppHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												protectedAppHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareTrustedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 											}
 
@@ -11905,6 +11920,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppClientBypassRuleModel.ClientSourceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppClientBypassRuleModel.ClientSourceChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareTrustedClientsClientSourceChoiceModelAttributeMap)
 						}
 
@@ -11941,11 +11957,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppClientBypassRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppClientBypassRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareTrustedClientsMetadataModelAttributeMap)
 						}
@@ -12111,6 +12126,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 					cloudfrontAttributeMap["aws_configuration_type_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudfrontAttributeMap["aws_configuration_type_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontAwsConfigurationTypeChoiceModelAttributeMap)
 				}
 
@@ -12281,6 +12297,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -12311,6 +12328,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.DomainMatcherChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListDomainMatcherChoiceModelAttributeMap)
 									}
 
@@ -12347,11 +12365,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListMetadataModelAttributeMap)
 									}
@@ -12423,6 +12440,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 											protectedAppPathMatcherTypeModel.PathMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppPathMatcherTypeModel.PathMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListPathPathMatchModelAttributeMap)
 										}
 
@@ -12435,11 +12453,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Path = protectedAppPathMatcherTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Path = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListPathModelAttributeMap)
 									}
@@ -12613,6 +12630,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -12643,6 +12661,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.DomainMatcherChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesDomainMatcherChoiceModelAttributeMap)
 									}
 
@@ -12679,11 +12698,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesMetadataModelAttributeMap)
 									}
@@ -12747,6 +12765,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.UriPathChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.UriPathChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesUriPathModelAttributeMap)
 									}
 
@@ -12840,6 +12859,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 					cloudfrontAttributeMap["java_script_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudfrontAttributeMap["java_script_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceModelAttributeMap)
 				}
 
@@ -12975,6 +12995,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 											protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontMobileSdkChoiceMobileSdkConfigMobileIdentifierHeadersValueMatchModelAttributeMap)
 										}
 
@@ -13005,11 +13026,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 								mobileSdkConfigAttributeMap["mobile_identifier"] = protectedAppCloudfrontMobileTrafficIdentifierTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								mobileSdkConfigAttributeMap["mobile_identifier"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontMobileSdkChoiceMobileSdkConfigMobileIdentifierModelAttributeMap)
 							}
@@ -13041,6 +13061,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 					cloudfrontAttributeMap["mobile_sdk_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudfrontAttributeMap["mobile_sdk_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontMobileSdkChoiceModelAttributeMap)
 				}
 
@@ -13223,6 +13244,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceMobileClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -13253,6 +13275,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										mobileClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										mobileClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceMobileClientMitigationModelAttributeMap)
 									}
 
@@ -13425,6 +13448,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -13500,6 +13524,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										webClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebClientMitigationModelAttributeMap)
 									}
 
@@ -13672,6 +13697,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													continueMobileAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueMobileAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationContinueMobileAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -13702,6 +13728,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationModelAttributeMap)
 									}
 
@@ -13853,6 +13880,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													continueWebAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueWebAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationContinueWebAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -13928,6 +13956,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										webMobileClientAttributeMap["web_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["web_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationModelAttributeMap)
 									}
 
@@ -13958,6 +13987,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppCloudfrontProtectedEndpointTypeModel.ClientTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontProtectedEndpointTypeModel.ClientTypeChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceModelAttributeMap)
 						}
 
@@ -14064,6 +14094,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										domainAttributeMap["domain_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 									}
 
@@ -14094,6 +14125,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppCloudfrontProtectedEndpointTypeModel.DomainMatcherChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontProtectedEndpointTypeModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsDomainMatcherChoiceModelAttributeMap)
 						}
 
@@ -14215,6 +14247,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													accountManagementAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													accountManagementAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceAccountManagementLabelChoiceModelAttributeMap)
 												}
 
@@ -14378,6 +14411,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													authenticationAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													authenticationAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceAuthenticationLabelChoiceModelAttributeMap)
 												}
 
@@ -14475,6 +14509,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													financialServicesAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													financialServicesAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceFinancialServicesLabelChoiceModelAttributeMap)
 												}
 
@@ -14549,6 +14584,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													flightAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													flightAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceFlightLabelChoiceModelAttributeMap)
 												}
 
@@ -14668,6 +14704,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													profileManagementAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													profileManagementAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceProfileManagementLabelChoiceModelAttributeMap)
 												}
 
@@ -14808,6 +14845,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													searchAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													searchAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceSearchLabelChoiceModelAttributeMap)
 												}
 
@@ -15124,6 +15162,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 													shoppingGiftCardsAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													shoppingGiftCardsAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceShoppingGiftCardsLabelChoiceModelAttributeMap)
 												}
 
@@ -15154,6 +15193,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 										flowLabelAttributeMap["flow_label_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										flowLabelAttributeMap["flow_label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceModelAttributeMap)
 									}
 
@@ -15206,6 +15246,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppCloudfrontProtectedEndpointTypeModel.FlowLabelChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontProtectedEndpointTypeModel.FlowLabelChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceModelAttributeMap)
 						}
 
@@ -15262,11 +15303,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppCloudfrontProtectedEndpointTypeModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppCloudfrontProtectedEndpointTypeModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsMetadataModelAttributeMap)
 						}
@@ -15403,6 +15443,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 												protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontTrustedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 											}
 
@@ -15461,6 +15502,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppCloudfrontClientBypassRuleModel.ClientSourceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontClientBypassRuleModel.ClientSourceChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontTrustedClientsClientSourceChoiceModelAttributeMap)
 						}
 
@@ -15497,11 +15539,10 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 							protectedAppCloudfrontClientBypassRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppCloudfrontClientBypassRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontTrustedClientsMetadataModelAttributeMap)
 						}
@@ -15618,6 +15659,7 @@ func (r *ResourceF5XCProtectedApplication) Create(ctx context.Context, request r
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.ConnectorTypeChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceModelAttributeMap)
 	}
 
@@ -15813,20 +15855,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -16161,6 +16190,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -16230,11 +16260,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										protectedAppJavaScriptExclusionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppJavaScriptExclusionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListMetadataModelAttributeMap)
 									}
@@ -16306,6 +16335,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 											protectedAppPathMatcherTypeModel.PathMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppPathMatcherTypeModel.PathMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListPathPathMatchModelAttributeMap)
 										}
 
@@ -16318,11 +16348,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										protectedAppJavaScriptExclusionRuleModel.Path = protectedAppPathMatcherTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppJavaScriptExclusionRuleModel.Path = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListPathModelAttributeMap)
 									}
@@ -16480,6 +16509,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -16549,11 +16579,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										protectedAppJavaScriptInsertionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppJavaScriptInsertionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesMetadataModelAttributeMap)
 									}
@@ -16617,6 +16646,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										protectedAppJavaScriptInsertionRuleModel.UriPathChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppJavaScriptInsertionRuleModel.UriPathChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesUriPathModelAttributeMap)
 									}
 
@@ -16694,6 +16724,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 					cloudflareAttributeMap["java_script_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudflareAttributeMap["java_script_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceModelAttributeMap)
 				}
 
@@ -16829,6 +16860,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 											protectedAppHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareMobileSdkChoiceMobileSdkConfigMobileIdentifierHeadersValueMatchModelAttributeMap)
 										}
 
@@ -16859,11 +16891,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 								mobileSdkConfigAttributeMap["mobile_identifier"] = protectedAppMobileTrafficIdentifierTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								mobileSdkConfigAttributeMap["mobile_identifier"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareMobileSdkChoiceMobileSdkConfigMobileIdentifierModelAttributeMap)
 							}
@@ -17080,6 +17111,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceMobileClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -17110,6 +17142,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										mobileClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										mobileClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceMobileClientMitigationModelAttributeMap)
 									}
 
@@ -17282,6 +17315,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -17357,6 +17391,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										webClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebClientMitigationModelAttributeMap)
 									}
 
@@ -17529,6 +17564,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													continueMobileAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueMobileAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationContinueMobileAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -17559,6 +17595,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationModelAttributeMap)
 									}
 
@@ -17710,6 +17747,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													continueWebAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueWebAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationContinueWebAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -17785,6 +17823,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										webMobileClientAttributeMap["web_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["web_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationModelAttributeMap)
 									}
 
@@ -17815,6 +17854,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppProtectedEndpointTypeModel.ClientTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppProtectedEndpointTypeModel.ClientTypeChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceModelAttributeMap)
 						}
 
@@ -17921,6 +17961,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										domainAttributeMap["domain_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 									}
 
@@ -17951,6 +17992,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppProtectedEndpointTypeModel.DomainMatcherChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppProtectedEndpointTypeModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsDomainMatcherChoiceModelAttributeMap)
 						}
 
@@ -18007,11 +18049,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppProtectedEndpointTypeModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppProtectedEndpointTypeModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsMetadataModelAttributeMap)
 						}
@@ -18044,11 +18085,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppProtectedEndpointTypeModel.Path = protectedAppPathTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppProtectedEndpointTypeModel.Path = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsPathModelAttributeMap)
 						}
@@ -18177,6 +18217,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 												protectedAppHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												protectedAppHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareTrustedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 											}
 
@@ -18235,6 +18276,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppClientBypassRuleModel.ClientSourceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppClientBypassRuleModel.ClientSourceChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareTrustedClientsClientSourceChoiceModelAttributeMap)
 						}
 
@@ -18271,11 +18313,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppClientBypassRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppClientBypassRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareTrustedClientsMetadataModelAttributeMap)
 						}
@@ -18441,6 +18482,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 					cloudfrontAttributeMap["aws_configuration_type_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudfrontAttributeMap["aws_configuration_type_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontAwsConfigurationTypeChoiceModelAttributeMap)
 				}
 
@@ -18611,6 +18653,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -18680,11 +18723,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListMetadataModelAttributeMap)
 									}
@@ -18756,6 +18798,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 											protectedAppPathMatcherTypeModel.PathMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppPathMatcherTypeModel.PathMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListPathPathMatchModelAttributeMap)
 										}
 
@@ -18768,11 +18811,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Path = protectedAppPathMatcherTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Path = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListPathModelAttributeMap)
 									}
@@ -18946,6 +18988,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -19015,11 +19058,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesMetadataModelAttributeMap)
 									}
@@ -19083,6 +19125,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.UriPathChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.UriPathChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesUriPathModelAttributeMap)
 									}
 
@@ -19176,6 +19219,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 					cloudfrontAttributeMap["java_script_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudfrontAttributeMap["java_script_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceModelAttributeMap)
 				}
 
@@ -19311,6 +19355,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 											protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontMobileSdkChoiceMobileSdkConfigMobileIdentifierHeadersValueMatchModelAttributeMap)
 										}
 
@@ -19341,11 +19386,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 								mobileSdkConfigAttributeMap["mobile_identifier"] = protectedAppCloudfrontMobileTrafficIdentifierTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								mobileSdkConfigAttributeMap["mobile_identifier"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontMobileSdkChoiceMobileSdkConfigMobileIdentifierModelAttributeMap)
 							}
@@ -19562,6 +19606,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceMobileClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -19592,6 +19637,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										mobileClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										mobileClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceMobileClientMitigationModelAttributeMap)
 									}
 
@@ -19764,6 +19810,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -19839,6 +19886,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										webClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebClientMitigationModelAttributeMap)
 									}
 
@@ -20011,6 +20059,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													continueMobileAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueMobileAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationContinueMobileAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -20041,6 +20090,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationModelAttributeMap)
 									}
 
@@ -20192,6 +20242,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													continueWebAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueWebAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationContinueWebAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -20267,6 +20318,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										webMobileClientAttributeMap["web_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["web_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationModelAttributeMap)
 									}
 
@@ -20297,6 +20349,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppCloudfrontProtectedEndpointTypeModel.ClientTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontProtectedEndpointTypeModel.ClientTypeChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceModelAttributeMap)
 						}
 
@@ -20403,6 +20456,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										domainAttributeMap["domain_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 									}
 
@@ -20433,6 +20487,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppCloudfrontProtectedEndpointTypeModel.DomainMatcherChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontProtectedEndpointTypeModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsDomainMatcherChoiceModelAttributeMap)
 						}
 
@@ -20554,6 +20609,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													accountManagementAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													accountManagementAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceAccountManagementLabelChoiceModelAttributeMap)
 												}
 
@@ -20717,6 +20773,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													authenticationAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													authenticationAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceAuthenticationLabelChoiceModelAttributeMap)
 												}
 
@@ -20814,6 +20871,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													financialServicesAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													financialServicesAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceFinancialServicesLabelChoiceModelAttributeMap)
 												}
 
@@ -21009,6 +21067,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													profileManagementAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													profileManagementAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceProfileManagementLabelChoiceModelAttributeMap)
 												}
 
@@ -21149,6 +21208,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													searchAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													searchAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceSearchLabelChoiceModelAttributeMap)
 												}
 
@@ -21465,6 +21525,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 													shoppingGiftCardsAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													shoppingGiftCardsAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceShoppingGiftCardsLabelChoiceModelAttributeMap)
 												}
 
@@ -21495,6 +21556,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 										flowLabelAttributeMap["flow_label_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										flowLabelAttributeMap["flow_label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceModelAttributeMap)
 									}
 
@@ -21547,6 +21609,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppCloudfrontProtectedEndpointTypeModel.FlowLabelChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontProtectedEndpointTypeModel.FlowLabelChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceModelAttributeMap)
 						}
 
@@ -21603,11 +21666,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppCloudfrontProtectedEndpointTypeModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppCloudfrontProtectedEndpointTypeModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsMetadataModelAttributeMap)
 						}
@@ -21744,6 +21806,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 												protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontTrustedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 											}
 
@@ -21802,6 +21865,7 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppCloudfrontClientBypassRuleModel.ClientSourceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontClientBypassRuleModel.ClientSourceChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontTrustedClientsClientSourceChoiceModelAttributeMap)
 						}
 
@@ -21838,11 +21902,10 @@ func (r *ResourceF5XCProtectedApplication) Read(ctx context.Context, request res
 							protectedAppCloudfrontClientBypassRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppCloudfrontClientBypassRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontTrustedClientsMetadataModelAttributeMap)
 						}
@@ -25334,7 +25397,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -25471,8 +25534,8 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -25520,8 +25583,8 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -25830,6 +25893,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -25860,6 +25924,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppJavaScriptExclusionRuleModel.DomainMatcherChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppJavaScriptExclusionRuleModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListDomainMatcherChoiceModelAttributeMap)
 									}
 
@@ -25896,11 +25961,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppJavaScriptExclusionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppJavaScriptExclusionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListMetadataModelAttributeMap)
 									}
@@ -25972,6 +26036,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 											protectedAppPathMatcherTypeModel.PathMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppPathMatcherTypeModel.PathMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListPathPathMatchModelAttributeMap)
 										}
 
@@ -25984,11 +26049,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppJavaScriptExclusionRuleModel.Path = protectedAppPathMatcherTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppJavaScriptExclusionRuleModel.Path = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesExcludeListPathModelAttributeMap)
 									}
@@ -26146,6 +26210,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -26176,6 +26241,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppJavaScriptInsertionRuleModel.DomainMatcherChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppJavaScriptInsertionRuleModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesDomainMatcherChoiceModelAttributeMap)
 									}
 
@@ -26212,11 +26278,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppJavaScriptInsertionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppJavaScriptInsertionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesMetadataModelAttributeMap)
 									}
@@ -26280,6 +26345,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppJavaScriptInsertionRuleModel.UriPathChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppJavaScriptInsertionRuleModel.UriPathChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceJsInsertionRulesRulesUriPathModelAttributeMap)
 									}
 
@@ -26357,6 +26423,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 					cloudflareAttributeMap["java_script_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudflareAttributeMap["java_script_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareJavaScriptChoiceModelAttributeMap)
 				}
 
@@ -26492,6 +26559,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 											protectedAppHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareMobileSdkChoiceMobileSdkConfigMobileIdentifierHeadersValueMatchModelAttributeMap)
 										}
 
@@ -26522,11 +26590,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 								mobileSdkConfigAttributeMap["mobile_identifier"] = protectedAppMobileTrafficIdentifierTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								mobileSdkConfigAttributeMap["mobile_identifier"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareMobileSdkChoiceMobileSdkConfigMobileIdentifierModelAttributeMap)
 							}
@@ -26558,6 +26625,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 					cloudflareAttributeMap["mobile_sdk_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudflareAttributeMap["mobile_sdk_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareMobileSdkChoiceModelAttributeMap)
 				}
 
@@ -26740,6 +26808,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceMobileClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -26770,6 +26839,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										mobileClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										mobileClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceMobileClientMitigationModelAttributeMap)
 									}
 
@@ -26942,6 +27012,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -27017,6 +27088,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										webClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebClientMitigationModelAttributeMap)
 									}
 
@@ -27189,6 +27261,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													continueMobileAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueMobileAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationContinueMobileAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -27219,6 +27292,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationModelAttributeMap)
 									}
 
@@ -27370,6 +27444,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													continueWebAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueWebAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationContinueWebAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -27445,6 +27520,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										webMobileClientAttributeMap["web_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["web_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationModelAttributeMap)
 									}
 
@@ -27475,6 +27551,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppProtectedEndpointTypeModel.ClientTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppProtectedEndpointTypeModel.ClientTypeChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsClientTypeChoiceModelAttributeMap)
 						}
 
@@ -27581,6 +27658,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										domainAttributeMap["domain_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 									}
 
@@ -27611,6 +27689,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppProtectedEndpointTypeModel.DomainMatcherChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppProtectedEndpointTypeModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsDomainMatcherChoiceModelAttributeMap)
 						}
 
@@ -27667,11 +27746,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppProtectedEndpointTypeModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppProtectedEndpointTypeModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsMetadataModelAttributeMap)
 						}
@@ -27704,11 +27782,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppProtectedEndpointTypeModel.Path = protectedAppPathTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppProtectedEndpointTypeModel.Path = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareProtectedEndpointsPathModelAttributeMap)
 						}
@@ -27837,6 +27914,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 												protectedAppHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												protectedAppHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareTrustedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 											}
 
@@ -27895,6 +27973,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppClientBypassRuleModel.ClientSourceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppClientBypassRuleModel.ClientSourceChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareTrustedClientsClientSourceChoiceModelAttributeMap)
 						}
 
@@ -27931,11 +28010,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppClientBypassRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppClientBypassRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudflareTrustedClientsMetadataModelAttributeMap)
 						}
@@ -28101,6 +28179,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 					cloudfrontAttributeMap["aws_configuration_type_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudfrontAttributeMap["aws_configuration_type_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontAwsConfigurationTypeChoiceModelAttributeMap)
 				}
 
@@ -28271,6 +28350,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -28301,6 +28381,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.DomainMatcherChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListDomainMatcherChoiceModelAttributeMap)
 									}
 
@@ -28337,11 +28418,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListMetadataModelAttributeMap)
 									}
@@ -28413,6 +28493,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 											protectedAppPathMatcherTypeModel.PathMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppPathMatcherTypeModel.PathMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListPathPathMatchModelAttributeMap)
 										}
 
@@ -28425,11 +28506,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Path = protectedAppPathMatcherTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppCloudfrontJavaScriptExclusionRuleModel.Path = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesExcludeListPathModelAttributeMap)
 									}
@@ -28603,6 +28683,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													domainAttributeMap["domain_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 												}
 
@@ -28633,6 +28714,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.DomainMatcherChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesDomainMatcherChoiceModelAttributeMap)
 									}
 
@@ -28669,11 +28751,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesMetadataModelAttributeMap)
 									}
@@ -28737,6 +28818,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.UriPathChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										protectedAppCloudfrontJavaScriptInsertionRuleModel.UriPathChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceJsInsertionRulesRulesUriPathModelAttributeMap)
 									}
 
@@ -28830,6 +28912,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 					cloudfrontAttributeMap["java_script_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudfrontAttributeMap["java_script_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontJavaScriptChoiceModelAttributeMap)
 				}
 
@@ -28965,6 +29048,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 											protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontMobileSdkChoiceMobileSdkConfigMobileIdentifierHeadersValueMatchModelAttributeMap)
 										}
 
@@ -28995,11 +29079,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 								mobileSdkConfigAttributeMap["mobile_identifier"] = protectedAppCloudfrontMobileTrafficIdentifierTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								mobileSdkConfigAttributeMap["mobile_identifier"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontMobileSdkChoiceMobileSdkConfigMobileIdentifierModelAttributeMap)
 							}
@@ -29031,6 +29114,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 					cloudfrontAttributeMap["mobile_sdk_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cloudfrontAttributeMap["mobile_sdk_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontMobileSdkChoiceModelAttributeMap)
 				}
 
@@ -29213,6 +29297,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceMobileClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -29243,6 +29328,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										mobileClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										mobileClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceMobileClientMitigationModelAttributeMap)
 									}
 
@@ -29415,6 +29501,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													continueAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebClientMitigationContinueAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -29490,6 +29577,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										webClientAttributeMap["mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webClientAttributeMap["mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebClientMitigationModelAttributeMap)
 									}
 
@@ -29662,6 +29750,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													continueMobileAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueMobileAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationContinueMobileAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -29692,6 +29781,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["mobile_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientMobileMitigationModelAttributeMap)
 									}
 
@@ -29843,6 +29933,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													continueWebAttributeMap["add_header_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													continueWebAttributeMap["add_header_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationContinueWebAddHeaderChoiceModelAttributeMap)
 												}
 
@@ -29918,6 +30009,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										webMobileClientAttributeMap["web_mitigation_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										webMobileClientAttributeMap["web_mitigation_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceWebMobileClientWebMitigationModelAttributeMap)
 									}
 
@@ -29948,6 +30040,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppCloudfrontProtectedEndpointTypeModel.ClientTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontProtectedEndpointTypeModel.ClientTypeChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsClientTypeChoiceModelAttributeMap)
 						}
 
@@ -30054,6 +30147,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										domainAttributeMap["domain_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										domainAttributeMap["domain_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsDomainMatcherChoiceDomainDomainChoiceModelAttributeMap)
 									}
 
@@ -30084,6 +30178,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppCloudfrontProtectedEndpointTypeModel.DomainMatcherChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontProtectedEndpointTypeModel.DomainMatcherChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsDomainMatcherChoiceModelAttributeMap)
 						}
 
@@ -30205,6 +30300,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													accountManagementAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													accountManagementAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceAccountManagementLabelChoiceModelAttributeMap)
 												}
 
@@ -30368,6 +30464,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													authenticationAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													authenticationAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceAuthenticationLabelChoiceModelAttributeMap)
 												}
 
@@ -30465,6 +30562,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													financialServicesAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													financialServicesAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceFinancialServicesLabelChoiceModelAttributeMap)
 												}
 
@@ -30539,6 +30637,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													flightAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													flightAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceFlightLabelChoiceModelAttributeMap)
 												}
 
@@ -30658,6 +30757,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													profileManagementAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													profileManagementAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceProfileManagementLabelChoiceModelAttributeMap)
 												}
 
@@ -30798,6 +30898,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													searchAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													searchAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceSearchLabelChoiceModelAttributeMap)
 												}
 
@@ -31114,6 +31215,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 													shoppingGiftCardsAttributeMap["label_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													shoppingGiftCardsAttributeMap["label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceShoppingGiftCardsLabelChoiceModelAttributeMap)
 												}
 
@@ -31144,6 +31246,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 										flowLabelAttributeMap["flow_label_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										flowLabelAttributeMap["flow_label_choice"] = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceFlowLabelFlowLabelChoiceModelAttributeMap)
 									}
 
@@ -31196,6 +31299,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppCloudfrontProtectedEndpointTypeModel.FlowLabelChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontProtectedEndpointTypeModel.FlowLabelChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsFlowLabelChoiceModelAttributeMap)
 						}
 
@@ -31252,11 +31356,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppCloudfrontProtectedEndpointTypeModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppCloudfrontProtectedEndpointTypeModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontProtectedEndpointsMetadataModelAttributeMap)
 						}
@@ -31393,6 +31496,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 												protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												protectedAppCloudfrontHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontTrustedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 											}
 
@@ -31451,6 +31555,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppCloudfrontClientBypassRuleModel.ClientSourceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							protectedAppCloudfrontClientBypassRuleModel.ClientSourceChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontTrustedClientsClientSourceChoiceModelAttributeMap)
 						}
 
@@ -31487,11 +31592,10 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 							protectedAppCloudfrontClientBypassRuleModel.Metadata = protectedAppMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							protectedAppCloudfrontClientBypassRuleModel.Metadata = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceCloudfrontTrustedClientsMetadataModelAttributeMap)
 						}
@@ -31608,6 +31712,7 @@ func (r *ResourceF5XCProtectedApplication) Update(ctx context.Context, request r
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.ConnectorTypeChoice = types.ObjectNull(ProtectedApplicationConnectorTypeChoiceModelAttributeMap)
 	}
 
@@ -31694,7 +31799,7 @@ func (r *ResourceF5XCProtectedApplication) Delete(ctx context.Context, request r
 	err = r.client.DeleteObject(ctx, ves_io_schema_shape_bot_defense_protected_application.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

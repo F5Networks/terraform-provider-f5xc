@@ -99,8 +99,8 @@ func (d *DataSourceF5XCK8SPodSecurityAdmission) Metadata(ctx context.Context, re
 func (r *DataSourceF5XCK8SPodSecurityAdmission) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Pod security admission allows users to enforce Pod Security Standards",
-		Description:         "Pod security admission allows users to enforce Pod Security Standards",
+		MarkdownDescription: "Use this data source to get information about an existing k8s_pod_security_admission object.",
+		Description:         "Use this data source to get information about an existing k8s_pod_security_admission object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

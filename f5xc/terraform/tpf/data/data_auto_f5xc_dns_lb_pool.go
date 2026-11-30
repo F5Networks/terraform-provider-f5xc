@@ -352,8 +352,8 @@ func (d *DataSourceF5XCDnsLbPool) Metadata(ctx context.Context, request datasour
 func (r *DataSourceF5XCDnsLbPool) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DNS Load Balancer Pool  object is used for configuring DNS Load Balancer Pool",
-		Description:         "DNS Load Balancer Pool  object is used for configuring DNS Load Balancer Pool",
+		MarkdownDescription: "Use this data source to get information about an existing dns_lb_pool object.",
+		Description:         "Use this data source to get information about an existing dns_lb_pool object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

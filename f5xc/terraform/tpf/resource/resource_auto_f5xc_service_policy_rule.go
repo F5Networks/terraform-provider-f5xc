@@ -6000,7 +6000,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -6138,8 +6138,8 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -6187,8 +6187,8 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -6417,6 +6417,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 				svcPolicyRuleArgMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleArgMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleArgMatchersMatchModelAttributeMap)
 			}
 
@@ -6654,6 +6655,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.AsnChoice = types.ObjectNull(ServicePolicyRuleAsnChoiceModelAttributeMap)
 	}
 
@@ -6801,6 +6803,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleBotActionModel.ActionTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleBotActionModel.ActionTypeChoice = types.ObjectNull(ServicePolicyRuleBotActionActionTypeModelAttributeMap)
 		}
 
@@ -7050,6 +7053,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.ClientChoice = types.ObjectNull(ServicePolicyRuleClientChoiceModelAttributeMap)
 	}
 
@@ -7204,6 +7208,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 				svcPolicyRuleCookieMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleCookieMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleCookieMatchersMatchModelAttributeMap)
 			}
 
@@ -7446,6 +7451,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 				svcPolicyRuleHeaderMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleHeadersMatchModelAttributeMap)
 			}
 
@@ -7698,9 +7704,9 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 						}
 						// Semantic List Reconciliation: reconcile backend list order against client representation.
 						var priorValIpPrefixes types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+						if priorDiagsIpPrefixes.HasError() {
+							priorValIpPrefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 						response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -7711,9 +7717,9 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 					} else {
 						// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 						var priorValIpPrefixes types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+						if priorDiagsIpPrefixes.HasError() {
+							priorValIpPrefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 						response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -7734,9 +7740,9 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 						}
 						// Semantic List Reconciliation: reconcile backend list order against client representation.
 						var priorValIpv6Prefixes types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+						if priorDiagsIpv6Prefixes.HasError() {
+							priorValIpv6Prefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 						response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -7747,9 +7753,9 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 					} else {
 						// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 						var priorValIpv6Prefixes types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+						if priorDiagsIpv6Prefixes.HasError() {
+							priorValIpv6Prefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 						response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -7788,6 +7794,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.IpChoice = types.ObjectNull(ServicePolicyRuleIpChoiceModelAttributeMap)
 	}
 
@@ -7942,6 +7949,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 				svcPolicyRuleJWTClaimMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleJwtClaimsMatchModelAttributeMap)
 			}
 
@@ -8096,6 +8104,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleModifyActionModel.ActionTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleModifyActionModel.ActionTypeChoice = types.ObjectNull(ServicePolicyRuleMumActionActionTypeModelAttributeMap)
 		}
 
@@ -8409,6 +8418,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 				svcPolicyRuleQueryParamMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleQueryParamsMatchModelAttributeMap)
 			}
 
@@ -8507,6 +8517,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieCountChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieCountChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxCookieCountChoiceModelAttributeMap)
 		}
 
@@ -8570,6 +8581,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieKeySizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieKeySizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxCookieKeySizeChoiceModelAttributeMap)
 		}
 
@@ -8633,6 +8645,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieValueSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieValueSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxCookieValueSizeChoiceModelAttributeMap)
 		}
 
@@ -8696,6 +8709,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderCountChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderCountChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxHeaderCountChoiceModelAttributeMap)
 		}
 
@@ -8759,6 +8773,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderKeySizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderKeySizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxHeaderKeySizeChoiceModelAttributeMap)
 		}
 
@@ -8822,6 +8837,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderValueSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderValueSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxHeaderValueSizeChoiceModelAttributeMap)
 		}
 
@@ -8885,6 +8901,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterCountChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterCountChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxParameterCountChoiceModelAttributeMap)
 		}
 
@@ -8948,6 +8965,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterNameSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterNameSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxParameterNameSizeChoiceModelAttributeMap)
 		}
 
@@ -9011,6 +9029,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterValueSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterValueSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxParameterValueSizeChoiceModelAttributeMap)
 		}
 
@@ -9074,6 +9093,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxQuerySizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxQuerySizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxQuerySizeChoiceModelAttributeMap)
 		}
 
@@ -9137,6 +9157,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxRequestLineSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxRequestLineSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxRequestLineSizeChoiceModelAttributeMap)
 		}
 
@@ -9200,6 +9221,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxRequestSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxRequestSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxRequestSizeChoiceModelAttributeMap)
 		}
 
@@ -9263,6 +9285,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxUrlSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxUrlSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxUrlSizeChoiceModelAttributeMap)
 		}
 
@@ -9406,6 +9429,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleSegmentPolicyTypeModel.SrcSegmentChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleSegmentPolicyTypeModel.SrcSegmentChoice = types.ObjectNull(ServicePolicyRuleSegmentPolicySrcSegmentChoiceModelAttributeMap)
 		}
 
@@ -9590,6 +9614,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.TlsFingerprintChoice = types.ObjectNull(ServicePolicyRuleTlsFingerprintChoiceModelAttributeMap)
 	}
 
@@ -9910,6 +9935,7 @@ func (r *ResourceF5XCServicePolicyRule) Create(ctx context.Context, request reso
 			svcPolicyRuleWafActionModel.ActionTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleWafActionModel.ActionTypeChoice = types.ObjectNull(ServicePolicyRuleWafActionActionTypeModelAttributeMap)
 		}
 
@@ -10102,20 +10128,7 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -10370,6 +10383,7 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 				svcPolicyRuleArgMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleArgMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleArgMatchersMatchModelAttributeMap)
 			}
 
@@ -11176,6 +11190,7 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 				svcPolicyRuleCookieMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleCookieMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleCookieMatchersMatchModelAttributeMap)
 			}
 
@@ -11418,6 +11433,7 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 				svcPolicyRuleHeaderMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleHeadersMatchModelAttributeMap)
 			}
 
@@ -11670,9 +11686,9 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 						}
 						// Semantic List Reconciliation: reconcile backend list order against client representation.
 						var priorValIpPrefixes types.List
-						response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+						if priorDiagsIpPrefixes.HasError() {
+							priorValIpPrefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 						response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -11683,9 +11699,9 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 					} else {
 						// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 						var priorValIpPrefixes types.List
-						response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+						if priorDiagsIpPrefixes.HasError() {
+							priorValIpPrefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 						response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -11706,9 +11722,9 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 						}
 						// Semantic List Reconciliation: reconcile backend list order against client representation.
 						var priorValIpv6Prefixes types.List
-						response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+						if priorDiagsIpv6Prefixes.HasError() {
+							priorValIpv6Prefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, listValue)
 						response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -11719,9 +11735,9 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 					} else {
 						// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 						var priorValIpv6Prefixes types.List
-						response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+						if priorDiagsIpv6Prefixes.HasError() {
+							priorValIpv6Prefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 						response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -11921,6 +11937,7 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 				svcPolicyRuleJWTClaimMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleJwtClaimsMatchModelAttributeMap)
 			}
 
@@ -12391,6 +12408,7 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 				svcPolicyRuleQueryParamMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleQueryParamsMatchModelAttributeMap)
 			}
 
@@ -13427,6 +13445,7 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 			svcPolicyRuleSegmentPolicyTypeModel.SrcSegmentChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleSegmentPolicyTypeModel.SrcSegmentChoice = types.ObjectNull(ServicePolicyRuleSegmentPolicySrcSegmentChoiceModelAttributeMap)
 		}
 
@@ -13611,6 +13630,7 @@ func (r *ResourceF5XCServicePolicyRule) Read(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.TlsFingerprintChoice = types.ObjectNull(ServicePolicyRuleTlsFingerprintChoiceModelAttributeMap)
 	}
 
@@ -16365,7 +16385,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -16502,8 +16522,8 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -16551,8 +16571,8 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -16781,6 +16801,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 				svcPolicyRuleArgMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleArgMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleArgMatchersMatchModelAttributeMap)
 			}
 
@@ -17018,6 +17039,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.AsnChoice = types.ObjectNull(ServicePolicyRuleAsnChoiceModelAttributeMap)
 	}
 
@@ -17165,6 +17187,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleBotActionModel.ActionTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleBotActionModel.ActionTypeChoice = types.ObjectNull(ServicePolicyRuleBotActionActionTypeModelAttributeMap)
 		}
 
@@ -17414,6 +17437,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.ClientChoice = types.ObjectNull(ServicePolicyRuleClientChoiceModelAttributeMap)
 	}
 
@@ -17568,6 +17592,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 				svcPolicyRuleCookieMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleCookieMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleCookieMatchersMatchModelAttributeMap)
 			}
 
@@ -17810,6 +17835,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 				svcPolicyRuleHeaderMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleHeadersMatchModelAttributeMap)
 			}
 
@@ -18062,9 +18088,9 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 						}
 						// Semantic List Reconciliation: reconcile backend list order against client representation.
 						var priorValIpPrefixes types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+						if priorDiagsIpPrefixes.HasError() {
+							priorValIpPrefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 						response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -18075,9 +18101,9 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 					} else {
 						// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 						var priorValIpPrefixes types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+						if priorDiagsIpPrefixes.HasError() {
+							priorValIpPrefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 						response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -18098,9 +18124,9 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 						}
 						// Semantic List Reconciliation: reconcile backend list order against client representation.
 						var priorValIpv6Prefixes types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+						if priorDiagsIpv6Prefixes.HasError() {
+							priorValIpv6Prefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 						response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -18111,9 +18137,9 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 					} else {
 						// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 						var priorValIpv6Prefixes types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+						if priorDiagsIpv6Prefixes.HasError() {
+							priorValIpv6Prefixes = types.ListNull(types.StringType)
 						}
 						reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 						response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -18152,6 +18178,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.IpChoice = types.ObjectNull(ServicePolicyRuleIpChoiceModelAttributeMap)
 	}
 
@@ -18306,6 +18333,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 				svcPolicyRuleJWTClaimMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleJwtClaimsMatchModelAttributeMap)
 			}
 
@@ -18460,6 +18488,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleModifyActionModel.ActionTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleModifyActionModel.ActionTypeChoice = types.ObjectNull(ServicePolicyRuleMumActionActionTypeModelAttributeMap)
 		}
 
@@ -18773,6 +18802,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 				svcPolicyRuleQueryParamMatcherTypeModel.MatchChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				svcPolicyRuleQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(ServicePolicyRuleQueryParamsMatchModelAttributeMap)
 			}
 
@@ -18871,6 +18901,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieCountChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieCountChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxCookieCountChoiceModelAttributeMap)
 		}
 
@@ -18934,6 +18965,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieKeySizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieKeySizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxCookieKeySizeChoiceModelAttributeMap)
 		}
 
@@ -18997,6 +19029,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieValueSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxCookieValueSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxCookieValueSizeChoiceModelAttributeMap)
 		}
 
@@ -19060,6 +19093,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderCountChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderCountChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxHeaderCountChoiceModelAttributeMap)
 		}
 
@@ -19123,6 +19157,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderKeySizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderKeySizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxHeaderKeySizeChoiceModelAttributeMap)
 		}
 
@@ -19186,6 +19221,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderValueSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxHeaderValueSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxHeaderValueSizeChoiceModelAttributeMap)
 		}
 
@@ -19249,6 +19285,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterCountChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterCountChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxParameterCountChoiceModelAttributeMap)
 		}
 
@@ -19312,6 +19349,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterNameSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterNameSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxParameterNameSizeChoiceModelAttributeMap)
 		}
 
@@ -19375,6 +19413,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterValueSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxParameterValueSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxParameterValueSizeChoiceModelAttributeMap)
 		}
 
@@ -19438,6 +19477,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxQuerySizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxQuerySizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxQuerySizeChoiceModelAttributeMap)
 		}
 
@@ -19501,6 +19541,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxRequestLineSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxRequestLineSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxRequestLineSizeChoiceModelAttributeMap)
 		}
 
@@ -19564,6 +19605,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxRequestSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxRequestSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxRequestSizeChoiceModelAttributeMap)
 		}
 
@@ -19627,6 +19669,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleReqConstraintTypeModel.MaxUrlSizeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleReqConstraintTypeModel.MaxUrlSizeChoice = types.ObjectNull(ServicePolicyRuleRequestConstraintsMaxUrlSizeChoiceModelAttributeMap)
 		}
 
@@ -19770,6 +19813,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleSegmentPolicyTypeModel.SrcSegmentChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleSegmentPolicyTypeModel.SrcSegmentChoice = types.ObjectNull(ServicePolicyRuleSegmentPolicySrcSegmentChoiceModelAttributeMap)
 		}
 
@@ -19954,6 +19998,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.TlsFingerprintChoice = types.ObjectNull(ServicePolicyRuleTlsFingerprintChoiceModelAttributeMap)
 	}
 
@@ -20274,6 +20319,7 @@ func (r *ResourceF5XCServicePolicyRule) Update(ctx context.Context, request reso
 			svcPolicyRuleWafActionModel.ActionTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			svcPolicyRuleWafActionModel.ActionTypeChoice = types.ObjectNull(ServicePolicyRuleWafActionActionTypeModelAttributeMap)
 		}
 
@@ -20357,7 +20403,7 @@ func (r *ResourceF5XCServicePolicyRule) Delete(ctx context.Context, request reso
 	err = r.client.DeleteObject(ctx, ves_io_schema_service_policy_rule.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

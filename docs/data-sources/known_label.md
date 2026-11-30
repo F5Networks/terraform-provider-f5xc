@@ -14,12 +14,12 @@
 page_title: "f5xc_known_label Data Source - F5 XC Distributed Cloud"
 subcategory: "System & Governance"
 description: |-
-  Get Label Request Get Label Request is used in following way namespace = shared if query = QUERY_ALL_LABELS than key and value are ignored and complete list of labels from current tenants shared namespace and ves-io/shared namespace are returned if query = QUERY_EXACT_LABELS than label matching exact key and value are returned from list of labels in current tenants shared namespace and ves-io/shared namespace if query = QUERY_VALUE_PREFIX_LABELS than labels matching key=value are returned from list of labels in current tenants shared namespace and ves-io shared namespace are returned if query = QUERY_KEY_PREFIX_LABELS than value is ignored and  labels matching key are returned from list of labels in current tenants shared namespace and ves-io shared namespace are returned
+  Use this data source to get information about an existing known_label object.
 ---
 
 # f5xc_known_label (Data Source)
 
-Get Label Request Get Label Request is used in following way namespace = shared if query = QUERY_ALL_LABELS than key and value are ignored and complete list of labels from current tenants shared namespace and ves-io/shared namespace are returned if query = QUERY_EXACT_LABELS than label matching exact key and value are returned from list of labels in current tenants shared namespace and ves-io/shared namespace if query = QUERY_VALUE_PREFIX_LABELS than labels matching key=value are returned from list of labels in current tenants shared namespace and ves-io shared namespace are returned if query = QUERY_KEY_PREFIX_LABELS than value is ignored and  labels matching key are returned from list of labels in current tenants shared namespace and ves-io shared namespace are returned
+Use this data source to get information about an existing known_label object.
 
 ## Example Usage
 

@@ -66,8 +66,8 @@ func (d *DataSourceF5XCPublicIp) Metadata(ctx context.Context, request datasourc
 func (r *DataSourceF5XCPublicIp) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "public_ip object represents a public IP address that is available on a set of virtual sites",
-		Description:         "public_ip object represents a public IP address that is available on a set of virtual sites",
+		MarkdownDescription: "Use this data source to get information about an existing public_ip object.",
+		Description:         "Use this data source to get information about an existing public_ip object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

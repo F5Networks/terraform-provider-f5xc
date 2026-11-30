@@ -55,8 +55,8 @@ func (d *DataSourceF5XCBgpAsnSet) Metadata(ctx context.Context, request datasour
 func (r *DataSourceF5XCBgpAsnSet) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "An unordered set of RFC 6793 defined 4-byte AS numbers that can be used to create whitelists or blacklists for use in network policy or service policy. The<br>source or destination public IP address from the input packet/message is used as the key to lookup a GeoIP database in order to determine the origin ASN for<br>the IP address.",
-		Description:         "An unordered set of RFC 6793 defined 4-byte AS numbers that can be used to create whitelists or blacklists for use in network policy or service policy. The source or destination public IP address from the input packet/message is used as the key to lookup a GeoIP database in order to determine the origin ASN for the IP address.",
+		MarkdownDescription: "Use this data source to get information about an existing bgp_asn_set object.",
+		Description:         "Use this data source to get information about an existing bgp_asn_set object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

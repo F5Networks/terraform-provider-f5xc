@@ -125,8 +125,8 @@ func (d *DataSourceF5XCProtocolInspection) Metadata(ctx context.Context, request
 func (r *DataSourceF5XCProtocolInspection) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Protocol Inspection view defines the required parameters that can be used in CRUD, to create and manage Protocol Inspection.<br>It can be used to create Protocol Inspection.<br><br>View will create the following child objects.<br><br>* DNS Compliance Checks",
-		Description:         "Protocol Inspection view defines the required parameters that can be used in CRUD, to create and manage Protocol Inspection. It can be used to create Protocol Inspection. View will create the following child objects. DNS Compliance Checks",
+		MarkdownDescription: "Use this data source to get information about an existing protocol_inspection object.",
+		Description:         "Use this data source to get information about an existing protocol_inspection object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

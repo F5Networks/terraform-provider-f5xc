@@ -14,12 +14,12 @@
 page_title: "f5xc_alert_policy Data Source - F5 XC Distributed Cloud"
 subcategory: "Observability & Logging"
 description: |-
-  Alert Policy is used to specify a set of routes to match the incoming alert and the set of receivers to<br>send the alert notification if there is a match.<br>An Alert policy object defines a node in the Alert policy routing tree. An incoming alert matches the<br>routes defined in the alert policy in order till a match is found. If the action defined in the matching route is send,<br>then the alert is sent to all the receivers associated with the alert policy, else the alert is not sent<br>to any receiver.
+  Use this data source to get information about an existing alert_policy object.
 ---
 
 # f5xc_alert_policy (Data Source)
 
-Alert Policy is used to specify a set of routes to match the incoming alert and the set of receivers to<br>send the alert notification if there is a match.<br>An Alert policy object defines a node in the Alert policy routing tree. An incoming alert matches the<br>routes defined in the alert policy in order till a match is found. If the action defined in the matching route is send,<br>then the alert is sent to all the receivers associated with the alert policy, else the alert is not sent<br>to any receiver.
+Use this data source to get information about an existing alert_policy object.
 
 ## Example Usage
 

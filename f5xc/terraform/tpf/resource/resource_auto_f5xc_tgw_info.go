@@ -1214,7 +1214,6 @@ func (r *ResourceF5XCTgwInfo) Update(ctx context.Context, request resource.Updat
 		)
 		return
 	}
-
 	_, err = r.client.CustomAPI(ctx, "POST", customUpdateURI, customUpdateRPCFQN, yamlReq)
 	if err != nil {
 		response.Diagnostics.AddError(
@@ -1275,7 +1274,11 @@ func (r *ResourceF5XCTgwInfo) Delete(ctx context.Context, request resource.Delet
 		)
 		return
 	}
-	_, err = r.client.CustomAPI(ctx, "POST", customDeleteURI, customDeleteRPCFQN, string(deleteReqBodyBytes))
+	deleteFn := func() error {
+		_, deleteErr := r.client.CustomAPI(ctx, "POST", customDeleteURI, customDeleteRPCFQN, string(deleteReqBodyBytes))
+		return deleteErr
+	}
+	err = deleteFn()
 	if err != nil {
 		tflog.Warn(ctx, fmt.Sprintf("Best-effort delete tolerated backend error for %s: %s", "tgw_info", err))
 		err = nil
@@ -1285,7 +1288,7 @@ func (r *ResourceF5XCTgwInfo) Delete(ctx context.Context, request resource.Delet
 	time.Sleep(5 * time.Millisecond)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

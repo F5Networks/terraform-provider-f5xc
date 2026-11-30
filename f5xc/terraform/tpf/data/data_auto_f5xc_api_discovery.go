@@ -265,8 +265,8 @@ func (d *DataSourceF5XCApiDiscovery) Metadata(ctx context.Context, request datas
 func (r *DataSourceF5XCApiDiscovery) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "The api_discovery contains settings for API discovery",
-		Description:         "The api_discovery contains settings for API discovery",
+		MarkdownDescription: "Use this data source to get information about an existing api_discovery object.",
+		Description:         "Use this data source to get information about an existing api_discovery object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

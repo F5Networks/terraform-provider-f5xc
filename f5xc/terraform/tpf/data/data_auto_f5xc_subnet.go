@@ -410,8 +410,8 @@ func (d *DataSourceF5XCSubnet) Metadata(ctx context.Context, request datasource.
 func (r *DataSourceF5XCSubnet) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Subnet object is used to support VMs/pods with multiple interfaces,<br>with each one in a different subnet.",
-		Description:         "Subnet object is used to support VMs/pods with multiple interfaces, with each one in a different subnet.",
+		MarkdownDescription: "Use this data source to get information about an existing subnet object.",
+		Description:         "Use this data source to get information about an existing subnet object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

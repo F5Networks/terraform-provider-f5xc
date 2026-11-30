@@ -14,12 +14,12 @@
 page_title: "f5xc_ike_phase1_profile Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  IKE Phase1 profile mainly includes the following<br>1. Encryption protocols to be used for IKE SA<br>2. Authentication Protocols to be used for IKE SA<br>3. DH group<br>4. PRF<br>5. Key lifetime etc
+  Use this data source to get information about an existing ike_phase1_profile object.
 ---
 
 # f5xc_ike_phase1_profile (Data Source)
 
-IKE Phase1 profile mainly includes the following<br>1. Encryption protocols to be used for IKE SA<br>2. Authentication Protocols to be used for IKE SA<br>3. DH group<br>4. PRF<br>5. Key lifetime etc
+Use this data source to get information about an existing ike_phase1_profile object.
 
 ## Example Usage
 

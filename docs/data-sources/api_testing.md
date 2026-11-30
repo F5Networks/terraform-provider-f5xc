@@ -14,12 +14,12 @@
 page_title: "f5xc_api_testing Data Source - F5 XC Distributed Cloud"
 subcategory: "API Security & Management"
 description: |-
-  This is the api testing type
+  Use this data source to get information about an existing api_testing object.
 ---
 
 # f5xc_api_testing (Data Source)
 
-This is the api testing type
+Use this data source to get information about an existing api_testing object.
 
 ## Example Usage
 

@@ -104,8 +104,8 @@ func (d *DataSourceF5XCK8SClusterRoleBinding) Metadata(ctx context.Context, requ
 func (r *DataSourceF5XCK8SClusterRoleBinding) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Cluster role binding allows administrator to assign cluster wide cluster role to a users, groups or service accounts",
-		Description:         "Cluster role binding allows administrator to assign cluster wide cluster role to a users, groups or service accounts",
+		MarkdownDescription: "Use this data source to get information about an existing k8s_cluster_role_binding object.",
+		Description:         "Use this data source to get information about an existing k8s_cluster_role_binding object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

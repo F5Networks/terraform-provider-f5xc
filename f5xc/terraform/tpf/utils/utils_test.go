@@ -800,6 +800,162 @@ func TestCreateWithTransientRetry_NonTransientFailsImmediately(t *testing.T) {
 	}
 }
 
+func TestIsTransientUpdateError(t *testing.T) {
+	tests := []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{name: "nil", err: nil, want: false},
+		{name: "pending change", err: fmt.Errorf("Previous DNS zone change is pending"), want: true},
+		{name: "deployment state", err: fmt.Errorf("Failed to get zone deployment state"), want: true},
+		{name: "status 500", err: fmt.Errorf("Unsuccessful PUT ... status code 500"), want: true},
+		{name: "status 503", err: fmt.Errorf("request failed with status code 503"), want: true},
+		{name: "status 404", err: fmt.Errorf("status code 404"), want: false},
+		{name: "generic", err: fmt.Errorf("invalid argument"), want: false},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := IsTransientUpdateError(tc.err)
+			if got != tc.want {
+				t.Fatalf("IsTransientUpdateError(%v) = %v, want %v", tc.err, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestUpdateWithTransientRetry_NilUpdateFn(t *testing.T) {
+	err := updateWithTransientRetryWithConfig(
+		context.Background(),
+		"dns_zone",
+		nil,
+		transientUpdateRetryConfig{maxAttempts: 3, retryInterval: 0, sleep: func(time.Duration) {}},
+	)
+	if err == nil || !strings.Contains(err.Error(), "update operation is nil") {
+		t.Fatalf("expected nil update operation error, got %v", err)
+	}
+}
+
+func TestUpdateWithTransientRetry_SuccessFirstAttempt(t *testing.T) {
+	calls := 0
+	err := updateWithTransientRetryWithConfig(
+		context.Background(),
+		"dns_zone",
+		func() error {
+			calls++
+			return nil
+		},
+		transientUpdateRetryConfig{maxAttempts: 3, retryInterval: 0, sleep: func(time.Duration) {}},
+	)
+	if err != nil {
+		t.Fatalf("expected nil error, got %v", err)
+	}
+	if calls != 1 {
+		t.Fatalf("expected 1 call, got %d", calls)
+	}
+}
+
+func TestUpdateWithTransientRetry_TransientThenSuccess(t *testing.T) {
+	calls := 0
+	err := updateWithTransientRetryWithConfig(
+		context.Background(),
+		"dns_zone",
+		func() error {
+			calls++
+			if calls == 1 {
+				return fmt.Errorf("status code 503, body {\"message\":\"Previous DNS zone change is pending\"}")
+			}
+			return nil
+		},
+		transientUpdateRetryConfig{maxAttempts: 3, retryInterval: 0, sleep: func(time.Duration) {}},
+	)
+	if err != nil {
+		t.Fatalf("expected nil error, got %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("expected 2 calls, got %d", calls)
+	}
+}
+
+func TestUpdateWithTransientRetry_TransientExhausted(t *testing.T) {
+	calls := 0
+	err := updateWithTransientRetryWithConfig(
+		context.Background(),
+		"dns_zone",
+		func() error {
+			calls++
+			return fmt.Errorf("status code 503")
+		},
+		transientUpdateRetryConfig{maxAttempts: 3, retryInterval: 0, sleep: func(time.Duration) {}},
+	)
+	if err == nil || !strings.Contains(err.Error(), "status code 503") {
+		t.Fatalf("expected exhausted transient retry error, got %v", err)
+	}
+	if calls != 3 {
+		t.Fatalf("expected 3 calls, got %d", calls)
+	}
+}
+
+func TestUpdateWithTransientRetry_NonTransientFailsImmediately(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+	}{
+		{name: "permission-denied", err: fmt.Errorf("permission denied")},
+		{name: "not-found-404", err: fmt.Errorf("status code 404")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			err := updateWithTransientRetryWithConfig(
+				context.Background(),
+				"dns_zone",
+				func() error {
+					calls++
+					return tc.err
+				},
+				transientUpdateRetryConfig{maxAttempts: 3, retryInterval: 0, sleep: func(time.Duration) {}},
+			)
+			if err == nil || err.Error() != tc.err.Error() {
+				t.Fatalf("expected %v, got %v", tc.err, err)
+			}
+			if calls != 1 {
+				t.Fatalf("expected 1 call, got %d", calls)
+			}
+		})
+	}
+}
+
+func TestUpdateWithTransientRetry_CancelledContextStopsRetrying(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	calls := 0
+	slept := false
+	err := updateWithTransientRetryWithConfig(
+		ctx,
+		"dns_zone",
+		func() error {
+			calls++
+			return fmt.Errorf("status code 503")
+		},
+		transientUpdateRetryConfig{
+			maxAttempts:   3,
+			retryInterval: time.Second,
+			sleep:         func(time.Duration) { slept = true },
+		},
+	)
+	if err == nil || !strings.Contains(err.Error(), "status code 503") {
+		t.Fatalf("expected transient error on cancelled context, got %v", err)
+	}
+	if calls != 1 {
+		t.Fatalf("expected 1 call, got %d", calls)
+	}
+	if slept {
+		t.Fatalf("expected no sleep after context cancellation")
+	}
+}
+
 // --- Additional edge-case tests for existing functions ---
 
 // TestGetListStringDefaultValue_EmptyString verifies that an empty string is stored correctly.
@@ -3450,4 +3606,214 @@ func TestMergeRRSetListForRead_RRSetGroup_EdgeCases(t *testing.T) {
 	got, diags = MergeRRSetListForRead(ctx, prior, apiNoRRSet)
 	assert.True(t, diags.HasError())
 	assert.True(t, got.Equal(prior))
+}
+
+// TestMergeRRSetListForRead_ExplicitlyConfiguredBackendDefaultNS verifies that when
+// a user explicitly configures a backend-default apex NS RRSet in HCL (and therefore
+// holds it in prior Terraform state), MergeRRSetListForRead retains that exact default
+// RRSet instead of wiping it to null, while still filtering unconfigured standalone
+// backend defaults and detecting out-of-band deletions of custom apex NS records.
+//
+// Why: Filtering backendDefaultRRSets unconditionally during Read caused perpetual
+// "+ default_rr_set_group" diffs (and SOA serial increments on every apply) whenever
+// a user explicitly declared the environment's default apex NS record (e.g.
+// ns1staging.f5clouddns-test.com with ttl=86400 and a custom description).
+//
+// How: Exercises Read reconciliation across single-value staging defaults (with and
+// without description), reordered multi-value production defaults, nested rr_set_group
+// lists, custom apex NS records alongside standalone defaults, and out-of-band deletion
+// of a custom apex NS record.
+//
+// Parameters:
+//   - t: testing context.
+//
+// Return values:
+//   - None.
+//
+// Example:
+//
+//	go test -run TestMergeRRSetListForRead_ExplicitlyConfiguredBackendDefaultNS ./f5xc/terraform/tpf/utils/...
+func TestMergeRRSetListForRead_ExplicitlyConfiguredBackendDefaultNS(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("configured-staging-default-ns-with-description-preserved-on-read", func(t *testing.T) {
+		prior := testRRSetListValue(t,
+			testNSRecordRRSet(t, "", "ns1staging.f5clouddns-test.com", types.StringValue("test description")),
+		)
+		api := testRRSetListValue(t,
+			testNSRecordRRSet(t, "", "ns1staging.f5clouddns-test.com", types.StringValue("test description")),
+		)
+
+		merged, diags := MergeRRSetListForRead(ctx, prior, api)
+		require.False(t, diags.HasError())
+		assert.Equal(t, prior, merged)
+	})
+
+	t.Run("configured-staging-default-ns-without-description-preserved-on-read", func(t *testing.T) {
+		prior := testRRSetListValue(t,
+			testNSRecordRRSet(t, "", "ns1staging.f5clouddns-test.com", types.StringNull()),
+		)
+		api := testRRSetListValue(t,
+			testNSRecordRRSet(t, "", "ns1staging.f5clouddns-test.com", types.StringNull()),
+		)
+
+		merged, diags := MergeRRSetListForRead(ctx, prior, api)
+		require.False(t, diags.HasError())
+		assert.Equal(t, prior, merged)
+	})
+
+	t.Run("configured-prod-multi-value-default-ns-reordered-by-api-preserved-on-read", func(t *testing.T) {
+		prior := testRRSetListValue(t,
+			testNSRecordRRSetMulti(t, "", types.StringValue("prod apex ns"), "ns1.f5clouddns.com", "ns2.f5clouddns.com"),
+		)
+		api := testRRSetListValue(t,
+			testNSRecordRRSetMulti(t, "", types.StringValue("prod apex ns"), "ns2.f5clouddns.com", "ns1.f5clouddns.com"),
+		)
+
+		merged, diags := MergeRRSetListForRead(ctx, prior, api)
+		require.False(t, diags.HasError())
+		assert.Equal(t, prior, merged)
+	})
+
+	t.Run("configured-single-prod-default-ns-strips-unconfigured-second-prod-ns-on-read", func(t *testing.T) {
+		prior := testRRSetListValue(t,
+			testNSRecordRRSet(t, "", "ns1.f5clouddns.com", types.StringValue("single prod apex ns")),
+		)
+		api := testRRSetListValue(t,
+			testNSRecordRRSetMulti(t, "", types.StringValue("single prod apex ns"), "ns1.f5clouddns.com", "ns2.f5clouddns.com"),
+		)
+
+		merged, diags := MergeRRSetListForRead(ctx, prior, api)
+		require.False(t, diags.HasError())
+		assert.Equal(t, prior, merged)
+	})
+
+	t.Run("configured-default-ns-inside-rr-set-group-preserved-on-read", func(t *testing.T) {
+		groupElemType := types.ObjectType{AttrTypes: testRRSetGroupWithLBAttrTypes()}
+		nsChoice := types.ObjectValueMust(testRRSetTypeChoiceWithLBAttrTypes(), map[string]attr.Value{
+			"a_record": types.ObjectNull(testARecordAttrTypes()),
+			"ns_record": testRRSetBranchObject(t, testNSRecordAttrTypes(), map[string]attr.Value{
+				"name":   types.StringNull(),
+				"values": testStringListValue(t, "ns1staging.f5clouddns-test.com"),
+			}),
+			"lb_record": types.ObjectNull(testLBRecordAttrTypes()),
+		})
+		nsRec := types.ObjectValueMust(testRRSetWithLBAttrTypes(), map[string]attr.Value{
+			"description":            types.StringValue("group default ns"),
+			"ttl":                    types.Int64Value(86400),
+			"type_record_set_choice": nsChoice,
+		})
+		priorGroup := testRRSetGroupObject(t, "grp1", nsRec)
+		priorList := types.ListValueMust(groupElemType, []attr.Value{priorGroup})
+		apiList := types.ListValueMust(groupElemType, []attr.Value{priorGroup})
+
+		merged, diags := MergeRRSetListForRead(ctx, priorList, apiList)
+		require.False(t, diags.HasError())
+		assert.Equal(t, priorList, merged)
+	})
+
+	t.Run("custom-apex-ns-with-standalone-default-still-filters-default", func(t *testing.T) {
+		prior := testRRSetListValue(t,
+			testCustomNSRecordRRSet(t, 360, types.StringNull(), types.StringNull(), "ns1.custom.com"),
+		)
+		api := testRRSetListValue(t,
+			testNSRecordRRSet(t, "", "ns1crt.f5clouddns-test.com", types.StringNull()),
+			testCustomNSRecordRRSet(t, 360, types.StringNull(), types.StringNull(), "ns1.custom.com"),
+		)
+
+		merged, diags := MergeRRSetListForRead(ctx, prior, api)
+		require.False(t, diags.HasError())
+		assert.Equal(t, prior, merged)
+	})
+
+	t.Run("out-of-band-deleted-custom-apex-ns-does-not-adopt-backend-default", func(t *testing.T) {
+		prior := testRRSetListValue(t,
+			testCustomNSRecordRRSet(t, 360, types.StringNull(), types.StringNull(), "ns1.custom.com"),
+		)
+		api := testRRSetListValue(t,
+			testNSRecordRRSet(t, "", "ns1staging.f5clouddns-test.com", types.StringNull()),
+		)
+
+		merged, diags := MergeRRSetListForRead(ctx, prior, api)
+		require.False(t, diags.HasError())
+		assert.True(t, merged.IsNull())
+	})
+}
+
+// TestMergeRRSetListForApply_ExplicitlyConfiguredBackendDefaultNS verifies apply-time
+// reconciliation when a backend-default apex NS record is explicitly configured in
+// the Terraform plan, as well as when it is subsequently removed from HCL.
+//
+// Why: When a planned default NS record contains an unknown child (e.g. omitted
+// description) and appears alongside other records in a different order than the API
+// response, stripping it from apiFiltered prevented key-based matching and caused
+// positional fallback contamination. Conversely, removing the record (or the entire
+// list) from HCL must filter out the backend-reinjected default NS record.
+//
+// How: Tests key-based matching of a planned default NS record in a reordered multi-record
+// list, removal of only the default NS record from a multi-record list, and removal of the
+// entire default_rr_set_group (unknown plan).
+//
+// Parameters:
+//   - t: testing context.
+//
+// Return values:
+//   - None.
+//
+// Example:
+//
+//	go test -run TestMergeRRSetListForApply_ExplicitlyConfiguredBackendDefaultNS ./f5xc/terraform/tpf/utils/...
+func TestMergeRRSetListForApply_ExplicitlyConfiguredBackendDefaultNS(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("reordered-configured-default-ns-matches-by-key-without-bleeding-neighbor-description", func(t *testing.T) {
+		planned := testRRSetListValue(t,
+			testARecordRRSet(t, "www", "1.2.3.4", types.StringValue("web-desc")),
+			testCustomNSRecordRRSet(t, 86400, types.StringNull(), types.StringUnknown(), "ns1staging.f5clouddns-test.com"),
+		)
+		// API returns default NS at index 0 (empty/null description) and A:www at index 1 ("web-desc").
+		api := testRRSetListValue(t,
+			testCustomNSRecordRRSet(t, 86400, types.StringNull(), types.StringNull(), "ns1staging.f5clouddns-test.com"),
+			testARecordRRSet(t, "www", "1.2.3.4", types.StringValue("web-desc")),
+		)
+
+		merged, diags := MergeRRSetListForApply(ctx, planned, api)
+		require.False(t, diags.HasError())
+		assert.False(t, ValueContainsUnknown(merged))
+
+		want := testRRSetListValue(t,
+			testARecordRRSet(t, "www", "1.2.3.4", types.StringValue("web-desc")),
+			testCustomNSRecordRRSet(t, 86400, types.StringNull(), types.StringNull(), "ns1staging.f5clouddns-test.com"),
+		)
+		assert.Equal(t, want, merged)
+	})
+
+	t.Run("removing-only-default-ns-from-list-filters-reinjected-default", func(t *testing.T) {
+		planned := testRRSetListValue(t,
+			testARecordRRSet(t, "www", "1.2.3.4", types.StringUnknown()),
+		)
+		api := testRRSetListValue(t,
+			testNSRecordRRSet(t, "", "ns1staging.f5clouddns-test.com", types.StringNull()),
+			testARecordRRSet(t, "www", "1.2.3.4", types.StringNull()),
+		)
+
+		merged, diags := MergeRRSetListForApply(ctx, planned, api)
+		require.False(t, diags.HasError())
+
+		want := testRRSetListValue(t,
+			testARecordRRSet(t, "www", "1.2.3.4", types.StringNull()),
+		)
+		assert.Equal(t, want, merged)
+	})
+
+	t.Run("removing-entire-default-rr-set-group-unknown-plan-filters-reinjected-default", func(t *testing.T) {
+		planned := types.ListUnknown(types.ObjectType{AttrTypes: testRRSetAttrTypes()})
+		api := testRRSetListValue(t,
+			testNSRecordRRSet(t, "", "ns1staging.f5clouddns-test.com", types.StringNull()),
+		)
+
+		merged, diags := MergeRRSetListForApply(ctx, planned, api)
+		require.False(t, diags.HasError())
+		assert.True(t, merged.IsNull())
+	})
 }

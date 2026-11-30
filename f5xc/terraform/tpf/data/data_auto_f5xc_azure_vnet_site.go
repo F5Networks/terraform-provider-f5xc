@@ -4675,8 +4675,8 @@ func (d *DataSourceF5XCAzureVnetSite) Metadata(ctx context.Context, request data
 func (r *DataSourceF5XCAzureVnetSite) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Azure VNet site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in Azure VNet.<br>It can be used to automatically site creation in the Azure VNet.<br><br>View will create following child objects.<br><br>* Site",
-		Description:         "Azure VNet site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in Azure VNet. It can be used to automatically site creation in the Azure VNet. View will create following child objects. Site",
+		MarkdownDescription: "Use this data source to get information about an existing azure_vnet_site object.",
+		Description:         "Use this data source to get information about an existing azure_vnet_site object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -10435,12 +10435,8 @@ func (d *DataSourceF5XCAzureVnetSite) Read(ctx context.Context, request datasour
 					}
 
 					// data specToModelNested RequiredStringField --> Url
-					if clearSecretInfoElement.GetUrl() != "" {
-						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-					} else {
-						// Empty string, set to null
-						clearSecretInfoAttributeMap["url"] = types.StringNull()
-					}
+					// State Healing: preserve empty string — do not convert "" to null for this field.
+					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 					clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AzureVnetSiteAdminPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 					response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -12861,12 +12857,8 @@ func (d *DataSourceF5XCAzureVnetSite) Read(ctx context.Context, request datasour
 																			}
 
 																			// data specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
-																			}
+																			// State Healing: preserve empty string — do not convert "" to null for this field.
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AzureVnetSiteSiteTypeIngressEgressGwHubChoiceHubExpressRouteChoiceExpressRouteEnabledConnectionsSubscriptionChoiceOtherSubscriptionAuthorizedKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																			response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -16025,12 +16017,8 @@ func (d *DataSourceF5XCAzureVnetSite) Read(ctx context.Context, request datasour
 																			}
 
 																			// data specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
-																			}
+																			// State Healing: preserve empty string — do not convert "" to null for this field.
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AzureVnetSiteSiteTypeIngressEgressGwArHubChoiceHubExpressRouteChoiceExpressRouteEnabledConnectionsSubscriptionChoiceOtherSubscriptionAuthorizedKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																			response.Diagnostics.Append(clearSecretInfoObjDiags...)

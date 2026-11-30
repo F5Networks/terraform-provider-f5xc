@@ -316,8 +316,8 @@ func (d *DataSourceF5XCCertificate) Metadata(ctx context.Context, request dataso
 func (r *DataSourceF5XCCertificate) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Certificate represents a client or server certificate.",
-		Description:         "Certificate represents a client or server certificate.",
+		MarkdownDescription: "Use this data source to get information about an existing certificate object.",
+		Description:         "Use this data source to get information about an existing certificate object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -1205,12 +1205,8 @@ func (d *DataSourceF5XCCertificate) Read(ctx context.Context, request datasource
 					}
 
 					// data specToModelNested RequiredStringField --> Url
-					if clearSecretInfoElement.GetUrl() != "" {
-						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-					} else {
-						// Empty string, set to null
-						clearSecretInfoAttributeMap["url"] = types.StringNull()
-					}
+					// State Healing: preserve empty string — do not convert "" to null for this field.
+					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 					clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CertificatePrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 					response.Diagnostics.Append(clearSecretInfoObjDiags...)

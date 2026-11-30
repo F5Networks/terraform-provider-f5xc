@@ -14,12 +14,12 @@
 page_title: "f5xc_dns_domain Data Source - F5 XC Distributed Cloud"
 subcategory: "DNS & Edge Services"
 description: |-
-  DNS Domain object is used for delegating DNS sub domain to volterra. It can also be<br>used to just let volterra know about a verified sub domain that can be used for different types of<br>load balancers<br><br>User configures domain 'example.com'<br><br>Status for this object will show following<br><br>* TXT RECORD value string<br>* Verification Pending<br><br>This TXT record value string is then programed into users DNS provider. F5XC then will verify the DNS sub domain<br>And status will change to<br><br>* List of nameservers<br>* Verification successful<br><br>Users can then Program the DNS provided with NS record for the sub domain
+  Use this data source to get information about an existing dns_domain object.
 ---
 
 # f5xc_dns_domain (Data Source)
 
-DNS Domain object is used for delegating DNS sub domain to volterra. It can also be<br>used to just let volterra know about a verified sub domain that can be used for different types of<br>load balancers<br><br>User configures domain 'example.com'<br><br>Status for this object will show following<br><br>* TXT RECORD value string<br>* Verification Pending<br><br>This TXT record value string is then programed into users DNS provider. F5XC then will verify the DNS sub domain<br>And status will change to<br><br>* List of nameservers<br>* Verification successful<br><br>Users can then Program the DNS provided with NS record for the sub domain
+Use this data source to get information about an existing dns_domain object.
 
 ## Example Usage
 

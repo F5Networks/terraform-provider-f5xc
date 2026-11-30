@@ -6,7 +6,7 @@ resource "f5xc_origin_pool" "example" {
   description            = "Origin pool example"
   loadbalancer_algorithm = ["ROUND_ROBIN"]
   endpoint_selection     = ["LOCAL_PREFERRED"]
-
+  
   labels = {
     "env"     = "example"
     "version" = "v1"

@@ -14,12 +14,12 @@
 page_title: "f5xc_dns_compliance_checks Data Source - F5 XC Distributed Cloud"
 subcategory: "DNS & Edge Services"
 description: |-
-  DNS Compliance Checks view defines the required parameters that can be used in CRUD, to create and manage DNS Compliance Checks.<br>It can be used to create DNS Compliance Checks.
+  Use this data source to get information about an existing dns_compliance_checks object.
 ---
 
 # f5xc_dns_compliance_checks (Data Source)
 
-DNS Compliance Checks view defines the required parameters that can be used in CRUD, to create and manage DNS Compliance Checks.<br>It can be used to create DNS Compliance Checks.
+Use this data source to get information about an existing dns_compliance_checks object.
 
 ## Example Usage
 

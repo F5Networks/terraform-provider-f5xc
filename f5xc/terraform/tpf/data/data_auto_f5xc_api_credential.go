@@ -58,8 +58,8 @@ func (d *DataSourceF5XCApiCredential) Metadata(ctx context.Context, request data
 func (r *DataSourceF5XCApiCredential) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Object keeps track of various object credentials downloaded by users.",
-		Description:         "Object keeps track of various object credentials downloaded by users.",
+		MarkdownDescription: "Use this data source to get information about an existing api_credential object.",
+		Description:         "Use this data source to get information about an existing api_credential object.",
 
 		Attributes: map[string]schema.Attribute{
 			"active": schema.BoolAttribute{

@@ -6771,7 +6771,7 @@ func (r *ResourceF5XCAppstackSite) Schema(ctx context.Context, request resource.
 																				),
 																			},
 																			PlanModifiers: []planmodifier.Int64{
-																				int64planmodifier.UseStateForUnknown(),
+																				int64planmodifier.UseNonNullStateForUnknown(),
 																			},
 																		},
 																		"network_choice": schema.SingleNestedAttribute{
@@ -6949,7 +6949,7 @@ func (r *ResourceF5XCAppstackSite) Schema(ctx context.Context, request resource.
 																				int64validator.Between(0, 255),
 																			},
 																			PlanModifiers: []planmodifier.Int64{
-																				int64planmodifier.UseStateForUnknown(),
+																				int64planmodifier.UseNonNullStateForUnknown(),
 																			},
 																		},
 																		"vlan_choice": schema.SingleNestedAttribute{
@@ -12621,7 +12621,7 @@ func (r *ResourceF5XCAppstackSite) Schema(ctx context.Context, request resource.
 																		),
 																	},
 																	PlanModifiers: []planmodifier.Int64{
-																		int64planmodifier.UseStateForUnknown(),
+																		int64planmodifier.UseNonNullStateForUnknown(),
 																	},
 																},
 																"network_choice": schema.SingleNestedAttribute{
@@ -12799,7 +12799,7 @@ func (r *ResourceF5XCAppstackSite) Schema(ctx context.Context, request resource.
 																		int64validator.Between(0, 255),
 																	},
 																	PlanModifiers: []planmodifier.Int64{
-																		int64planmodifier.UseStateForUnknown(),
+																		int64planmodifier.UseNonNullStateForUnknown(),
 																	},
 																},
 																"vlan_choice": schema.SingleNestedAttribute{
@@ -15529,9 +15529,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 									return
 								}
 								delete(mapOfString, "ves.io/config-propagation-destination")
-								delete(mapOfString, "ves.io/app_type")
-								delete(mapOfString, "ves.io/api-scope")
-								delete(mapOfString, "ves.io/provider")
 								if len(mapOfString) == 0 {
 									mapOfString = nil
 								}
@@ -15792,9 +15789,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
-						delete(mapOfString, "ves.io/provider")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -17372,9 +17366,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													return
 												}
 												delete(mapOfString, "ves.io/config-propagation-destination")
-												delete(mapOfString, "ves.io/app_type")
-												delete(mapOfString, "ves.io/api-scope")
-												delete(mapOfString, "ves.io/provider")
 												if len(mapOfString) == 0 {
 													mapOfString = nil
 												}
@@ -17538,9 +17529,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 															return
 														}
 														delete(mapOfString, "ves.io/config-propagation-destination")
-														delete(mapOfString, "ves.io/app_type")
-														delete(mapOfString, "ves.io/api-scope")
-														delete(mapOfString, "ves.io/provider")
 														if len(mapOfString) == 0 {
 															mapOfString = nil
 														}
@@ -18132,9 +18120,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													return
 												}
 												delete(mapOfString, "ves.io/config-propagation-destination")
-												delete(mapOfString, "ves.io/app_type")
-												delete(mapOfString, "ves.io/api-scope")
-												delete(mapOfString, "ves.io/provider")
 												if len(mapOfString) == 0 {
 													mapOfString = nil
 												}
@@ -18293,9 +18278,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 															return
 														}
 														delete(mapOfString, "ves.io/config-propagation-destination")
-														delete(mapOfString, "ves.io/app_type")
-														delete(mapOfString, "ves.io/api-scope")
-														delete(mapOfString, "ves.io/provider")
 														if len(mapOfString) == 0 {
 															mapOfString = nil
 														}
@@ -18727,9 +18709,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 															return
 														}
 														delete(mapOfString, "ves.io/config-propagation-destination")
-														delete(mapOfString, "ves.io/app_type")
-														delete(mapOfString, "ves.io/api-scope")
-														delete(mapOfString, "ves.io/provider")
 														if len(mapOfString) == 0 {
 															mapOfString = nil
 														}
@@ -19064,9 +19043,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 									return
 								}
 								delete(mapOfString, "ves.io/config-propagation-destination")
-								delete(mapOfString, "ves.io/app_type")
-								delete(mapOfString, "ves.io/api-scope")
-								delete(mapOfString, "ves.io/provider")
 								if len(mapOfString) == 0 {
 									mapOfString = nil
 								}
@@ -20262,7 +20238,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -20328,8 +20304,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -20377,8 +20353,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -20491,6 +20467,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 							appstackSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							appstackSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(AppstackSiteBlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -20565,6 +20542,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BlockedServicesChoice = types.ObjectNull(AppstackSiteBlockedServicesChoiceModelAttributeMap)
 	}
 
@@ -20673,6 +20651,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 							appstackSiteFleetBondDeviceTypeModel.LacpChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							appstackSiteFleetBondDeviceTypeModel.LacpChoice = types.ObjectNull(AppstackSiteBondChoiceBondDeviceListBondDevicesLacpChoiceModelAttributeMap)
 						}
 
@@ -20745,6 +20724,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BondChoice = types.ObjectNull(AppstackSiteBondChoiceModelAttributeMap)
 	}
 
@@ -20934,6 +20914,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.GpuChoice = types.ObjectNull(AppstackSiteGpuChoiceModelAttributeMap)
 	}
 
@@ -21021,6 +21002,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.K8SClusterChoice = types.ObjectNull(AppstackSiteK8SClusterChoiceModelAttributeMap)
 	}
 
@@ -21096,6 +21078,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = types.ObjectNull(AppstackSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceEnableUpgradeDrainDrainMaxUnavailableChoiceModelAttributeMap)
 					}
 
@@ -21129,6 +21112,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 			appstackSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(AppstackSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -21230,6 +21214,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogsReceiverChoice = types.ObjectNull(AppstackSiteLogsReceiverChoiceModelAttributeMap)
 	}
 
@@ -21434,6 +21419,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["forward_proxy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["forward_proxy_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigForwardProxyChoiceModelAttributeMap)
 				}
 
@@ -21527,11 +21513,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -21598,11 +21583,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -21634,6 +21618,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 										appstackSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -21691,6 +21676,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["global_network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["global_network_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceModelAttributeMap)
 				}
 
@@ -21776,6 +21762,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 										appstackSiteIfaceModel.DcClusterGroupConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteIfaceModel.DcClusterGroupConnectivityInterfaceChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesDcClusterGroupConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -21860,6 +21847,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -21911,6 +21899,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													dedicatedInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["node_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -21958,6 +21947,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													dedicatedInterfaceAttributeMap["primary_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["primary_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfacePrimaryChoiceModelAttributeMap)
 												}
 
@@ -22041,6 +22031,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													dedicatedManagementInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedManagementInterfaceAttributeMap["node_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedManagementInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -22147,6 +22138,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																		appstackSiteDHCPNetTypeModel.DnsChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		appstackSiteDHCPNetTypeModel.DnsChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksDnsChoiceModelAttributeMap)
 																	}
 
@@ -22204,6 +22196,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																		appstackSiteDHCPNetTypeModel.GatewayChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		appstackSiteDHCPNetTypeModel.GatewayChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksGatewayChoiceModelAttributeMap)
 																	}
 
@@ -22244,6 +22237,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																		appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																	}
 
@@ -22427,6 +22421,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																dhcpServerAttributeMap["interfaces_addressing_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																dhcpServerAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerInterfacesAddressingChoiceModelAttributeMap)
 															}
 
@@ -22579,6 +22574,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																staticIpAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -22609,6 +22605,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["address_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["address_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceModelAttributeMap)
 												}
 
@@ -22745,6 +22742,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																								appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																							} else {
 																								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																								appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																							}
 
@@ -22923,6 +22921,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																						statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																					}
 
@@ -22953,6 +22952,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			routerAttributeMap["address_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			routerAttributeMap["address_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																		}
 
@@ -23074,6 +23074,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																							localDnsAttributeMap["local_dns_choice"] = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																						}
 
@@ -23104,6 +23105,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																				appstackSiteIPV6DnsConfigModel.DnsChoice = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				appstackSiteIPV6DnsConfigModel.DnsChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																			}
 
@@ -23116,11 +23118,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			routerAttributeMap["dns_config"] = appstackSiteIPV6DnsConfigModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
 																			// The target is a types.Object, so we use types.ObjectNull.
 																			routerAttributeMap["dns_config"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																		}
@@ -23152,6 +23153,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 															}
 
@@ -23313,6 +23315,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -23359,7 +23362,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 															if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 																priorAttrs := priorOneOfObj.Attributes()
 																priorBranchValue, ok := priorAttrs[priorBranch]
-																if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+																if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 																	attrTypes := finalObj.AttributeTypes(ctx)
 																	mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 																	for attrName, attrType := range attrTypes {
@@ -23382,6 +23385,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceModelAttributeMap)
 												}
 
@@ -23429,6 +23433,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -23533,6 +23538,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["network_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["network_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceNetworkChoiceModelAttributeMap)
 												}
 
@@ -23581,6 +23587,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["node_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -23628,6 +23635,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["primary_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["primary_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfacePrimaryChoiceModelAttributeMap)
 												}
 
@@ -23679,6 +23687,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["vlan_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["vlan_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceVlanChoiceModelAttributeMap)
 												}
 
@@ -23750,6 +23759,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													tunnelInterfaceAttributeMap["network_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													tunnelInterfaceAttributeMap["network_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceNetworkChoiceModelAttributeMap)
 												}
 
@@ -23790,6 +23800,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													tunnelInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													tunnelInterfaceAttributeMap["node_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -23932,6 +23943,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 														appstackSiteStaticIPParametersTypeModel.NetworkPrefixChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														appstackSiteStaticIPParametersTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceStaticIpNetworkPrefixChoiceModelAttributeMap)
 													}
 
@@ -23944,11 +23956,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													tunnelInterfaceAttributeMap["static_ip"] = appstackSiteStaticIPParametersTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													tunnelInterfaceAttributeMap["static_ip"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceStaticIpModelAttributeMap)
 												}
@@ -23994,11 +24005,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													tunnelInterfaceAttributeMap["tunnel"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													tunnelInterfaceAttributeMap["tunnel"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceTunnelModelAttributeMap)
 												}
@@ -24030,6 +24040,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 										appstackSiteIfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteIfaceModel.InterfaceChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceModelAttributeMap)
 									}
 
@@ -24042,9 +24053,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
-										delete(filteredMap, "ves.io/provider")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -24107,6 +24115,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["interface_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["interface_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceModelAttributeMap)
 				}
 
@@ -24287,6 +24296,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["network_policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["network_policy_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigNetworkPolicyChoiceModelAttributeMap)
 				}
 
@@ -24376,6 +24386,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["site_mesh_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["site_mesh_group_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSiteMeshGroupChoiceModelAttributeMap)
 				}
 
@@ -24488,6 +24499,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 								sloConfigAttributeMap["dc_cluster_group_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["dc_cluster_group_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigDcClusterGroupChoiceModelAttributeMap)
 							}
 
@@ -24500,9 +24512,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 									filteredMap[k] = v
 								}
 								delete(filteredMap, "ves.io/config-propagation-destination")
-								delete(filteredMap, "ves.io/app_type")
-								delete(filteredMap, "ves.io/api-scope")
-								delete(filteredMap, "ves.io/provider")
 								if len(filteredMap) > 0 {
 									labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 									response.Diagnostics.Append(labelsDiags...)
@@ -24741,6 +24750,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													appstackSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													appstackSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -24789,6 +24799,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 								sloConfigAttributeMap["static_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["static_route_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticRouteChoiceModelAttributeMap)
 							}
 
@@ -24860,9 +24871,9 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 														}
 														// Semantic List Reconciliation: reconcile backend list order against client representation.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -24873,9 +24884,9 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													} else {
 														// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -25037,6 +25048,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													appstackSiteStaticV6RouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													appstackSiteStaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -25086,6 +25098,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 								sloConfigAttributeMap["static_v6_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["static_v6_route_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticV6RouteChoiceModelAttributeMap)
 							}
 
@@ -25116,6 +25129,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["slo_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["slo_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceModelAttributeMap)
 				}
 
@@ -25175,6 +25189,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NetworkCfgChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceModelAttributeMap)
 	}
 
@@ -25227,6 +25242,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 			appstackSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = types.ObjectNull(AppstackSiteOfflineSurvivabilityModeOfflineSurvivabilityModeChoiceModelAttributeMap)
 		}
 
@@ -25298,6 +25314,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 			appstackSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = types.ObjectNull(AppstackSiteOsOperatingSystemVersionChoiceModelAttributeMap)
 		}
 
@@ -25415,6 +25432,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.SriovInterfaceChoice = types.ObjectNull(AppstackSiteSriovInterfaceChoiceModelAttributeMap)
 	}
 
@@ -25663,6 +25681,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 										appstackSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 									}
 
@@ -25711,6 +25730,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 					customStorageConfigAttributeMap["static_route_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customStorageConfigAttributeMap["static_route_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStaticRouteChoiceModelAttributeMap)
 				}
 
@@ -26038,6 +26058,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 										appstackSiteFleetStorageClassTypeModel.DeviceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteFleetStorageClassTypeModel.DeviceChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageClassChoiceStorageClassListStorageClassesDeviceChoiceModelAttributeMap)
 									}
 
@@ -26110,6 +26131,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 					customStorageConfigAttributeMap["storage_class_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customStorageConfigAttributeMap["storage_class_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageClassChoiceModelAttributeMap)
 				}
 
@@ -26240,12 +26262,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -26285,11 +26303,23 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -26328,7 +26358,19 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 														appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -26340,13 +26382,21 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													hpeStorageAttributeMap["iscsi_chap_password"] = appstackSiteSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															hpeStorageAttributeMap["iscsi_chap_password"] = savedPointerObject
+														} else {
+															hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> IscsiChapUser
@@ -26395,12 +26445,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -26440,11 +26486,23 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -26483,7 +26541,19 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 														appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -26495,13 +26565,21 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													hpeStorageAttributeMap["password"] = appstackSiteSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													hpeStorageAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															hpeStorageAttributeMap["password"] = savedPointerObject
+														} else {
+															hpeStorageAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> StorageServerIpAddress
@@ -26615,11 +26693,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["auto_export_cidrs"] = appstackSitePrefixStringListTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																netappBackendOntapNasAttributeMap["auto_export_cidrs"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasAutoExportCidrsModelAttributeMap)
 															}
@@ -26681,12 +26758,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -26726,11 +26799,23 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -26769,7 +26854,19 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -26781,13 +26878,21 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["client_private_key"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapNasAttributeMap["client_private_key"] = savedPointerObject
+																	} else {
+																		netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested OneOfField --> DataLif
@@ -26836,6 +26941,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["data_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapNasAttributeMap["data_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasDataLifModelAttributeMap)
 															}
 
@@ -26848,9 +26954,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	filteredMap[k] = v
 																}
 																delete(filteredMap, "ves.io/config-propagation-destination")
-																delete(filteredMap, "ves.io/app_type")
-																delete(filteredMap, "ves.io/api-scope")
-																delete(filteredMap, "ves.io/provider")
 																if len(filteredMap) > 0 {
 																	labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																	response.Diagnostics.Append(labelsDiags...)
@@ -26930,6 +27033,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["management_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapNasAttributeMap["management_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasManagementLifModelAttributeMap)
 															}
 
@@ -26979,12 +27083,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -27024,11 +27124,23 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -27067,7 +27179,19 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -27079,13 +27203,21 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["password"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapNasAttributeMap["password"] = savedPointerObject
+																	} else {
+																		netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested StringField --> Region
@@ -27113,9 +27245,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			filteredMap[k] = v
 																		}
 																		delete(filteredMap, "ves.io/config-propagation-destination")
-																		delete(filteredMap, "ves.io/app_type")
-																		delete(filteredMap, "ves.io/api-scope")
-																		delete(filteredMap, "ves.io/provider")
 																		if len(filteredMap) > 0 {
 																			labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																			response.Diagnostics.Append(labelsDiags...)
@@ -27206,6 +27335,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasStorageVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 																		}
 
@@ -27267,11 +27397,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = appstackSiteOntapVolumeDefaultsModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasStorageVolumeDefaultsModelAttributeMap)
 																	}
@@ -27416,6 +27545,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 																}
 
@@ -27477,11 +27607,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["volume_defaults"] = appstackSiteOntapVolumeDefaultsModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																netappBackendOntapNasAttributeMap["volume_defaults"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasVolumeDefaultsModelAttributeMap)
 															}
@@ -27574,12 +27703,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Location
-																						if blindfoldSecretInfoElement.GetLocation() != "" {
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																						} else {
-																							// Empty string, set to null
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																						}
+																						// Write-only attribute must remain null in Terraform state.
+																						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																						// resource specToModelNested StringField --> StoreProvider
 																						if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -27619,11 +27744,23 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Url
-																						if clearSecretInfoElement.GetUrl() != "" {
-																							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																						} else {
-																							// Empty string, set to null
-																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						// State Healing: preserve prior value when API returns empty or redacted for this field.
+																						{
+																							apiValUrl := clearSecretInfoElement.GetUrl()
+																							isRedactedUrl := false
+																							isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																							if apiValUrl != "" && !isRedactedUrl {
+																								clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																							} else {
+																								var priorValUrl types.String
+																								priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																								if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																									clearSecretInfoAttributeMap["url"] = priorValUrl
+																								} else {
+																									clearSecretInfoAttributeMap["url"] = types.StringNull()
+																								}
+																							}
 																						}
 
 																						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -27662,7 +27799,19 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																				appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																				appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofModelAttributeMap)
+																				// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																				// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																				// user originally configured and Terraform does not detect a false drift.
+																				{
+																					savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice")
+																					var savedSecretInfoChoice types.Object
+																					stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																						appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																					} else {
+																						appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofModelAttributeMap)
+																					}
+																				}
 																			}
 
 																			// This field needs to be converted to a types.ObjectValue before assignment.
@@ -27674,13 +27823,21 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			useChapAttributeMap["chap_initiator_secret"] = appstackSiteSecretTypeModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
-																			// The target is a types.Object, so we use types.ObjectNull.
-																			useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
+																			// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																			{
+																				savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret")
+																				var savedPointerObject types.Object
+																				stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																				if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																					useChapAttributeMap["chap_initiator_secret"] = savedPointerObject
+																				} else {
+																					useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																				}
+																			}
 																		}
 
 																		// resource specToModelNested PointerField --> ChapTargetInitiatorSecret
@@ -27721,12 +27878,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Location
-																						if blindfoldSecretInfoElement.GetLocation() != "" {
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																						} else {
-																							// Empty string, set to null
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																						}
+																						// Write-only attribute must remain null in Terraform state.
+																						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																						// resource specToModelNested StringField --> StoreProvider
 																						if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -27766,11 +27919,23 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Url
-																						if clearSecretInfoElement.GetUrl() != "" {
-																							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																						} else {
-																							// Empty string, set to null
-																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						// State Healing: preserve prior value when API returns empty or redacted for this field.
+																						{
+																							apiValUrl := clearSecretInfoElement.GetUrl()
+																							isRedactedUrl := false
+																							isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																							if apiValUrl != "" && !isRedactedUrl {
+																								clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																							} else {
+																								var priorValUrl types.String
+																								priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																								if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																									clearSecretInfoAttributeMap["url"] = priorValUrl
+																								} else {
+																									clearSecretInfoAttributeMap["url"] = types.StringNull()
+																								}
+																							}
 																						}
 
 																						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -27809,7 +27974,19 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																				appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																				appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofModelAttributeMap)
+																				// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																				// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																				// user originally configured and Terraform does not detect a false drift.
+																				{
+																					savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice")
+																					var savedSecretInfoChoice types.Object
+																					stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																						appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																					} else {
+																						appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofModelAttributeMap)
+																					}
+																				}
 																			}
 
 																			// This field needs to be converted to a types.ObjectValue before assignment.
@@ -27821,13 +27998,21 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			useChapAttributeMap["chap_target_initiator_secret"] = appstackSiteSecretTypeModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
-																			// The target is a types.Object, so we use types.ObjectNull.
-																			useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
+																			// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																			{
+																				savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret")
+																				var savedPointerObject types.Object
+																				stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																				if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																					useChapAttributeMap["chap_target_initiator_secret"] = savedPointerObject
+																				} else {
+																					useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																				}
+																			}
 																		}
 
 																		// resource specToModelNested StringField --> ChapTargetUsername
@@ -27873,6 +28058,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["chap_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapSanAttributeMap["chap_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceModelAttributeMap)
 															}
 
@@ -27922,12 +28108,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -27967,11 +28149,23 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -28010,7 +28204,19 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -28022,13 +28228,21 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["client_private_key"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapSanAttributeMap["client_private_key"] = savedPointerObject
+																	} else {
+																		netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested OneOfField --> DataLif
@@ -28077,6 +28291,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["data_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapSanAttributeMap["data_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanDataLifModelAttributeMap)
 															}
 
@@ -28097,9 +28312,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	filteredMap[k] = v
 																}
 																delete(filteredMap, "ves.io/config-propagation-destination")
-																delete(filteredMap, "ves.io/app_type")
-																delete(filteredMap, "ves.io/api-scope")
-																delete(filteredMap, "ves.io/provider")
 																if len(filteredMap) > 0 {
 																	labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																	response.Diagnostics.Append(labelsDiags...)
@@ -28169,6 +28381,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["management_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapSanAttributeMap["management_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanManagementLifModelAttributeMap)
 															}
 
@@ -28210,12 +28423,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -28255,11 +28464,23 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -28298,7 +28519,19 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -28310,13 +28543,21 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["password"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapSanAttributeMap["password"] = savedPointerObject
+																	} else {
+																		netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested StringField --> Region
@@ -28344,9 +28585,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			filteredMap[k] = v
 																		}
 																		delete(filteredMap, "ves.io/config-propagation-destination")
-																		delete(filteredMap, "ves.io/app_type")
-																		delete(filteredMap, "ves.io/api-scope")
-																		delete(filteredMap, "ves.io/provider")
 																		if len(filteredMap) > 0 {
 																			labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																			response.Diagnostics.Append(labelsDiags...)
@@ -28437,6 +28675,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																			appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanStorageVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 																		}
 
@@ -28498,11 +28737,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = appstackSiteOntapVolumeDefaultsModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanStorageVolumeDefaultsModelAttributeMap)
 																	}
@@ -28647,6 +28885,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 																}
 
@@ -28708,11 +28947,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["volume_defaults"] = appstackSiteOntapVolumeDefaultsModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																netappBackendOntapSanAttributeMap["volume_defaults"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanVolumeDefaultsModelAttributeMap)
 															}
@@ -28744,6 +28982,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													netappTridentAttributeMap["backend_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappTridentAttributeMap["backend_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceModelAttributeMap)
 												}
 
@@ -28864,12 +29103,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Location
-																				if blindfoldSecretInfoElement.GetLocation() != "" {
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																				} else {
-																					// Empty string, set to null
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																				}
+																				// Write-only attribute must remain null in Terraform state.
+																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																				// resource specToModelNested StringField --> StoreProvider
 																				if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -28909,11 +29144,23 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Url
-																				if clearSecretInfoElement.GetUrl() != "" {
-																					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																				} else {
-																					// Empty string, set to null
-																					clearSecretInfoAttributeMap["url"] = types.StringNull()
+																				// State Healing: preserve prior value when API returns empty or redacted for this field.
+																				{
+																					apiValUrl := clearSecretInfoElement.GetUrl()
+																					isRedactedUrl := false
+																					isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																					if apiValUrl != "" && !isRedactedUrl {
+																						clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																					} else {
+																						var priorValUrl types.String
+																						priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																						if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																							clearSecretInfoAttributeMap["url"] = priorValUrl
+																						} else {
+																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						}
+																					}
 																				}
 
 																				clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -28952,7 +29199,19 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																		appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																		appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofModelAttributeMap)
+																		// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																		// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																		// user originally configured and Terraform does not detect a false drift.
+																		{
+																			savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
+																			var savedSecretInfoChoice types.Object
+																			stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																			if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																				appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																			} else {
+																				appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofModelAttributeMap)
+																			}
+																		}
 																	}
 
 																	// This field needs to be converted to a types.ObjectValue before assignment.
@@ -28964,13 +29223,21 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteFlashArrayEndpointModel.ApiToken = appstackSiteSecretTypeModelObj
 
 																} else {
-																	// The source field is nil (e.g. redacted by the API).
-																	// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																	// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																	// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																	// making this else-branch unreachable. The child OneOf handles the actual healing.
-																	// The target is a types.Object, so we use types.ObjectNull.
-																	appstackSiteFlashArrayEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+																	// The source field is nil (e.g. omitted or stripped by the API).
+																	// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																	// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																	// to heal inside specToModelNested.
+																	// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																	{
+																		savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token")
+																		var savedPointerObject types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																		if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																			appstackSiteFlashArrayEndpointModel.ApiToken = savedPointerObject
+																		} else {
+																			appstackSiteFlashArrayEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+																		}
+																	}
 																}
 
 																// resource specToModelNested MapOfStringField --> Labels
@@ -28982,9 +29249,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																		filteredMap[k] = v
 																	}
 																	delete(filteredMap, "ves.io/config-propagation-destination")
-																	delete(filteredMap, "ves.io/app_type")
-																	delete(filteredMap, "ves.io/api-scope")
-																	delete(filteredMap, "ves.io/provider")
 																	if len(filteredMap) > 0 {
 																		labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																		response.Diagnostics.Append(labelsDiags...)
@@ -29048,6 +29312,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteFlashArrayEndpointModel.MgmtEndpointChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteFlashArrayEndpointModel.MgmtEndpointChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysMgmtEndpointModelAttributeMap)
 																}
 
@@ -29090,11 +29355,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 														appstackSitePsoArrayCfgModel.FlashArray = appstackSiteFlashArrayTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														appstackSitePsoArrayCfgModel.FlashArray = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayModelAttributeMap)
 													}
@@ -29165,12 +29429,8 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Location
-																				if blindfoldSecretInfoElement.GetLocation() != "" {
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																				} else {
-																					// Empty string, set to null
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																				}
+																				// Write-only attribute must remain null in Terraform state.
+																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																				// resource specToModelNested StringField --> StoreProvider
 																				if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -29210,11 +29470,23 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Url
-																				if clearSecretInfoElement.GetUrl() != "" {
-																					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																				} else {
-																					// Empty string, set to null
-																					clearSecretInfoAttributeMap["url"] = types.StringNull()
+																				// State Healing: preserve prior value when API returns empty or redacted for this field.
+																				{
+																					apiValUrl := clearSecretInfoElement.GetUrl()
+																					isRedactedUrl := false
+																					isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																					if apiValUrl != "" && !isRedactedUrl {
+																						clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																					} else {
+																						var priorValUrl types.String
+																						priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																						if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																							clearSecretInfoAttributeMap["url"] = priorValUrl
+																						} else {
+																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						}
+																					}
 																				}
 
 																				clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -29253,7 +29525,19 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																		appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																		appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofModelAttributeMap)
+																		// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																		// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																		// user originally configured and Terraform does not detect a false drift.
+																		{
+																			savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
+																			var savedSecretInfoChoice types.Object
+																			stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																			if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																				appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																			} else {
+																				appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofModelAttributeMap)
+																			}
+																		}
 																	}
 
 																	// This field needs to be converted to a types.ObjectValue before assignment.
@@ -29265,13 +29549,21 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteFlashBladeEndpointModel.ApiToken = appstackSiteSecretTypeModelObj
 
 																} else {
-																	// The source field is nil (e.g. redacted by the API).
-																	// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																	// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																	// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																	// making this else-branch unreachable. The child OneOf handles the actual healing.
-																	// The target is a types.Object, so we use types.ObjectNull.
-																	appstackSiteFlashBladeEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+																	// The source field is nil (e.g. omitted or stripped by the API).
+																	// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																	// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																	// to heal inside specToModelNested.
+																	// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																	{
+																		savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token")
+																		var savedPointerObject types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																		if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																			appstackSiteFlashBladeEndpointModel.ApiToken = savedPointerObject
+																		} else {
+																			appstackSiteFlashBladeEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+																		}
+																	}
 																}
 
 																// resource specToModelNested MapOfStringField --> Lables
@@ -29338,6 +29630,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteFlashBladeEndpointModel.MgmtEndpointChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteFlashBladeEndpointModel.MgmtEndpointChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesMgmtEndpointModelAttributeMap)
 																}
 
@@ -29388,6 +29681,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	appstackSiteFlashBladeEndpointModel.NfsEndpointChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteFlashBladeEndpointModel.NfsEndpointChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesNfsEndpointModelAttributeMap)
 																}
 
@@ -29419,11 +29713,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 														appstackSitePsoArrayCfgModel.FlashBlade = appstackSiteFlashBladeTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														appstackSitePsoArrayCfgModel.FlashBlade = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeModelAttributeMap)
 													}
@@ -29437,11 +29730,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													pureServiceOrchestratorAttributeMap["arrays"] = appstackSitePsoArrayCfgModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													pureServiceOrchestratorAttributeMap["arrays"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysModelAttributeMap)
 												}
@@ -29487,6 +29779,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 										appstackSiteFleetStorageDeviceTypeModel.DeviceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteFleetStorageDeviceTypeModel.DeviceChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceModelAttributeMap)
 									}
 
@@ -29544,6 +29837,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 					customStorageConfigAttributeMap["storage_device_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customStorageConfigAttributeMap["storage_device_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceModelAttributeMap)
 				}
 
@@ -29602,9 +29896,6 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
-										delete(filteredMap, "ves.io/provider")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -29711,6 +30002,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																appstackSiteDHCPNetTypeModel.DnsChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																appstackSiteDHCPNetTypeModel.DnsChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceDhcpServerDhcpNetworksDnsChoiceModelAttributeMap)
 															}
 
@@ -29768,6 +30060,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																appstackSiteDHCPNetTypeModel.GatewayChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																appstackSiteDHCPNetTypeModel.GatewayChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceDhcpServerDhcpNetworksGatewayChoiceModelAttributeMap)
 															}
 
@@ -29808,6 +30101,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -29991,6 +30285,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 														dhcpServerAttributeMap["interfaces_addressing_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dhcpServerAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceDhcpServerInterfacesAddressingChoiceModelAttributeMap)
 													}
 
@@ -30143,6 +30438,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 														staticIpAttributeMap["network_prefix_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 													}
 
@@ -30173,6 +30469,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.AddressChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.AddressChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceModelAttributeMap)
 										}
 
@@ -30309,6 +30606,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																						appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																					}
 
@@ -30487,6 +30785,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																				statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																			}
 
@@ -30517,6 +30816,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	routerAttributeMap["address_choice"] = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	routerAttributeMap["address_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																}
 
@@ -30638,6 +30938,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																					localDnsAttributeMap["local_dns_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																				}
 
@@ -30668,6 +30969,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																		appstackSiteIPV6DnsConfigModel.DnsChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		appstackSiteIPV6DnsConfigModel.DnsChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																	}
 
@@ -30680,11 +30982,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 																	routerAttributeMap["dns_config"] = appstackSiteIPV6DnsConfigModelObj
 
 																} else {
-																	// The source field is nil (e.g. redacted by the API).
-																	// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																	// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																	// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																	// making this else-branch unreachable. The child OneOf handles the actual healing.
+																	// The source field is nil (e.g. omitted or stripped by the API).
+																	// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																	// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																	// to heal inside specToModelNested.
 																	// The target is a types.Object, so we use types.ObjectNull.
 																	routerAttributeMap["dns_config"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																}
@@ -30716,6 +31017,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 														ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 													}
 
@@ -30877,6 +31179,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 														staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 													}
 
@@ -30923,7 +31226,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 													if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 														priorAttrs := priorOneOfObj.Attributes()
 														priorBranchValue, ok := priorAttrs[priorBranch]
-														if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+														if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 															attrTypes := finalObj.AttributeTypes(ctx)
 															mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 															for attrName, attrType := range attrTypes {
@@ -30946,6 +31249,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.Ipv6AddressChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.Ipv6AddressChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceModelAttributeMap)
 										}
 
@@ -30993,6 +31297,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.MonitoringChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.MonitoringChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceMonitoringChoiceModelAttributeMap)
 										}
 
@@ -31097,6 +31402,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.NetworkChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceNetworkChoiceModelAttributeMap)
 										}
 
@@ -31145,6 +31451,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.NodeChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.NodeChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceNodeChoiceModelAttributeMap)
 										}
 
@@ -31192,6 +31499,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.PrimaryChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.PrimaryChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfacePrimaryChoiceModelAttributeMap)
 										}
 
@@ -31243,6 +31551,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.VlanChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.VlanChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceVlanChoiceModelAttributeMap)
 										}
 
@@ -31255,11 +31564,10 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 										appstackSiteStorageIfaceTypeModel.StorageInterface = appstackSiteEthernetIfaceTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										appstackSiteStorageIfaceTypeModel.StorageInterface = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceModelAttributeMap)
 									}
@@ -31310,6 +31618,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 					customStorageConfigAttributeMap["storage_interface_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customStorageConfigAttributeMap["storage_interface_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceModelAttributeMap)
 				}
 
@@ -31352,6 +31661,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.StorageCfgChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceModelAttributeMap)
 	}
 
@@ -31405,6 +31715,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 			appstackSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = types.ObjectNull(AppstackSiteSwVolterraSwVersionChoiceModelAttributeMap)
 		}
 
@@ -31515,6 +31826,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.UsbPolicyChoice = types.ObjectNull(AppstackSiteUsbPolicyChoiceModelAttributeMap)
 	}
 
@@ -31566,6 +31878,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.VmChoice = types.ObjectNull(AppstackSiteVmChoiceModelAttributeMap)
 	}
 
@@ -31630,6 +31943,7 @@ func (r *ResourceF5XCAppstackSite) Create(ctx context.Context, request resource.
 			appstackSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = types.ObjectNull(AppstackSiteWafSignaturesSignaturesUpdateModeChoiceModelAttributeMap)
 		}
 
@@ -31708,7 +32022,6 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorStorageCfgChoice := data.StorageCfgChoice
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_views_voltstack_site.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -31767,20 +32080,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -31919,6 +32219,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 							appstackSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							appstackSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(AppstackSiteBlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -32589,6 +32890,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 			appstackSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(AppstackSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -32997,11 +33299,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -33068,11 +33369,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -33104,6 +33404,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 										appstackSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -33336,6 +33637,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -33736,6 +34038,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																		appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																	}
 
@@ -34075,6 +34378,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																staticIpAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -34245,6 +34549,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																								appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																							} else {
 																								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																								appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																							}
 
@@ -34457,6 +34762,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			routerAttributeMap["address_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			routerAttributeMap["address_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																		}
 
@@ -34633,11 +34939,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			routerAttributeMap["dns_config"] = appstackSiteIPV6DnsConfigModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
 																			// The target is a types.Object, so we use types.ObjectNull.
 																			routerAttributeMap["dns_config"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																		}
@@ -34833,6 +35138,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -34879,7 +35185,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 															if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 																priorAttrs := priorOneOfObj.Attributes()
 																priorBranchValue, ok := priorAttrs[priorBranch]
-																if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+																if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 																	attrTypes := finalObj.AttributeTypes(ctx)
 																	mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 																	for attrName, attrType := range attrTypes {
@@ -34902,6 +35208,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceModelAttributeMap)
 												}
 
@@ -34949,6 +35256,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													ethernetInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -35327,6 +35635,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													tunnelInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													tunnelInterfaceAttributeMap["node_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -35469,6 +35778,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 														appstackSiteStaticIPParametersTypeModel.NetworkPrefixChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														appstackSiteStaticIPParametersTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceStaticIpNetworkPrefixChoiceModelAttributeMap)
 													}
 
@@ -35481,11 +35791,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													tunnelInterfaceAttributeMap["static_ip"] = appstackSiteStaticIPParametersTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													tunnelInterfaceAttributeMap["static_ip"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceStaticIpModelAttributeMap)
 												}
@@ -35531,11 +35840,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													tunnelInterfaceAttributeMap["tunnel"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													tunnelInterfaceAttributeMap["tunnel"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceTunnelModelAttributeMap)
 												}
@@ -35567,6 +35875,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 										appstackSiteIfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteIfaceModel.InterfaceChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceModelAttributeMap)
 									}
 
@@ -35579,9 +35888,6 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
-										delete(filteredMap, "ves.io/provider")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -36051,9 +36357,6 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 									filteredMap[k] = v
 								}
 								delete(filteredMap, "ves.io/config-propagation-destination")
-								delete(filteredMap, "ves.io/app_type")
-								delete(filteredMap, "ves.io/api-scope")
-								delete(filteredMap, "ves.io/provider")
 								if len(filteredMap) > 0 {
 									labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 									response.Diagnostics.Append(labelsDiags...)
@@ -36292,6 +36595,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													appstackSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													appstackSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -36414,9 +36718,9 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 														}
 														// Semantic List Reconciliation: reconcile backend list order against client representation.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -36427,9 +36731,9 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													} else {
 														// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -36591,6 +36895,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													appstackSiteStaticV6RouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													appstackSiteStaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -37241,6 +37546,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 										appstackSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 									}
 
@@ -37619,6 +37925,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 										appstackSiteFleetStorageClassTypeModel.DeviceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteFleetStorageClassTypeModel.DeviceChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageClassChoiceStorageClassListStorageClassesDeviceChoiceModelAttributeMap)
 									}
 
@@ -37824,12 +38131,8 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -37869,11 +38172,23 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -37913,13 +38228,13 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
 														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-														// secret_info_choice object from prior Terraform state so that the model reflects what the
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 														// user originally configured and Terraform does not detect a false drift.
 														{
 															savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice")
 															var savedSecretInfoChoice types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 															} else {
 																appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofModelAttributeMap)
@@ -37936,13 +38251,21 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													hpeStorageAttributeMap["iscsi_chap_password"] = appstackSiteSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															hpeStorageAttributeMap["iscsi_chap_password"] = savedPointerObject
+														} else {
+															hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> IscsiChapUser
@@ -37991,12 +38314,8 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -38036,11 +38355,23 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -38080,13 +38411,13 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
 														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-														// secret_info_choice object from prior Terraform state so that the model reflects what the
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 														// user originally configured and Terraform does not detect a false drift.
 														{
 															savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice")
 															var savedSecretInfoChoice types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 															} else {
 																appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofModelAttributeMap)
@@ -38103,13 +38434,21 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													hpeStorageAttributeMap["password"] = appstackSiteSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													hpeStorageAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															hpeStorageAttributeMap["password"] = savedPointerObject
+														} else {
+															hpeStorageAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> StorageServerIpAddress
@@ -38223,11 +38562,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapNasAttributeMap["auto_export_cidrs"] = appstackSitePrefixStringListTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																netappBackendOntapNasAttributeMap["auto_export_cidrs"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasAutoExportCidrsModelAttributeMap)
 															}
@@ -38289,12 +38627,8 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -38334,11 +38668,23 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -38378,13 +38724,13 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
 																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-																	// secret_info_choice object from prior Terraform state so that the model reflects what the
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 																	// user originally configured and Terraform does not detect a false drift.
 																	{
 																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice")
 																		var savedSecretInfoChoice types.Object
 																		stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																		} else {
 																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofModelAttributeMap)
@@ -38401,13 +38747,21 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapNasAttributeMap["client_private_key"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapNasAttributeMap["client_private_key"] = savedPointerObject
+																	} else {
+																		netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested OneOfField --> DataLif
@@ -38456,6 +38810,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapNasAttributeMap["data_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapNasAttributeMap["data_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasDataLifModelAttributeMap)
 															}
 
@@ -38468,9 +38823,6 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	filteredMap[k] = v
 																}
 																delete(filteredMap, "ves.io/config-propagation-destination")
-																delete(filteredMap, "ves.io/app_type")
-																delete(filteredMap, "ves.io/api-scope")
-																delete(filteredMap, "ves.io/provider")
 																if len(filteredMap) > 0 {
 																	labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																	response.Diagnostics.Append(labelsDiags...)
@@ -38550,6 +38902,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapNasAttributeMap["management_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapNasAttributeMap["management_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasManagementLifModelAttributeMap)
 															}
 
@@ -38599,12 +38952,8 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -38644,11 +38993,23 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -38688,13 +39049,13 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
 																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-																	// secret_info_choice object from prior Terraform state so that the model reflects what the
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 																	// user originally configured and Terraform does not detect a false drift.
 																	{
 																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice")
 																		var savedSecretInfoChoice types.Object
 																		stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																		} else {
 																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofModelAttributeMap)
@@ -38711,13 +39072,21 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapNasAttributeMap["password"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapNasAttributeMap["password"] = savedPointerObject
+																	} else {
+																		netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested StringField --> Region
@@ -38745,9 +39114,6 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			filteredMap[k] = v
 																		}
 																		delete(filteredMap, "ves.io/config-propagation-destination")
-																		delete(filteredMap, "ves.io/app_type")
-																		delete(filteredMap, "ves.io/api-scope")
-																		delete(filteredMap, "ves.io/provider")
 																		if len(filteredMap) > 0 {
 																			labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																			response.Diagnostics.Append(labelsDiags...)
@@ -38903,11 +39269,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = appstackSiteOntapVolumeDefaultsModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasStorageVolumeDefaultsModelAttributeMap)
 																	}
@@ -39117,11 +39482,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapNasAttributeMap["volume_defaults"] = appstackSiteOntapVolumeDefaultsModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																netappBackendOntapNasAttributeMap["volume_defaults"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasVolumeDefaultsModelAttributeMap)
 															}
@@ -39214,12 +39578,8 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Location
-																						if blindfoldSecretInfoElement.GetLocation() != "" {
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																						} else {
-																							// Empty string, set to null
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																						}
+																						// Write-only attribute must remain null in Terraform state.
+																						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																						// resource specToModelNested StringField --> StoreProvider
 																						if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -39259,11 +39619,23 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Url
-																						if clearSecretInfoElement.GetUrl() != "" {
-																							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																						} else {
-																							// Empty string, set to null
-																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						// State Healing: preserve prior value when API returns empty or redacted for this field.
+																						{
+																							apiValUrl := clearSecretInfoElement.GetUrl()
+																							isRedactedUrl := false
+																							isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																							if apiValUrl != "" && !isRedactedUrl {
+																								clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																							} else {
+																								var priorValUrl types.String
+																								priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																								if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																									clearSecretInfoAttributeMap["url"] = priorValUrl
+																								} else {
+																									clearSecretInfoAttributeMap["url"] = types.StringNull()
+																								}
+																							}
 																						}
 
 																						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -39303,13 +39675,13 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
 																				// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-																				// secret_info_choice object from prior Terraform state so that the model reflects what the
+																				// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 																				// user originally configured and Terraform does not detect a false drift.
 																				{
 																					savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice")
 																					var savedSecretInfoChoice types.Object
 																					stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																						appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																					} else {
 																						appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofModelAttributeMap)
@@ -39326,13 +39698,21 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			useChapAttributeMap["chap_initiator_secret"] = appstackSiteSecretTypeModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
-																			// The target is a types.Object, so we use types.ObjectNull.
-																			useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
+																			// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																			{
+																				savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret")
+																				var savedPointerObject types.Object
+																				stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																				if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																					useChapAttributeMap["chap_initiator_secret"] = savedPointerObject
+																				} else {
+																					useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																				}
+																			}
 																		}
 
 																		// resource specToModelNested PointerField --> ChapTargetInitiatorSecret
@@ -39373,12 +39753,8 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Location
-																						if blindfoldSecretInfoElement.GetLocation() != "" {
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																						} else {
-																							// Empty string, set to null
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																						}
+																						// Write-only attribute must remain null in Terraform state.
+																						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																						// resource specToModelNested StringField --> StoreProvider
 																						if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -39418,11 +39794,23 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Url
-																						if clearSecretInfoElement.GetUrl() != "" {
-																							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																						} else {
-																							// Empty string, set to null
-																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						// State Healing: preserve prior value when API returns empty or redacted for this field.
+																						{
+																							apiValUrl := clearSecretInfoElement.GetUrl()
+																							isRedactedUrl := false
+																							isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																							if apiValUrl != "" && !isRedactedUrl {
+																								clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																							} else {
+																								var priorValUrl types.String
+																								priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																								if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																									clearSecretInfoAttributeMap["url"] = priorValUrl
+																								} else {
+																									clearSecretInfoAttributeMap["url"] = types.StringNull()
+																								}
+																							}
 																						}
 
 																						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -39462,13 +39850,13 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
 																				// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-																				// secret_info_choice object from prior Terraform state so that the model reflects what the
+																				// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 																				// user originally configured and Terraform does not detect a false drift.
 																				{
 																					savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice")
 																					var savedSecretInfoChoice types.Object
 																					stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																						appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																					} else {
 																						appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofModelAttributeMap)
@@ -39485,13 +39873,21 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			useChapAttributeMap["chap_target_initiator_secret"] = appstackSiteSecretTypeModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
-																			// The target is a types.Object, so we use types.ObjectNull.
-																			useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
+																			// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																			{
+																				savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret")
+																				var savedPointerObject types.Object
+																				stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																				if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																					useChapAttributeMap["chap_target_initiator_secret"] = savedPointerObject
+																				} else {
+																					useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																				}
+																			}
 																		}
 
 																		// resource specToModelNested StringField --> ChapTargetUsername
@@ -39537,6 +39933,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapSanAttributeMap["chap_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapSanAttributeMap["chap_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceModelAttributeMap)
 															}
 
@@ -39586,12 +39983,8 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -39631,11 +40024,23 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -39675,13 +40080,13 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
 																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-																	// secret_info_choice object from prior Terraform state so that the model reflects what the
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 																	// user originally configured and Terraform does not detect a false drift.
 																	{
 																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice")
 																		var savedSecretInfoChoice types.Object
 																		stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																		} else {
 																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofModelAttributeMap)
@@ -39698,13 +40103,21 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapSanAttributeMap["client_private_key"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapSanAttributeMap["client_private_key"] = savedPointerObject
+																	} else {
+																		netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested OneOfField --> DataLif
@@ -39753,6 +40166,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapSanAttributeMap["data_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapSanAttributeMap["data_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanDataLifModelAttributeMap)
 															}
 
@@ -39773,9 +40187,6 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	filteredMap[k] = v
 																}
 																delete(filteredMap, "ves.io/config-propagation-destination")
-																delete(filteredMap, "ves.io/app_type")
-																delete(filteredMap, "ves.io/api-scope")
-																delete(filteredMap, "ves.io/provider")
 																if len(filteredMap) > 0 {
 																	labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																	response.Diagnostics.Append(labelsDiags...)
@@ -39845,6 +40256,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapSanAttributeMap["management_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapSanAttributeMap["management_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanManagementLifModelAttributeMap)
 															}
 
@@ -39886,12 +40298,8 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -39931,11 +40339,23 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -39975,13 +40395,13 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
 																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-																	// secret_info_choice object from prior Terraform state so that the model reflects what the
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 																	// user originally configured and Terraform does not detect a false drift.
 																	{
 																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice")
 																		var savedSecretInfoChoice types.Object
 																		stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																		} else {
 																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofModelAttributeMap)
@@ -39998,13 +40418,21 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapSanAttributeMap["password"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapSanAttributeMap["password"] = savedPointerObject
+																	} else {
+																		netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested StringField --> Region
@@ -40032,9 +40460,6 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																			filteredMap[k] = v
 																		}
 																		delete(filteredMap, "ves.io/config-propagation-destination")
-																		delete(filteredMap, "ves.io/app_type")
-																		delete(filteredMap, "ves.io/api-scope")
-																		delete(filteredMap, "ves.io/provider")
 																		if len(filteredMap) > 0 {
 																			labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																			response.Diagnostics.Append(labelsDiags...)
@@ -40190,11 +40615,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = appstackSiteOntapVolumeDefaultsModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanStorageVolumeDefaultsModelAttributeMap)
 																	}
@@ -40404,11 +40828,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																netappBackendOntapSanAttributeMap["volume_defaults"] = appstackSiteOntapVolumeDefaultsModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																netappBackendOntapSanAttributeMap["volume_defaults"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanVolumeDefaultsModelAttributeMap)
 															}
@@ -40440,6 +40863,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													netappTridentAttributeMap["backend_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappTridentAttributeMap["backend_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceModelAttributeMap)
 												}
 
@@ -40560,12 +40984,8 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Location
-																				if blindfoldSecretInfoElement.GetLocation() != "" {
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																				} else {
-																					// Empty string, set to null
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																				}
+																				// Write-only attribute must remain null in Terraform state.
+																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																				// resource specToModelNested StringField --> StoreProvider
 																				if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -40605,11 +41025,23 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Url
-																				if clearSecretInfoElement.GetUrl() != "" {
-																					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																				} else {
-																					// Empty string, set to null
-																					clearSecretInfoAttributeMap["url"] = types.StringNull()
+																				// State Healing: preserve prior value when API returns empty or redacted for this field.
+																				{
+																					apiValUrl := clearSecretInfoElement.GetUrl()
+																					isRedactedUrl := false
+																					isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																					if apiValUrl != "" && !isRedactedUrl {
+																						clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																					} else {
+																						var priorValUrl types.String
+																						priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																						if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																							clearSecretInfoAttributeMap["url"] = priorValUrl
+																						} else {
+																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						}
+																					}
 																				}
 
 																				clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -40649,13 +41081,13 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
 																		// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-																		// secret_info_choice object from prior Terraform state so that the model reflects what the
+																		// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 																		// user originally configured and Terraform does not detect a false drift.
 																		{
-																			savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(0).AtName("api_token").AtName("secret_info_choice")
+																			savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
 																			var savedSecretInfoChoice types.Object
 																			stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																			if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																			if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																				appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																			} else {
 																				appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofModelAttributeMap)
@@ -40672,13 +41104,21 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	appstackSiteFlashArrayEndpointModel.ApiToken = appstackSiteSecretTypeModelObj
 
 																} else {
-																	// The source field is nil (e.g. redacted by the API).
-																	// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																	// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																	// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																	// making this else-branch unreachable. The child OneOf handles the actual healing.
-																	// The target is a types.Object, so we use types.ObjectNull.
-																	appstackSiteFlashArrayEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+																	// The source field is nil (e.g. omitted or stripped by the API).
+																	// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																	// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																	// to heal inside specToModelNested.
+																	// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																	{
+																		savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token")
+																		var savedPointerObject types.Object
+																		stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																		if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																			appstackSiteFlashArrayEndpointModel.ApiToken = savedPointerObject
+																		} else {
+																			appstackSiteFlashArrayEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+																		}
+																	}
 																}
 
 																// resource specToModelNested MapOfStringField --> Labels
@@ -40690,9 +41130,6 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																		filteredMap[k] = v
 																	}
 																	delete(filteredMap, "ves.io/config-propagation-destination")
-																	delete(filteredMap, "ves.io/app_type")
-																	delete(filteredMap, "ves.io/api-scope")
-																	delete(filteredMap, "ves.io/provider")
 																	if len(filteredMap) > 0 {
 																		labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																		response.Diagnostics.Append(labelsDiags...)
@@ -40756,6 +41193,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	appstackSiteFlashArrayEndpointModel.MgmtEndpointChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteFlashArrayEndpointModel.MgmtEndpointChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysMgmtEndpointModelAttributeMap)
 																}
 
@@ -40798,11 +41236,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 														appstackSitePsoArrayCfgModel.FlashArray = appstackSiteFlashArrayTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														appstackSitePsoArrayCfgModel.FlashArray = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayModelAttributeMap)
 													}
@@ -40873,12 +41310,8 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Location
-																				if blindfoldSecretInfoElement.GetLocation() != "" {
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																				} else {
-																					// Empty string, set to null
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																				}
+																				// Write-only attribute must remain null in Terraform state.
+																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																				// resource specToModelNested StringField --> StoreProvider
 																				if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -40918,11 +41351,23 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Url
-																				if clearSecretInfoElement.GetUrl() != "" {
-																					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																				} else {
-																					// Empty string, set to null
-																					clearSecretInfoAttributeMap["url"] = types.StringNull()
+																				// State Healing: preserve prior value when API returns empty or redacted for this field.
+																				{
+																					apiValUrl := clearSecretInfoElement.GetUrl()
+																					isRedactedUrl := false
+																					isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																					if apiValUrl != "" && !isRedactedUrl {
+																						clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																					} else {
+																						var priorValUrl types.String
+																						priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																						if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																							clearSecretInfoAttributeMap["url"] = priorValUrl
+																						} else {
+																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						}
+																					}
 																				}
 
 																				clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -40962,13 +41407,13 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
 																		// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-																		// secret_info_choice object from prior Terraform state so that the model reflects what the
+																		// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 																		// user originally configured and Terraform does not detect a false drift.
 																		{
-																			savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(0).AtName("api_token").AtName("secret_info_choice")
+																			savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
 																			var savedSecretInfoChoice types.Object
 																			stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																			if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																			if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																				appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																			} else {
 																				appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofModelAttributeMap)
@@ -40985,13 +41430,21 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	appstackSiteFlashBladeEndpointModel.ApiToken = appstackSiteSecretTypeModelObj
 
 																} else {
-																	// The source field is nil (e.g. redacted by the API).
-																	// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																	// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																	// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																	// making this else-branch unreachable. The child OneOf handles the actual healing.
-																	// The target is a types.Object, so we use types.ObjectNull.
-																	appstackSiteFlashBladeEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+																	// The source field is nil (e.g. omitted or stripped by the API).
+																	// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																	// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																	// to heal inside specToModelNested.
+																	// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																	{
+																		savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token")
+																		var savedPointerObject types.Object
+																		stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																		if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																			appstackSiteFlashBladeEndpointModel.ApiToken = savedPointerObject
+																		} else {
+																			appstackSiteFlashBladeEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+																		}
+																	}
 																}
 
 																// resource specToModelNested MapOfStringField --> Lables
@@ -41058,6 +41511,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	appstackSiteFlashBladeEndpointModel.MgmtEndpointChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteFlashBladeEndpointModel.MgmtEndpointChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesMgmtEndpointModelAttributeMap)
 																}
 
@@ -41108,6 +41562,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	appstackSiteFlashBladeEndpointModel.NfsEndpointChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteFlashBladeEndpointModel.NfsEndpointChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesNfsEndpointModelAttributeMap)
 																}
 
@@ -41139,11 +41594,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 														appstackSitePsoArrayCfgModel.FlashBlade = appstackSiteFlashBladeTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														appstackSitePsoArrayCfgModel.FlashBlade = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeModelAttributeMap)
 													}
@@ -41157,11 +41611,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													pureServiceOrchestratorAttributeMap["arrays"] = appstackSitePsoArrayCfgModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													pureServiceOrchestratorAttributeMap["arrays"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysModelAttributeMap)
 												}
@@ -41207,6 +41660,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 										appstackSiteFleetStorageDeviceTypeModel.DeviceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteFleetStorageDeviceTypeModel.DeviceChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceModelAttributeMap)
 									}
 
@@ -41325,9 +41779,6 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
-										delete(filteredMap, "ves.io/provider")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -41538,6 +41989,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -41877,6 +42329,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 														staticIpAttributeMap["network_prefix_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 													}
 
@@ -42047,6 +42500,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																						appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																					}
 
@@ -42259,6 +42713,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	routerAttributeMap["address_choice"] = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	routerAttributeMap["address_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																}
 
@@ -42435,11 +42890,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 																	routerAttributeMap["dns_config"] = appstackSiteIPV6DnsConfigModelObj
 
 																} else {
-																	// The source field is nil (e.g. redacted by the API).
-																	// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																	// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																	// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																	// making this else-branch unreachable. The child OneOf handles the actual healing.
+																	// The source field is nil (e.g. omitted or stripped by the API).
+																	// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																	// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																	// to heal inside specToModelNested.
 																	// The target is a types.Object, so we use types.ObjectNull.
 																	routerAttributeMap["dns_config"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																}
@@ -42635,6 +43089,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 														staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 													}
 
@@ -42681,7 +43136,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 													if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 														priorAttrs := priorOneOfObj.Attributes()
 														priorBranchValue, ok := priorAttrs[priorBranch]
-														if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+														if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 															attrTypes := finalObj.AttributeTypes(ctx)
 															mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 															for attrName, attrType := range attrTypes {
@@ -42704,6 +43159,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 											appstackSiteEthernetIfaceTypeModel.Ipv6AddressChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.Ipv6AddressChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceModelAttributeMap)
 										}
 
@@ -42751,6 +43207,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 											appstackSiteEthernetIfaceTypeModel.MonitoringChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.MonitoringChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceMonitoringChoiceModelAttributeMap)
 										}
 
@@ -43027,11 +43484,10 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 										appstackSiteStorageIfaceTypeModel.StorageInterface = appstackSiteEthernetIfaceTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										appstackSiteStorageIfaceTypeModel.StorageInterface = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceModelAttributeMap)
 									}
@@ -43357,6 +43813,7 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.VmChoice = types.ObjectNull(AppstackSiteVmChoiceModelAttributeMap)
 	}
 
@@ -43460,12 +43917,6 @@ func (r *ResourceF5XCAppstackSite) Read(ctx context.Context, request resource.Re
 		}
 	}
 
-	// Restore prior state for StorageCfgChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorStorageCfgChoice.IsNull() && !priorStorageCfgChoice.IsUnknown() {
-		data.StorageCfgChoice = priorStorageCfgChoice
-	}
-
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -43490,7 +43941,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planStorageCfgChoice := data.StorageCfgChoice
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -45841,9 +46291,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 									return
 								}
 								delete(mapOfString, "ves.io/config-propagation-destination")
-								delete(mapOfString, "ves.io/app_type")
-								delete(mapOfString, "ves.io/api-scope")
-								delete(mapOfString, "ves.io/provider")
 								if len(mapOfString) == 0 {
 									mapOfString = nil
 								}
@@ -46104,9 +46551,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
-						delete(mapOfString, "ves.io/provider")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -47684,9 +48128,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													return
 												}
 												delete(mapOfString, "ves.io/config-propagation-destination")
-												delete(mapOfString, "ves.io/app_type")
-												delete(mapOfString, "ves.io/api-scope")
-												delete(mapOfString, "ves.io/provider")
 												if len(mapOfString) == 0 {
 													mapOfString = nil
 												}
@@ -47850,9 +48291,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 															return
 														}
 														delete(mapOfString, "ves.io/config-propagation-destination")
-														delete(mapOfString, "ves.io/app_type")
-														delete(mapOfString, "ves.io/api-scope")
-														delete(mapOfString, "ves.io/provider")
 														if len(mapOfString) == 0 {
 															mapOfString = nil
 														}
@@ -48444,9 +48882,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													return
 												}
 												delete(mapOfString, "ves.io/config-propagation-destination")
-												delete(mapOfString, "ves.io/app_type")
-												delete(mapOfString, "ves.io/api-scope")
-												delete(mapOfString, "ves.io/provider")
 												if len(mapOfString) == 0 {
 													mapOfString = nil
 												}
@@ -48605,9 +49040,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 															return
 														}
 														delete(mapOfString, "ves.io/config-propagation-destination")
-														delete(mapOfString, "ves.io/app_type")
-														delete(mapOfString, "ves.io/api-scope")
-														delete(mapOfString, "ves.io/provider")
 														if len(mapOfString) == 0 {
 															mapOfString = nil
 														}
@@ -49039,9 +49471,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 															return
 														}
 														delete(mapOfString, "ves.io/config-propagation-destination")
-														delete(mapOfString, "ves.io/app_type")
-														delete(mapOfString, "ves.io/api-scope")
-														delete(mapOfString, "ves.io/provider")
 														if len(mapOfString) == 0 {
 															mapOfString = nil
 														}
@@ -49376,9 +49805,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 									return
 								}
 								delete(mapOfString, "ves.io/config-propagation-destination")
-								delete(mapOfString, "ves.io/app_type")
-								delete(mapOfString, "ves.io/api-scope")
-								delete(mapOfString, "ves.io/provider")
 								if len(mapOfString) == 0 {
 									mapOfString = nil
 								}
@@ -50574,7 +51000,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -50637,8 +51063,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -50686,8 +51112,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -50800,6 +51226,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 							appstackSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							appstackSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(AppstackSiteBlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -50874,6 +51301,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BlockedServicesChoice = types.ObjectNull(AppstackSiteBlockedServicesChoiceModelAttributeMap)
 	}
 
@@ -50982,6 +51410,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 							appstackSiteFleetBondDeviceTypeModel.LacpChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							appstackSiteFleetBondDeviceTypeModel.LacpChoice = types.ObjectNull(AppstackSiteBondChoiceBondDeviceListBondDevicesLacpChoiceModelAttributeMap)
 						}
 
@@ -51054,6 +51483,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BondChoice = types.ObjectNull(AppstackSiteBondChoiceModelAttributeMap)
 	}
 
@@ -51243,6 +51673,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.GpuChoice = types.ObjectNull(AppstackSiteGpuChoiceModelAttributeMap)
 	}
 
@@ -51330,6 +51761,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.K8SClusterChoice = types.ObjectNull(AppstackSiteK8SClusterChoiceModelAttributeMap)
 	}
 
@@ -51405,6 +51837,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = types.ObjectNull(AppstackSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceEnableUpgradeDrainDrainMaxUnavailableChoiceModelAttributeMap)
 					}
 
@@ -51438,6 +51871,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 			appstackSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(AppstackSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -51539,6 +51973,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogsReceiverChoice = types.ObjectNull(AppstackSiteLogsReceiverChoiceModelAttributeMap)
 	}
 
@@ -51743,6 +52178,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["forward_proxy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["forward_proxy_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigForwardProxyChoiceModelAttributeMap)
 				}
 
@@ -51836,11 +52272,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -51907,11 +52342,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -51943,6 +52377,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 										appstackSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -52000,6 +52435,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["global_network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["global_network_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceModelAttributeMap)
 				}
 
@@ -52085,6 +52521,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 										appstackSiteIfaceModel.DcClusterGroupConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteIfaceModel.DcClusterGroupConnectivityInterfaceChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesDcClusterGroupConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -52169,6 +52606,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -52220,6 +52658,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													dedicatedInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["node_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -52267,6 +52706,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													dedicatedInterfaceAttributeMap["primary_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["primary_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfacePrimaryChoiceModelAttributeMap)
 												}
 
@@ -52350,6 +52790,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													dedicatedManagementInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedManagementInterfaceAttributeMap["node_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedManagementInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -52456,6 +52897,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																		appstackSiteDHCPNetTypeModel.DnsChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		appstackSiteDHCPNetTypeModel.DnsChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksDnsChoiceModelAttributeMap)
 																	}
 
@@ -52513,6 +52955,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																		appstackSiteDHCPNetTypeModel.GatewayChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		appstackSiteDHCPNetTypeModel.GatewayChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksGatewayChoiceModelAttributeMap)
 																	}
 
@@ -52553,6 +52996,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																		appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																	}
 
@@ -52736,6 +53180,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																dhcpServerAttributeMap["interfaces_addressing_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																dhcpServerAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerInterfacesAddressingChoiceModelAttributeMap)
 															}
 
@@ -52888,6 +53333,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																staticIpAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -52918,6 +53364,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["address_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["address_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceModelAttributeMap)
 												}
 
@@ -53054,6 +53501,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																								appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																							} else {
 																								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																								appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																							}
 
@@ -53232,6 +53680,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																						statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																					}
 
@@ -53262,6 +53711,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			routerAttributeMap["address_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			routerAttributeMap["address_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																		}
 
@@ -53383,6 +53833,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																							localDnsAttributeMap["local_dns_choice"] = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																						}
 
@@ -53413,6 +53864,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																				appstackSiteIPV6DnsConfigModel.DnsChoice = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				appstackSiteIPV6DnsConfigModel.DnsChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																			}
 
@@ -53425,11 +53877,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			routerAttributeMap["dns_config"] = appstackSiteIPV6DnsConfigModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
 																			// The target is a types.Object, so we use types.ObjectNull.
 																			routerAttributeMap["dns_config"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																		}
@@ -53461,6 +53912,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 															}
 
@@ -53622,6 +54074,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -53668,7 +54121,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 															if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 																priorAttrs := priorOneOfObj.Attributes()
 																priorBranchValue, ok := priorAttrs[priorBranch]
-																if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+																if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 																	attrTypes := finalObj.AttributeTypes(ctx)
 																	mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 																	for attrName, attrType := range attrTypes {
@@ -53691,6 +54144,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceModelAttributeMap)
 												}
 
@@ -53738,6 +54192,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -53842,6 +54297,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["network_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["network_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceNetworkChoiceModelAttributeMap)
 												}
 
@@ -53890,6 +54346,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["node_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -53937,6 +54394,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["primary_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["primary_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfacePrimaryChoiceModelAttributeMap)
 												}
 
@@ -53988,6 +54446,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["vlan_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["vlan_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceVlanChoiceModelAttributeMap)
 												}
 
@@ -54059,6 +54518,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													tunnelInterfaceAttributeMap["network_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													tunnelInterfaceAttributeMap["network_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceNetworkChoiceModelAttributeMap)
 												}
 
@@ -54099,6 +54559,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													tunnelInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													tunnelInterfaceAttributeMap["node_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -54241,6 +54702,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 														appstackSiteStaticIPParametersTypeModel.NetworkPrefixChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														appstackSiteStaticIPParametersTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceStaticIpNetworkPrefixChoiceModelAttributeMap)
 													}
 
@@ -54253,11 +54715,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													tunnelInterfaceAttributeMap["static_ip"] = appstackSiteStaticIPParametersTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													tunnelInterfaceAttributeMap["static_ip"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceStaticIpModelAttributeMap)
 												}
@@ -54303,11 +54764,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													tunnelInterfaceAttributeMap["tunnel"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													tunnelInterfaceAttributeMap["tunnel"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceTunnelInterfaceTunnelModelAttributeMap)
 												}
@@ -54339,6 +54799,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 										appstackSiteIfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteIfaceModel.InterfaceChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceModelAttributeMap)
 									}
 
@@ -54351,9 +54812,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
-										delete(filteredMap, "ves.io/provider")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -54416,6 +54874,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["interface_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["interface_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceModelAttributeMap)
 				}
 
@@ -54596,6 +55055,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["network_policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["network_policy_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigNetworkPolicyChoiceModelAttributeMap)
 				}
 
@@ -54685,6 +55145,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["site_mesh_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["site_mesh_group_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSiteMeshGroupChoiceModelAttributeMap)
 				}
 
@@ -54797,6 +55258,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 								sloConfigAttributeMap["dc_cluster_group_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["dc_cluster_group_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigDcClusterGroupChoiceModelAttributeMap)
 							}
 
@@ -54809,9 +55271,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 									filteredMap[k] = v
 								}
 								delete(filteredMap, "ves.io/config-propagation-destination")
-								delete(filteredMap, "ves.io/app_type")
-								delete(filteredMap, "ves.io/api-scope")
-								delete(filteredMap, "ves.io/provider")
 								if len(filteredMap) > 0 {
 									labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 									response.Diagnostics.Append(labelsDiags...)
@@ -55050,6 +55509,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													appstackSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													appstackSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -55098,6 +55558,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 								sloConfigAttributeMap["static_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["static_route_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticRouteChoiceModelAttributeMap)
 							}
 
@@ -55169,9 +55630,9 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 														}
 														// Semantic List Reconciliation: reconcile backend list order against client representation.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -55182,9 +55643,9 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													} else {
 														// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -55346,6 +55807,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													appstackSiteStaticV6RouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													appstackSiteStaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -55395,6 +55857,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 								sloConfigAttributeMap["static_v6_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["static_v6_route_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticV6RouteChoiceModelAttributeMap)
 							}
 
@@ -55425,6 +55888,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["slo_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["slo_choice"] = types.ObjectNull(AppstackSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceModelAttributeMap)
 				}
 
@@ -55484,6 +55948,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NetworkCfgChoice = types.ObjectNull(AppstackSiteNetworkCfgChoiceModelAttributeMap)
 	}
 
@@ -55536,6 +56001,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 			appstackSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = types.ObjectNull(AppstackSiteOfflineSurvivabilityModeOfflineSurvivabilityModeChoiceModelAttributeMap)
 		}
 
@@ -55607,6 +56073,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 			appstackSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = types.ObjectNull(AppstackSiteOsOperatingSystemVersionChoiceModelAttributeMap)
 		}
 
@@ -55724,6 +56191,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.SriovInterfaceChoice = types.ObjectNull(AppstackSiteSriovInterfaceChoiceModelAttributeMap)
 	}
 
@@ -55972,6 +56440,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 										appstackSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 									}
 
@@ -56020,6 +56489,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 					customStorageConfigAttributeMap["static_route_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customStorageConfigAttributeMap["static_route_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStaticRouteChoiceModelAttributeMap)
 				}
 
@@ -56347,6 +56817,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 										appstackSiteFleetStorageClassTypeModel.DeviceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteFleetStorageClassTypeModel.DeviceChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageClassChoiceStorageClassListStorageClassesDeviceChoiceModelAttributeMap)
 									}
 
@@ -56419,6 +56890,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 					customStorageConfigAttributeMap["storage_class_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customStorageConfigAttributeMap["storage_class_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageClassChoiceModelAttributeMap)
 				}
 
@@ -56549,12 +57021,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -56594,11 +57062,23 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -56637,7 +57117,19 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 														appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -56649,13 +57141,21 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													hpeStorageAttributeMap["iscsi_chap_password"] = appstackSiteSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															hpeStorageAttributeMap["iscsi_chap_password"] = savedPointerObject
+														} else {
+															hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> IscsiChapUser
@@ -56704,12 +57204,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -56749,11 +57245,23 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -56792,7 +57300,19 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 														appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -56804,13 +57324,21 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													hpeStorageAttributeMap["password"] = appstackSiteSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													hpeStorageAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															hpeStorageAttributeMap["password"] = savedPointerObject
+														} else {
+															hpeStorageAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> StorageServerIpAddress
@@ -56924,11 +57452,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["auto_export_cidrs"] = appstackSitePrefixStringListTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																netappBackendOntapNasAttributeMap["auto_export_cidrs"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasAutoExportCidrsModelAttributeMap)
 															}
@@ -56990,12 +57517,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -57035,11 +57558,23 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -57078,7 +57613,19 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -57090,13 +57637,21 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["client_private_key"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapNasAttributeMap["client_private_key"] = savedPointerObject
+																	} else {
+																		netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested OneOfField --> DataLif
@@ -57145,6 +57700,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["data_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapNasAttributeMap["data_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasDataLifModelAttributeMap)
 															}
 
@@ -57157,9 +57713,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	filteredMap[k] = v
 																}
 																delete(filteredMap, "ves.io/config-propagation-destination")
-																delete(filteredMap, "ves.io/app_type")
-																delete(filteredMap, "ves.io/api-scope")
-																delete(filteredMap, "ves.io/provider")
 																if len(filteredMap) > 0 {
 																	labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																	response.Diagnostics.Append(labelsDiags...)
@@ -57239,6 +57792,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["management_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapNasAttributeMap["management_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasManagementLifModelAttributeMap)
 															}
 
@@ -57288,12 +57842,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -57333,11 +57883,23 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -57376,7 +57938,19 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -57388,13 +57962,21 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["password"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapNasAttributeMap["password"] = savedPointerObject
+																	} else {
+																		netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested StringField --> Region
@@ -57422,9 +58004,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			filteredMap[k] = v
 																		}
 																		delete(filteredMap, "ves.io/config-propagation-destination")
-																		delete(filteredMap, "ves.io/app_type")
-																		delete(filteredMap, "ves.io/api-scope")
-																		delete(filteredMap, "ves.io/provider")
 																		if len(filteredMap) > 0 {
 																			labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																			response.Diagnostics.Append(labelsDiags...)
@@ -57515,6 +58094,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasStorageVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 																		}
 
@@ -57576,11 +58156,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = appstackSiteOntapVolumeDefaultsModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasStorageVolumeDefaultsModelAttributeMap)
 																	}
@@ -57725,6 +58304,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 																}
 
@@ -57786,11 +58366,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapNasAttributeMap["volume_defaults"] = appstackSiteOntapVolumeDefaultsModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																netappBackendOntapNasAttributeMap["volume_defaults"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasVolumeDefaultsModelAttributeMap)
 															}
@@ -57883,12 +58462,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Location
-																						if blindfoldSecretInfoElement.GetLocation() != "" {
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																						} else {
-																							// Empty string, set to null
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																						}
+																						// Write-only attribute must remain null in Terraform state.
+																						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																						// resource specToModelNested StringField --> StoreProvider
 																						if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -57928,11 +58503,23 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Url
-																						if clearSecretInfoElement.GetUrl() != "" {
-																							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																						} else {
-																							// Empty string, set to null
-																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						// State Healing: preserve prior value when API returns empty or redacted for this field.
+																						{
+																							apiValUrl := clearSecretInfoElement.GetUrl()
+																							isRedactedUrl := false
+																							isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																							if apiValUrl != "" && !isRedactedUrl {
+																								clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																							} else {
+																								var priorValUrl types.String
+																								priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																								if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																									clearSecretInfoAttributeMap["url"] = priorValUrl
+																								} else {
+																									clearSecretInfoAttributeMap["url"] = types.StringNull()
+																								}
+																							}
 																						}
 
 																						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -57971,7 +58558,19 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																				appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																				appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofModelAttributeMap)
+																				// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																				// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																				// user originally configured and Terraform does not detect a false drift.
+																				{
+																					savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice")
+																					var savedSecretInfoChoice types.Object
+																					stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																						appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																					} else {
+																						appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofModelAttributeMap)
+																					}
+																				}
 																			}
 
 																			// This field needs to be converted to a types.ObjectValue before assignment.
@@ -57983,13 +58582,21 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			useChapAttributeMap["chap_initiator_secret"] = appstackSiteSecretTypeModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
-																			// The target is a types.Object, so we use types.ObjectNull.
-																			useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
+																			// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																			{
+																				savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret")
+																				var savedPointerObject types.Object
+																				stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																				if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																					useChapAttributeMap["chap_initiator_secret"] = savedPointerObject
+																				} else {
+																					useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																				}
+																			}
 																		}
 
 																		// resource specToModelNested PointerField --> ChapTargetInitiatorSecret
@@ -58030,12 +58637,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Location
-																						if blindfoldSecretInfoElement.GetLocation() != "" {
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																						} else {
-																							// Empty string, set to null
-																							blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																						}
+																						// Write-only attribute must remain null in Terraform state.
+																						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																						// resource specToModelNested StringField --> StoreProvider
 																						if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -58075,11 +58678,23 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																						}
 
 																						// resource specToModelNested RequiredStringField --> Url
-																						if clearSecretInfoElement.GetUrl() != "" {
-																							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																						} else {
-																							// Empty string, set to null
-																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						// State Healing: preserve prior value when API returns empty or redacted for this field.
+																						{
+																							apiValUrl := clearSecretInfoElement.GetUrl()
+																							isRedactedUrl := false
+																							isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																							if apiValUrl != "" && !isRedactedUrl {
+																								clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																							} else {
+																								var priorValUrl types.String
+																								priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																								if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																									clearSecretInfoAttributeMap["url"] = priorValUrl
+																								} else {
+																									clearSecretInfoAttributeMap["url"] = types.StringNull()
+																								}
+																							}
 																						}
 
 																						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -58118,7 +58733,19 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																				appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																				appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofModelAttributeMap)
+																				// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																				// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																				// user originally configured and Terraform does not detect a false drift.
+																				{
+																					savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice")
+																					var savedSecretInfoChoice types.Object
+																					stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																						appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																					} else {
+																						appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofModelAttributeMap)
+																					}
+																				}
 																			}
 
 																			// This field needs to be converted to a types.ObjectValue before assignment.
@@ -58130,13 +58757,21 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			useChapAttributeMap["chap_target_initiator_secret"] = appstackSiteSecretTypeModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
-																			// The target is a types.Object, so we use types.ObjectNull.
-																			useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
+																			// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																			{
+																				savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret")
+																				var savedPointerObject types.Object
+																				stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																				if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																					useChapAttributeMap["chap_target_initiator_secret"] = savedPointerObject
+																				} else {
+																					useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																				}
+																			}
 																		}
 
 																		// resource specToModelNested StringField --> ChapTargetUsername
@@ -58182,6 +58817,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["chap_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapSanAttributeMap["chap_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceModelAttributeMap)
 															}
 
@@ -58231,12 +58867,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -58276,11 +58908,23 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -58319,7 +58963,19 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -58331,13 +58987,21 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["client_private_key"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapSanAttributeMap["client_private_key"] = savedPointerObject
+																	} else {
+																		netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested OneOfField --> DataLif
@@ -58386,6 +59050,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["data_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapSanAttributeMap["data_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanDataLifModelAttributeMap)
 															}
 
@@ -58406,9 +59071,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	filteredMap[k] = v
 																}
 																delete(filteredMap, "ves.io/config-propagation-destination")
-																delete(filteredMap, "ves.io/app_type")
-																delete(filteredMap, "ves.io/api-scope")
-																delete(filteredMap, "ves.io/provider")
 																if len(filteredMap) > 0 {
 																	labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																	response.Diagnostics.Append(labelsDiags...)
@@ -58478,6 +59140,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["management_lif_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netappBackendOntapSanAttributeMap["management_lif_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanManagementLifModelAttributeMap)
 															}
 
@@ -58519,12 +59182,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -58564,11 +59223,23 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -58607,7 +59278,19 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -58619,13 +59302,21 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["password"] = appstackSiteSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		netappBackendOntapSanAttributeMap["password"] = savedPointerObject
+																	} else {
+																		netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested StringField --> Region
@@ -58653,9 +59344,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			filteredMap[k] = v
 																		}
 																		delete(filteredMap, "ves.io/config-propagation-destination")
-																		delete(filteredMap, "ves.io/app_type")
-																		delete(filteredMap, "ves.io/api-scope")
-																		delete(filteredMap, "ves.io/provider")
 																		if len(filteredMap) > 0 {
 																			labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																			response.Diagnostics.Append(labelsDiags...)
@@ -58746,6 +59434,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																			appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanStorageVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 																		}
 
@@ -58807,11 +59496,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = appstackSiteOntapVolumeDefaultsModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		appstackSiteOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanStorageVolumeDefaultsModelAttributeMap)
 																	}
@@ -58956,6 +59644,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 																}
 
@@ -59017,11 +59706,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																netappBackendOntapSanAttributeMap["volume_defaults"] = appstackSiteOntapVolumeDefaultsModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																netappBackendOntapSanAttributeMap["volume_defaults"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanVolumeDefaultsModelAttributeMap)
 															}
@@ -59053,6 +59741,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													netappTridentAttributeMap["backend_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappTridentAttributeMap["backend_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceModelAttributeMap)
 												}
 
@@ -59173,12 +59862,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Location
-																				if blindfoldSecretInfoElement.GetLocation() != "" {
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																				} else {
-																					// Empty string, set to null
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																				}
+																				// Write-only attribute must remain null in Terraform state.
+																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																				// resource specToModelNested StringField --> StoreProvider
 																				if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -59218,11 +59903,23 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Url
-																				if clearSecretInfoElement.GetUrl() != "" {
-																					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																				} else {
-																					// Empty string, set to null
-																					clearSecretInfoAttributeMap["url"] = types.StringNull()
+																				// State Healing: preserve prior value when API returns empty or redacted for this field.
+																				{
+																					apiValUrl := clearSecretInfoElement.GetUrl()
+																					isRedactedUrl := false
+																					isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																					if apiValUrl != "" && !isRedactedUrl {
+																						clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																					} else {
+																						var priorValUrl types.String
+																						priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																						if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																							clearSecretInfoAttributeMap["url"] = priorValUrl
+																						} else {
+																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						}
+																					}
 																				}
 
 																				clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -59261,7 +59958,19 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																		appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																		appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofModelAttributeMap)
+																		// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																		// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																		// user originally configured and Terraform does not detect a false drift.
+																		{
+																			savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
+																			var savedSecretInfoChoice types.Object
+																			stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																			if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																				appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																			} else {
+																				appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofModelAttributeMap)
+																			}
+																		}
 																	}
 
 																	// This field needs to be converted to a types.ObjectValue before assignment.
@@ -59273,13 +59982,21 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteFlashArrayEndpointModel.ApiToken = appstackSiteSecretTypeModelObj
 
 																} else {
-																	// The source field is nil (e.g. redacted by the API).
-																	// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																	// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																	// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																	// making this else-branch unreachable. The child OneOf handles the actual healing.
-																	// The target is a types.Object, so we use types.ObjectNull.
-																	appstackSiteFlashArrayEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+																	// The source field is nil (e.g. omitted or stripped by the API).
+																	// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																	// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																	// to heal inside specToModelNested.
+																	// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																	{
+																		savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token")
+																		var savedPointerObject types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																		if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																			appstackSiteFlashArrayEndpointModel.ApiToken = savedPointerObject
+																		} else {
+																			appstackSiteFlashArrayEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+																		}
+																	}
 																}
 
 																// resource specToModelNested MapOfStringField --> Labels
@@ -59291,9 +60008,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																		filteredMap[k] = v
 																	}
 																	delete(filteredMap, "ves.io/config-propagation-destination")
-																	delete(filteredMap, "ves.io/app_type")
-																	delete(filteredMap, "ves.io/api-scope")
-																	delete(filteredMap, "ves.io/provider")
 																	if len(filteredMap) > 0 {
 																		labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																		response.Diagnostics.Append(labelsDiags...)
@@ -59357,6 +60071,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteFlashArrayEndpointModel.MgmtEndpointChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteFlashArrayEndpointModel.MgmtEndpointChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysMgmtEndpointModelAttributeMap)
 																}
 
@@ -59399,11 +60114,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 														appstackSitePsoArrayCfgModel.FlashArray = appstackSiteFlashArrayTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														appstackSitePsoArrayCfgModel.FlashArray = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayModelAttributeMap)
 													}
@@ -59474,12 +60188,8 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Location
-																				if blindfoldSecretInfoElement.GetLocation() != "" {
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																				} else {
-																					// Empty string, set to null
-																					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																				}
+																				// Write-only attribute must remain null in Terraform state.
+																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																				// resource specToModelNested StringField --> StoreProvider
 																				if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -59519,11 +60229,23 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																				}
 
 																				// resource specToModelNested RequiredStringField --> Url
-																				if clearSecretInfoElement.GetUrl() != "" {
-																					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																				} else {
-																					// Empty string, set to null
-																					clearSecretInfoAttributeMap["url"] = types.StringNull()
+																				// State Healing: preserve prior value when API returns empty or redacted for this field.
+																				{
+																					apiValUrl := clearSecretInfoElement.GetUrl()
+																					isRedactedUrl := false
+																					isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																					if apiValUrl != "" && !isRedactedUrl {
+																						clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																					} else {
+																						var priorValUrl types.String
+																						priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																						if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																							clearSecretInfoAttributeMap["url"] = priorValUrl
+																						} else {
+																							clearSecretInfoAttributeMap["url"] = types.StringNull()
+																						}
+																					}
 																				}
 
 																				clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -59562,7 +60284,19 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																		appstackSiteSecretTypeModel.SecretInfoChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																		appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofModelAttributeMap)
+																		// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																		// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																		// user originally configured and Terraform does not detect a false drift.
+																		{
+																			savedSecretInfoChoicePath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
+																			var savedSecretInfoChoice types.Object
+																			stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																			if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																				appstackSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																			} else {
+																				appstackSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofModelAttributeMap)
+																			}
+																		}
 																	}
 
 																	// This field needs to be converted to a types.ObjectValue before assignment.
@@ -59574,13 +60308,21 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteFlashBladeEndpointModel.ApiToken = appstackSiteSecretTypeModelObj
 
 																} else {
-																	// The source field is nil (e.g. redacted by the API).
-																	// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																	// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																	// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																	// making this else-branch unreachable. The child OneOf handles the actual healing.
-																	// The target is a types.Object, so we use types.ObjectNull.
-																	appstackSiteFlashBladeEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+																	// The source field is nil (e.g. omitted or stripped by the API).
+																	// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																	// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																	// to heal inside specToModelNested.
+																	// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																	{
+																		savedPointerObjectPath := path.Root("storage_cfg_choice").AtName("custom_storage_config").AtName("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token")
+																		var savedPointerObject types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																		if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																			appstackSiteFlashBladeEndpointModel.ApiToken = savedPointerObject
+																		} else {
+																			appstackSiteFlashBladeEndpointModel.ApiToken = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+																		}
+																	}
 																}
 
 																// resource specToModelNested MapOfStringField --> Lables
@@ -59647,6 +60389,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteFlashBladeEndpointModel.MgmtEndpointChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteFlashBladeEndpointModel.MgmtEndpointChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesMgmtEndpointModelAttributeMap)
 																}
 
@@ -59697,6 +60440,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	appstackSiteFlashBladeEndpointModel.NfsEndpointChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	appstackSiteFlashBladeEndpointModel.NfsEndpointChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesNfsEndpointModelAttributeMap)
 																}
 
@@ -59728,11 +60472,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 														appstackSitePsoArrayCfgModel.FlashBlade = appstackSiteFlashBladeTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														appstackSitePsoArrayCfgModel.FlashBlade = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeModelAttributeMap)
 													}
@@ -59746,11 +60489,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													pureServiceOrchestratorAttributeMap["arrays"] = appstackSitePsoArrayCfgModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													pureServiceOrchestratorAttributeMap["arrays"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysModelAttributeMap)
 												}
@@ -59796,6 +60538,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 										appstackSiteFleetStorageDeviceTypeModel.DeviceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										appstackSiteFleetStorageDeviceTypeModel.DeviceChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceModelAttributeMap)
 									}
 
@@ -59853,6 +60596,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 					customStorageConfigAttributeMap["storage_device_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customStorageConfigAttributeMap["storage_device_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceModelAttributeMap)
 				}
 
@@ -59911,9 +60655,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
-										delete(filteredMap, "ves.io/provider")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -60020,6 +60761,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																appstackSiteDHCPNetTypeModel.DnsChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																appstackSiteDHCPNetTypeModel.DnsChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceDhcpServerDhcpNetworksDnsChoiceModelAttributeMap)
 															}
 
@@ -60077,6 +60819,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																appstackSiteDHCPNetTypeModel.GatewayChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																appstackSiteDHCPNetTypeModel.GatewayChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceDhcpServerDhcpNetworksGatewayChoiceModelAttributeMap)
 															}
 
@@ -60117,6 +60860,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																appstackSiteDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -60300,6 +61044,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 														dhcpServerAttributeMap["interfaces_addressing_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dhcpServerAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceDhcpServerInterfacesAddressingChoiceModelAttributeMap)
 													}
 
@@ -60452,6 +61197,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 														staticIpAttributeMap["network_prefix_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 													}
 
@@ -60482,6 +61228,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.AddressChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.AddressChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceAddressChoiceModelAttributeMap)
 										}
 
@@ -60618,6 +61365,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																						appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						appstackSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																					}
 
@@ -60796,6 +61544,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																				statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																			}
 
@@ -60826,6 +61575,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	routerAttributeMap["address_choice"] = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	routerAttributeMap["address_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																}
 
@@ -60947,6 +61697,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																					localDnsAttributeMap["local_dns_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																				}
 
@@ -60977,6 +61728,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																		appstackSiteIPV6DnsConfigModel.DnsChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		appstackSiteIPV6DnsConfigModel.DnsChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																	}
 
@@ -60989,11 +61741,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 																	routerAttributeMap["dns_config"] = appstackSiteIPV6DnsConfigModelObj
 
 																} else {
-																	// The source field is nil (e.g. redacted by the API).
-																	// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																	// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																	// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																	// making this else-branch unreachable. The child OneOf handles the actual healing.
+																	// The source field is nil (e.g. omitted or stripped by the API).
+																	// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																	// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																	// to heal inside specToModelNested.
 																	// The target is a types.Object, so we use types.ObjectNull.
 																	routerAttributeMap["dns_config"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																}
@@ -61025,6 +61776,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 														ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 													}
 
@@ -61186,6 +61938,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 														staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 													}
 
@@ -61232,7 +61985,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 													if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 														priorAttrs := priorOneOfObj.Attributes()
 														priorBranchValue, ok := priorAttrs[priorBranch]
-														if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+														if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 															attrTypes := finalObj.AttributeTypes(ctx)
 															mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 															for attrName, attrType := range attrTypes {
@@ -61255,6 +62008,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.Ipv6AddressChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.Ipv6AddressChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceIpv6AddressChoiceModelAttributeMap)
 										}
 
@@ -61302,6 +62056,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.MonitoringChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.MonitoringChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceMonitoringChoiceModelAttributeMap)
 										}
 
@@ -61406,6 +62161,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.NetworkChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceNetworkChoiceModelAttributeMap)
 										}
 
@@ -61454,6 +62210,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.NodeChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.NodeChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceNodeChoiceModelAttributeMap)
 										}
 
@@ -61501,6 +62258,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.PrimaryChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.PrimaryChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfacePrimaryChoiceModelAttributeMap)
 										}
 
@@ -61552,6 +62310,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 											appstackSiteEthernetIfaceTypeModel.VlanChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											appstackSiteEthernetIfaceTypeModel.VlanChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceVlanChoiceModelAttributeMap)
 										}
 
@@ -61564,11 +62323,10 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 										appstackSiteStorageIfaceTypeModel.StorageInterface = appstackSiteEthernetIfaceTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										appstackSiteStorageIfaceTypeModel.StorageInterface = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceStorageInterfaceListStorageInterfacesStorageInterfaceModelAttributeMap)
 									}
@@ -61619,6 +62377,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 					customStorageConfigAttributeMap["storage_interface_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customStorageConfigAttributeMap["storage_interface_choice"] = types.ObjectNull(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageInterfaceChoiceModelAttributeMap)
 				}
 
@@ -61661,6 +62420,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.StorageCfgChoice = types.ObjectNull(AppstackSiteStorageCfgChoiceModelAttributeMap)
 	}
 
@@ -61714,6 +62474,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 			appstackSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = types.ObjectNull(AppstackSiteSwVolterraSwVersionChoiceModelAttributeMap)
 		}
 
@@ -61824,6 +62585,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.UsbPolicyChoice = types.ObjectNull(AppstackSiteUsbPolicyChoiceModelAttributeMap)
 	}
 
@@ -61875,6 +62637,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.VmChoice = types.ObjectNull(AppstackSiteVmChoiceModelAttributeMap)
 	}
 
@@ -61939,6 +62702,7 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 			appstackSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appstackSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = types.ObjectNull(AppstackSiteWafSignaturesSignaturesUpdateModeChoiceModelAttributeMap)
 		}
 
@@ -62000,9 +62764,6 @@ func (r *ResourceF5XCAppstackSite) Update(ctx context.Context, request resource.
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for StorageCfgChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.StorageCfgChoice = utils.ResolveUnknowns(planStorageCfgChoice, data.StorageCfgChoice)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -62044,7 +62805,7 @@ func (r *ResourceF5XCAppstackSite) Delete(ctx context.Context, request resource.
 	err = r.client.DeleteObject(ctx, ves_io_schema_views_voltstack_site.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

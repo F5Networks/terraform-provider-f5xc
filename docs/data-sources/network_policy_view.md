@@ -14,12 +14,12 @@
 page_title: "f5xc_network_policy_view Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  Network policy site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in Network policy.<br>It can be used to either automatically create or Manually assisted site creation in Network policy.<br><br>View will create following child objects.<br><br>* Site
+  Use this data source to get information about an existing network_policy_view object.
 ---
 
 # f5xc_network_policy_view (Data Source)
 
-Network policy site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in Network policy.<br>It can be used to either automatically create or Manually assisted site creation in Network policy.<br><br>View will create following child objects.<br><br>* Site
+Use this data source to get information about an existing network_policy_view object.
 
 ## Example Usage
 

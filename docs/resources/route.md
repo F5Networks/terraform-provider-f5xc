@@ -290,7 +290,7 @@ Optional:
 - `path` (String) path The name of the path for the cookie. If no path is specified here, no path will be set for the cookie
 - `samesite_choice` (Attributes) samesite Controls whether or not a cookie is sent with cross-site requests<br>Exactly one of `ignore_samesite`, `samesite_lax`, `samesite_none`, or `samesite_strict` must be specified when `samesite_choice` is configured. (see [below for nested schema](#nestedatt--routes--route_action_choice--route_destination--hash_policy--policy_specifier_choice--cookie--samesite_choice))
 - `secure_choice` (Attributes) secure A cookie with the Secure attribute is only sent to the server with an encrypted request over the HTTPS protocol and therefore, is more resistant to man-in-the-middle attacks.<br>Exactly one of `add_secure` or `ignore_secure` must be specified when `secure_choice` is configured. (see [below for nested schema](#nestedatt--routes--route_action_choice--route_destination--hash_policy--policy_specifier_choice--cookie--secure_choice))
-- `ttl` (Number) ttl If specified, a cookie with the TTL will be generated if the cookie is not present. If the TTL is present and zero, the generated cookie will be a session cookie. TTL value is in milliseconds
+- `ttl` (Number) ttl If specified, a cookie with the TTL will be generated if the cookie is not present. If the TTL is present and zero, the generated cookie will be a session cookie. TTL value is in milliseconds<br>**Default:** `0`
 
 <a id="nestedatt--routes--route_action_choice--route_destination--hash_policy--policy_specifier_choice--cookie--httponly_choice"></a>
 ### Nested Schema for `routes.route_action_choice.route_destination.hash_policy.policy_specifier_choice.cookie.httponly_choice`

@@ -261,8 +261,8 @@ func (d *DataSourceF5XCDataType) Metadata(ctx context.Context, request datasourc
 func (r *DataSourceF5XCDataType) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "A data_type is defined by a set of rules. these rules include the patterns for which that data type will be detected.<br>A data type also includes information like it's related compliances weather is sensitive data and is it also pii.<br>A data type is either predefined - defined in system. or custom - defined by the user.",
-		Description:         "A data_type is defined by a set of rules. these rules include the patterns for which that data type will be detected. A data type also includes information like it's related compliances weather is sensitive data and is it also pii. A data type is either predefined - defined in system. or custom - defined by the user.",
+		MarkdownDescription: "Use this data source to get information about an existing data_type object.",
+		Description:         "Use this data source to get information about an existing data_type object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

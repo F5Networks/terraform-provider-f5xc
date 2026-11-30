@@ -14,12 +14,12 @@
 page_title: "f5xc_network_firewall Data Source - F5 XC Distributed Cloud"
 subcategory: "Network Security & Firewalls"
 description: |-
-  Network Firewall is applicable when referred to by a Fleet. The Network Firewall will be applied to all<br>sites that are member of the referring Fleet.<br><br>It is applied on all virtual networks that are valid on this site that get instantiated due to fleet object.<br>Network Firewall defines following,<br>- network_policy_set - L3/L4 policies to be applied in all sites that are member of the fleet<br>- forward_proxy_policy_set - L7 firewall to be applied in all sites that are member of the fleet<br>- fast_acl_set - List of Fast ACL set to be applied in all sites that are member of the fleet.
+  Use this data source to get information about an existing network_firewall object.
 ---
 
 # f5xc_network_firewall (Data Source)
 
-Network Firewall is applicable when referred to by a Fleet. The Network Firewall will be applied to all<br>sites that are member of the referring Fleet.<br><br>It is applied on all virtual networks that are valid on this site that get instantiated due to fleet object.<br>Network Firewall defines following,<br>- network_policy_set - L3/L4 policies to be applied in all sites that are member of the fleet<br>- forward_proxy_policy_set - L7 firewall to be applied in all sites that are member of the fleet<br>- fast_acl_set - List of Fast ACL set to be applied in all sites that are member of the fleet.
+Use this data source to get information about an existing network_firewall object.
 
 ## Example Usage
 

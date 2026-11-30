@@ -14,12 +14,12 @@
 page_title: "f5xc_user_identification Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  A user_identification object consists of an ordered list of rules. The rules are evaluated against the input fields that are extracted from an request API<br>to determine a user identifier. The identifier is subsequently used to apply a rate_limiter to the request. A user_identification object can be referred to<br>from virtual_host and rate_limiter objects. The rules in the most specific user_identification object are used to obtain the identifier prior to applying a<br>rate_limiter. For example, the user_identification rules from a rate_limiter are preferred over those from a virtual_host. If there no user_identification<br>objects associated with the virtual_host or the rate_limiter being applied, the client IP address is treated as the identifier.
+  Use this data source to get information about an existing user_identification object.
 ---
 
 # f5xc_user_identification (Data Source)
 
-A user_identification object consists of an ordered list of rules. The rules are evaluated against the input fields that are extracted from an request API<br>to determine a user identifier. The identifier is subsequently used to apply a rate_limiter to the request. A user_identification object can be referred to<br>from virtual_host and rate_limiter objects. The rules in the most specific user_identification object are used to obtain the identifier prior to applying a<br>rate_limiter. For example, the user_identification rules from a rate_limiter are preferred over those from a virtual_host. If there no user_identification<br>objects associated with the virtual_host or the rate_limiter being applied, the client IP address is treated as the identifier.
+Use this data source to get information about an existing user_identification object.
 
 ## Example Usage
 

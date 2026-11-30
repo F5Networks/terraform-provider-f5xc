@@ -14,12 +14,12 @@
 page_title: "f5xc_azure_vnet_site Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  Azure VNet site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in Azure VNet.<br>It can be used to automatically site creation in the Azure VNet.<br><br>View will create following child objects.<br><br>* Site
+  Use this data source to get information about an existing azure_vnet_site object.
 ---
 
 # f5xc_azure_vnet_site (Data Source)
 
-Azure VNet site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in Azure VNet.<br>It can be used to automatically site creation in the Azure VNet.<br><br>View will create following child objects.<br><br>* Site
+Use this data source to get information about an existing azure_vnet_site object.
 
 ## Example Usage
 

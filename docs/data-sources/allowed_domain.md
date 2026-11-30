@@ -14,12 +14,12 @@
 page_title: "f5xc_allowed_domain Data Source - F5 XC Distributed Cloud"
 subcategory: "System & Governance"
 description: |-
-  Allowed Domain Object defines which domains will be allowed by Client-Side Defense<br>Client-Side Defense Objects is used to configure Client-Side Defense to detect/mitigate anomalous URLs for enterprise webpages<br>Custom handler in Client-Side Defense microservice will forward request(s) to backend API(s)
+  Use this data source to get information about an existing allowed_domain object.
 ---
 
 # f5xc_allowed_domain (Data Source)
 
-Allowed Domain Object defines which domains will be allowed by Client-Side Defense<br>Client-Side Defense Objects is used to configure Client-Side Defense to detect/mitigate anomalous URLs for enterprise webpages<br>Custom handler in Client-Side Defense microservice will forward request(s) to backend API(s)
+Use this data source to get information about an existing allowed_domain object.
 
 ## Example Usage
 

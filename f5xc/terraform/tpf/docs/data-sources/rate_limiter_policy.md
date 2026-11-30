@@ -14,12 +14,12 @@
 page_title: "f5xc_rate_limiter_policy Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  Rate limiter policy defines parameters that can be used for fine-grained control over requests for a http load balancer that are subjected to rate limiting.<br><br>It will create the following child objects.<br><br>* service_policy<br>* service_policy_rule
+  Use this data source to get information about an existing rate_limiter_policy object.
 ---
 
 # f5xc_rate_limiter_policy (Data Source)
 
-Rate limiter policy defines parameters that can be used for fine-grained control over requests for a http load balancer that are subjected to rate limiting.<br><br>It will create the following child objects.<br><br>* service_policy<br>* service_policy_rule
+Use this data source to get information about an existing rate_limiter_policy object.
 
 ## Example Usage
 

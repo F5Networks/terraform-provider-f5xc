@@ -12438,7 +12438,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -12504,8 +12504,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -12553,8 +12553,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -12635,6 +12635,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NetworkChoice = types.ObjectNull(ProxyNetworkChoiceModelAttributeMap)
 	}
 
@@ -12705,6 +12706,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 					dynamicProxyAttributeMap["dns_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dynamicProxyAttributeMap["dns_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyDnsChoiceModelAttributeMap)
 				}
 
@@ -12774,11 +12776,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxyAdvancedOptionsTypeModel.BufferPolicy = proxyBufferConfigTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.BufferPolicy = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionBufferPolicyModelAttributeMap)
 								}
@@ -12823,11 +12824,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxyAdvancedOptionsTypeModel.CompressionParams = proxyCompressionTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.CompressionParams = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionCompressionParamsModelAttributeMap)
 								}
@@ -12896,6 +12896,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxyAdvancedOptionsTypeModel.Http10Choice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									proxyAdvancedOptionsTypeModel.Http10Choice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionHttp10ChoiceModelAttributeMap)
 								}
 
@@ -12950,6 +12951,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionMaxRequestsPerConnectionChoiceModelAttributeMap)
 								}
 
@@ -13024,12 +13026,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -13069,11 +13067,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -13112,17 +13122,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -13152,7 +13198,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxyCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestCookiesToAddElements = append(requestCookiesToAddElements, proxyCookieValueOptionModel)
@@ -13259,12 +13321,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -13304,11 +13362,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -13347,17 +13417,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -13387,7 +13493,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestHeadersToAddElements = append(requestHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -13477,6 +13599,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.DomainChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.DomainChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddDomainChoiceModelAttributeMap)
 										}
 
@@ -13525,6 +13648,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.ExpiryChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddExpiryChoiceModelAttributeMap)
 										}
 
@@ -13572,6 +13696,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.HttponlyChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 										}
 
@@ -13620,6 +13745,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.MaxAgeChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 										}
 
@@ -13678,6 +13804,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.PartitionedChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 										}
 
@@ -13726,6 +13853,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.PathChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PathChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPathChoiceModelAttributeMap)
 										}
 
@@ -13791,6 +13919,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.SamesiteChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 										}
 
@@ -13838,6 +13967,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.SecureChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SecureChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSecureChoiceModelAttributeMap)
 										}
 
@@ -13900,12 +14030,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -13945,11 +14071,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -13988,17 +14126,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -14028,7 +14202,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxySetCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxySetCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseCookiesToAddElements = append(responseCookiesToAddElements, proxySetCookieValueOptionModel)
@@ -14135,12 +14325,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -14180,11 +14366,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -14223,17 +14421,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -14263,7 +14497,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseHeadersToAddElements = append(responseHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -14308,11 +14558,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								httpProxyAttributeMap["more_option"] = proxyAdvancedOptionsTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								httpProxyAttributeMap["more_option"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionModelAttributeMap)
 							}
@@ -14369,11 +14618,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxyAdvancedOptionsTypeModel.BufferPolicy = proxyBufferConfigTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.BufferPolicy = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionBufferPolicyModelAttributeMap)
 								}
@@ -14418,11 +14666,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxyAdvancedOptionsTypeModel.CompressionParams = proxyCompressionTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.CompressionParams = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionCompressionParamsModelAttributeMap)
 								}
@@ -14491,6 +14738,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxyAdvancedOptionsTypeModel.Http10Choice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									proxyAdvancedOptionsTypeModel.Http10Choice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionHttp10ChoiceModelAttributeMap)
 								}
 
@@ -14545,6 +14793,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionMaxRequestsPerConnectionChoiceModelAttributeMap)
 								}
 
@@ -14619,12 +14868,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -14664,11 +14909,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -14707,17 +14964,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -14747,7 +15040,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxyCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestCookiesToAddElements = append(requestCookiesToAddElements, proxyCookieValueOptionModel)
@@ -14854,12 +15163,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -14899,11 +15204,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -14942,17 +15259,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -14982,7 +15335,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestHeadersToAddElements = append(requestHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -15072,6 +15441,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.DomainChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.DomainChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddDomainChoiceModelAttributeMap)
 										}
 
@@ -15120,6 +15490,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.ExpiryChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddExpiryChoiceModelAttributeMap)
 										}
 
@@ -15167,6 +15538,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.HttponlyChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 										}
 
@@ -15215,6 +15587,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.MaxAgeChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 										}
 
@@ -15273,6 +15646,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.PartitionedChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 										}
 
@@ -15321,6 +15695,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.PathChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PathChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddPathChoiceModelAttributeMap)
 										}
 
@@ -15386,6 +15761,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.SamesiteChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 										}
 
@@ -15433,6 +15809,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.SecureChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SecureChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddSecureChoiceModelAttributeMap)
 										}
 
@@ -15495,12 +15872,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -15540,11 +15913,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -15583,17 +15968,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -15623,7 +16044,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxySetCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxySetCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxySetCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseCookiesToAddElements = append(responseCookiesToAddElements, proxySetCookieValueOptionModel)
@@ -15730,12 +16167,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -15775,11 +16208,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -15818,17 +16263,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -15858,7 +16339,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseHeadersToAddElements = append(responseHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -15903,11 +16400,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								httpsProxyAttributeMap["more_option"] = proxyAdvancedOptionsTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								httpsProxyAttributeMap["more_option"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionModelAttributeMap)
 							}
@@ -16032,6 +16528,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 												useMtlsAttributeMap["crl_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												useMtlsAttributeMap["crl_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsMtlsChoiceUseMtlsCrlChoiceModelAttributeMap)
 											}
 
@@ -16117,6 +16614,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 												useMtlsAttributeMap["trusted_ca_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												useMtlsAttributeMap["trusted_ca_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsMtlsChoiceUseMtlsTrustedCaChoiceModelAttributeMap)
 											}
 
@@ -16147,6 +16645,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxyDownstreamTlsParamsTypeModel.MtlsChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									proxyDownstreamTlsParamsTypeModel.MtlsChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsMtlsChoiceModelAttributeMap)
 								}
 
@@ -16260,6 +16759,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxyTlsCertTypeModel.OcspStaplingChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyTlsCertTypeModel.OcspStaplingChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesOcspStaplingChoiceModelAttributeMap)
 										}
 
@@ -16301,12 +16801,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -16346,11 +16842,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("tls_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -16389,7 +16897,19 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 												proxySecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												proxySecretTypeModel.SecretInfoChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("tls_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														proxySecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														proxySecretTypeModel.SecretInfoChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -16401,13 +16921,21 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxyTlsCertTypeModel.PrivateKey = proxySecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											proxyTlsCertTypeModel.PrivateKey = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeyModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("tls_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													proxyTlsCertTypeModel.PrivateKey = savedPointerObject
+												} else {
+													proxyTlsCertTypeModel.PrivateKey = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeyModelAttributeMap)
+												}
+											}
 										}
 
 										tlsCertificatesElements = append(tlsCertificatesElements, proxyTlsCertTypeModel)
@@ -16557,6 +17085,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 										proxyTlsConfigModel.Choice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										proxyTlsConfigModel.Choice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsConfigChoiceModelAttributeMap)
 									}
 
@@ -16569,11 +17098,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxyDownstreamTlsParamsTypeModel.TlsConfig = proxyTlsConfigModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyDownstreamTlsParamsTypeModel.TlsConfig = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsConfigModelAttributeMap)
 								}
@@ -16587,11 +17115,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								httpsProxyAttributeMap["tls_params"] = proxyDownstreamTlsParamsTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								httpsProxyAttributeMap["tls_params"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsModelAttributeMap)
 							}
@@ -16647,6 +17174,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 					dynamicProxyAttributeMap["proxy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dynamicProxyAttributeMap["proxy_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceModelAttributeMap)
 				}
 
@@ -16706,6 +17234,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 					httpProxyAttributeMap["http_https_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					httpProxyAttributeMap["http_https_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyHttpHttpsChoiceModelAttributeMap)
 				}
 
@@ -16740,11 +17269,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 						proxyAdvancedOptionsTypeModel.BufferPolicy = proxyBufferConfigTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						proxyAdvancedOptionsTypeModel.BufferPolicy = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionBufferPolicyModelAttributeMap)
 					}
@@ -16789,11 +17317,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 						proxyAdvancedOptionsTypeModel.CompressionParams = proxyCompressionTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						proxyAdvancedOptionsTypeModel.CompressionParams = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionCompressionParamsModelAttributeMap)
 					}
@@ -16862,6 +17389,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 						proxyAdvancedOptionsTypeModel.Http10Choice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						proxyAdvancedOptionsTypeModel.Http10Choice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionHttp10ChoiceModelAttributeMap)
 					}
 
@@ -16916,6 +17444,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 						proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionMaxRequestsPerConnectionChoiceModelAttributeMap)
 					}
 
@@ -16990,12 +17519,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -17035,11 +17560,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17078,17 +17615,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
 									} else {
-										requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
 									}
 								}
 
@@ -17118,7 +17691,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxyCookieValueOptionModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxyCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxyCookieValueOptionModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxyCookieValueOptionModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							requestCookiesToAddElements = append(requestCookiesToAddElements, proxyCookieValueOptionModel)
@@ -17225,12 +17814,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -17270,11 +17855,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17313,17 +17910,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
 									} else {
-										requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
 									}
 								}
 
@@ -17353,7 +17986,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							requestHeadersToAddElements = append(requestHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -17443,6 +18092,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxySetCookieValueOptionModel.DomainChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.DomainChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddDomainChoiceModelAttributeMap)
 							}
 
@@ -17491,6 +18141,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxySetCookieValueOptionModel.ExpiryChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddExpiryChoiceModelAttributeMap)
 							}
 
@@ -17538,6 +18189,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxySetCookieValueOptionModel.HttponlyChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 							}
 
@@ -17586,6 +18238,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxySetCookieValueOptionModel.MaxAgeChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 							}
 
@@ -17644,6 +18297,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxySetCookieValueOptionModel.PartitionedChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 							}
 
@@ -17692,6 +18346,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxySetCookieValueOptionModel.PathChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.PathChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPathChoiceModelAttributeMap)
 							}
 
@@ -17757,6 +18412,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxySetCookieValueOptionModel.SamesiteChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 							}
 
@@ -17804,6 +18460,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxySetCookieValueOptionModel.SecureChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.SecureChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSecureChoiceModelAttributeMap)
 							}
 
@@ -17866,12 +18523,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -17911,11 +18564,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17954,17 +18619,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
 									} else {
-										responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
 									}
 								}
 
@@ -17994,7 +18695,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxySetCookieValueOptionModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxySetCookieValueOptionModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxySetCookieValueOptionModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							responseCookiesToAddElements = append(responseCookiesToAddElements, proxySetCookieValueOptionModel)
@@ -18101,12 +18818,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -18146,11 +18859,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -18189,17 +18914,53 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
 									} else {
-										responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
 									}
 								}
 
@@ -18229,7 +18990,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							responseHeadersToAddElements = append(responseHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -18274,11 +19051,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 					httpProxyAttributeMap["more_option"] = proxyAdvancedOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpProxyAttributeMap["more_option"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionModelAttributeMap)
 				}
@@ -18313,6 +19089,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.ProxyChoice = types.ObjectNull(ProxyProxyChoiceModelAttributeMap)
 	}
 
@@ -18426,6 +19203,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ProxyPolicyChoice = types.ObjectNull(ProxyProxyPolicyChoiceModelAttributeMap)
 	}
 
@@ -18563,11 +19341,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 										siteAttributeMap["site"] = objectRefTypeModelModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										siteAttributeMap["site"] = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWhereChoiceSiteSiteModelAttributeMap)
 									}
@@ -18650,11 +19427,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 										virtualSiteAttributeMap["virtual_site"] = objectRefTypeModelModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										virtualSiteAttributeMap["virtual_site"] = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWhereChoiceVirtualSiteVirtualSiteModelAttributeMap)
 									}
@@ -18686,6 +19462,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 							proxyWhereTypeSiteVsiteModel.Choice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							proxyWhereTypeSiteVsiteModel.Choice = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWhereChoiceModelAttributeMap)
 						}
 
@@ -18734,6 +19511,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 							proxyWhereTypeSiteVsiteModel.PortChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							proxyWhereTypeSiteVsiteModel.PortChoice = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWherePortChoiceModelAttributeMap)
 						}
 
@@ -18785,6 +19563,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.SiteChoice = types.ObjectNull(ProxySiteChoiceModelAttributeMap)
 	}
 
@@ -18922,6 +19701,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											proxyDomainTypeModel.DomainChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyDomainTypeModel.DomainChoice = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptInterceptionPolicyChoicePolicyInterceptionRulesDomainMatchDomainChoiceModelAttributeMap)
 										}
 
@@ -18934,11 +19714,10 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 										proxyTlsInterceptionRuleModel.DomainMatch = proxyDomainTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										proxyTlsInterceptionRuleModel.DomainMatch = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptInterceptionPolicyChoicePolicyInterceptionRulesDomainMatchModelAttributeMap)
 									}
@@ -18987,6 +19766,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 										proxyTlsInterceptionRuleModel.EnableDisableChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										proxyTlsInterceptionRuleModel.EnableDisableChoice = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptInterceptionPolicyChoicePolicyInterceptionRulesEnableDisableChoiceModelAttributeMap)
 									}
 
@@ -19035,6 +19815,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 					tlsInterceptAttributeMap["interception_policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tlsInterceptAttributeMap["interception_policy_choice"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptInterceptionPolicyChoiceModelAttributeMap)
 				}
 
@@ -19156,6 +19937,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								customCertificateAttributeMap["ocsp_stapling_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								customCertificateAttributeMap["ocsp_stapling_choice"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificateOcspStaplingChoiceModelAttributeMap)
 							}
 
@@ -19197,12 +19979,8 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -19242,11 +20020,23 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("tls_interception_choice").AtName("tls_intercept").AtName("signing_cert_choice").AtName("custom_certificate").AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -19285,7 +20075,19 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 									proxySecretTypeModel.SecretInfoChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
-									proxySecretTypeModel.SecretInfoChoice = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeySecretInfoOneofModelAttributeMap)
+									// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+									// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+									// user originally configured and Terraform does not detect a false drift.
+									{
+										savedSecretInfoChoicePath := path.Root("tls_interception_choice").AtName("tls_intercept").AtName("signing_cert_choice").AtName("custom_certificate").AtName("private_key").AtName("secret_info_choice")
+										var savedSecretInfoChoice types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+											proxySecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+										} else {
+											proxySecretTypeModel.SecretInfoChoice = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeySecretInfoOneofModelAttributeMap)
+										}
+									}
 								}
 
 								// This field needs to be converted to a types.ObjectValue before assignment.
@@ -19297,13 +20099,21 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 								customCertificateAttributeMap["private_key"] = proxySecretTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-								// The target is a types.Object, so we use types.ObjectNull.
-								customCertificateAttributeMap["private_key"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeyModelAttributeMap)
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
+								// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+								{
+									savedPointerObjectPath := path.Root("tls_interception_choice").AtName("tls_intercept").AtName("signing_cert_choice").AtName("custom_certificate").AtName("private_key")
+									var savedPointerObject types.Object
+									stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+									if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+										customCertificateAttributeMap["private_key"] = savedPointerObject
+									} else {
+										customCertificateAttributeMap["private_key"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeyModelAttributeMap)
+									}
+								}
 							}
 
 							customCertificateObj, customCertificateObjDiags := types.ObjectValue(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificateModelAttributeMap, customCertificateAttributeMap)
@@ -19342,6 +20152,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 					tlsInterceptAttributeMap["signing_cert_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tlsInterceptAttributeMap["signing_cert_choice"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceModelAttributeMap)
 				}
 
@@ -19390,6 +20201,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 					tlsInterceptAttributeMap["trusted_ca_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tlsInterceptAttributeMap["trusted_ca_choice"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptTrustedCaChoiceModelAttributeMap)
 				}
 
@@ -19423,6 +20235,7 @@ func (r *ResourceF5XCProxy) Create(ctx context.Context, request resource.CreateR
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.TlsInterceptionChoice = types.ObjectNull(ProxyTlsInterceptionChoiceModelAttributeMap)
 	}
 
@@ -19468,8 +20281,6 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorProxyChoice := data.ProxyChoice
-	priorTlsInterceptionChoice := data.TlsInterceptionChoice
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_views_proxy.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -19528,20 +20339,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -19796,11 +20594,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 									proxyAdvancedOptionsTypeModel.BufferPolicy = proxyBufferConfigTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.BufferPolicy = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionBufferPolicyModelAttributeMap)
 								}
@@ -19845,11 +20642,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 									proxyAdvancedOptionsTypeModel.CompressionParams = proxyCompressionTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.CompressionParams = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionCompressionParamsModelAttributeMap)
 								}
@@ -20052,12 +20848,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -20097,11 +20889,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -20140,23 +20944,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-												} else {
-													if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-														// State Healing: Restore a redacted OneOf-pointer object from prior state.
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 														{
 															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 															var savedPointerObject types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
+												} else {
+													if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 															} else {
 																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
@@ -20194,7 +21020,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxyCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestCookiesToAddElements = append(requestCookiesToAddElements, proxyCookieValueOptionModel)
@@ -20301,12 +21143,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -20346,11 +21184,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -20389,23 +21239,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-												} else {
-													if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-														// State Healing: Restore a redacted OneOf-pointer object from prior state.
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 														{
 															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 															var savedPointerObject types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
+												} else {
+													if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 															} else {
 																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
@@ -20443,7 +21315,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestHeadersToAddElements = append(requestHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -20533,6 +21421,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.DomainChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.DomainChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddDomainChoiceModelAttributeMap)
 										}
 
@@ -20581,6 +21470,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.ExpiryChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddExpiryChoiceModelAttributeMap)
 										}
 
@@ -20628,6 +21518,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.HttponlyChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 										}
 
@@ -20676,6 +21567,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.MaxAgeChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 										}
 
@@ -20734,6 +21626,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.PartitionedChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 										}
 
@@ -20782,6 +21675,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.PathChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PathChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPathChoiceModelAttributeMap)
 										}
 
@@ -20847,6 +21741,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.SamesiteChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 										}
 
@@ -20894,6 +21789,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.SecureChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SecureChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSecureChoiceModelAttributeMap)
 										}
 
@@ -20956,12 +21852,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -21001,11 +21893,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -21044,23 +21948,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-												} else {
-													if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-														// State Healing: Restore a redacted OneOf-pointer object from prior state.
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 														{
 															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 															var savedPointerObject types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
+												} else {
+													if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 															} else {
 																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
@@ -21098,7 +22024,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxySetCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxySetCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseCookiesToAddElements = append(responseCookiesToAddElements, proxySetCookieValueOptionModel)
@@ -21205,12 +22147,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -21250,11 +22188,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -21293,23 +22243,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-												} else {
-													if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-														// State Healing: Restore a redacted OneOf-pointer object from prior state.
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 														{
 															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 															var savedPointerObject types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
+												} else {
+													if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 															} else {
 																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
@@ -21347,7 +22319,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseHeadersToAddElements = append(responseHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -21392,11 +22380,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								httpProxyAttributeMap["more_option"] = proxyAdvancedOptionsTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								httpProxyAttributeMap["more_option"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionModelAttributeMap)
 							}
@@ -21453,11 +22440,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 									proxyAdvancedOptionsTypeModel.BufferPolicy = proxyBufferConfigTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.BufferPolicy = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionBufferPolicyModelAttributeMap)
 								}
@@ -21502,11 +22488,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 									proxyAdvancedOptionsTypeModel.CompressionParams = proxyCompressionTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.CompressionParams = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionCompressionParamsModelAttributeMap)
 								}
@@ -21709,12 +22694,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -21754,11 +22735,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -21797,23 +22790,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-												} else {
-													if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-														// State Healing: Restore a redacted OneOf-pointer object from prior state.
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 														{
 															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 															var savedPointerObject types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
+												} else {
+													if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 															} else {
 																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
@@ -21851,7 +22866,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxyCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestCookiesToAddElements = append(requestCookiesToAddElements, proxyCookieValueOptionModel)
@@ -21958,12 +22989,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -22003,11 +23030,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -22046,23 +23085,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-												} else {
-													if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-														// State Healing: Restore a redacted OneOf-pointer object from prior state.
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 														{
 															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 															var savedPointerObject types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
+												} else {
+													if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 															} else {
 																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
@@ -22100,7 +23161,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestHeadersToAddElements = append(requestHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -22190,6 +23267,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.DomainChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.DomainChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddDomainChoiceModelAttributeMap)
 										}
 
@@ -22238,6 +23316,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.ExpiryChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddExpiryChoiceModelAttributeMap)
 										}
 
@@ -22285,6 +23364,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.HttponlyChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 										}
 
@@ -22333,6 +23413,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.MaxAgeChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 										}
 
@@ -22391,6 +23472,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.PartitionedChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 										}
 
@@ -22439,6 +23521,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.PathChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PathChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddPathChoiceModelAttributeMap)
 										}
 
@@ -22504,6 +23587,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.SamesiteChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 										}
 
@@ -22551,6 +23635,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.SecureChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SecureChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddSecureChoiceModelAttributeMap)
 										}
 
@@ -22613,12 +23698,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -22658,11 +23739,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -22701,23 +23794,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-												} else {
-													if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-														// State Healing: Restore a redacted OneOf-pointer object from prior state.
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 														{
 															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 															var savedPointerObject types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
+												} else {
+													if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 															} else {
 																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
@@ -22755,7 +23870,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxySetCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxySetCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxySetCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseCookiesToAddElements = append(responseCookiesToAddElements, proxySetCookieValueOptionModel)
@@ -22862,12 +23993,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -22907,11 +24034,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -22950,23 +24089,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-												} else {
-													if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-														// State Healing: Restore a redacted OneOf-pointer object from prior state.
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 														{
 															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 															var savedPointerObject types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
+												} else {
+													if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 															} else {
 																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
@@ -23004,7 +24165,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseHeadersToAddElements = append(responseHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -23049,11 +24226,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								httpsProxyAttributeMap["more_option"] = proxyAdvancedOptionsTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								httpsProxyAttributeMap["more_option"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionModelAttributeMap)
 							}
@@ -23178,6 +24354,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 												useMtlsAttributeMap["crl_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												useMtlsAttributeMap["crl_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsMtlsChoiceUseMtlsCrlChoiceModelAttributeMap)
 											}
 
@@ -23263,6 +24440,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 												useMtlsAttributeMap["trusted_ca_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												useMtlsAttributeMap["trusted_ca_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsMtlsChoiceUseMtlsTrustedCaChoiceModelAttributeMap)
 											}
 
@@ -23409,6 +24587,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxyTlsCertTypeModel.OcspStaplingChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyTlsCertTypeModel.OcspStaplingChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesOcspStaplingChoiceModelAttributeMap)
 										}
 
@@ -23450,12 +24629,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -23495,11 +24670,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("tls_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -23539,13 +24726,13 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
 												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-												// secret_info_choice object from prior Terraform state so that the model reflects what the
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 												// user originally configured and Terraform does not detect a false drift.
 												{
 													savedSecretInfoChoicePath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("tls_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice")
 													var savedSecretInfoChoice types.Object
 													stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 														proxySecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 													} else {
 														proxySecretTypeModel.SecretInfoChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
@@ -23562,13 +24749,21 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxyTlsCertTypeModel.PrivateKey = proxySecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											proxyTlsCertTypeModel.PrivateKey = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeyModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("tls_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													proxyTlsCertTypeModel.PrivateKey = savedPointerObject
+												} else {
+													proxyTlsCertTypeModel.PrivateKey = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeyModelAttributeMap)
+												}
+											}
 										}
 
 										tlsCertificatesElements = append(tlsCertificatesElements, proxyTlsCertTypeModel)
@@ -23735,11 +24930,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 									proxyDownstreamTlsParamsTypeModel.TlsConfig = proxyTlsConfigModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyDownstreamTlsParamsTypeModel.TlsConfig = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsConfigModelAttributeMap)
 								}
@@ -23753,11 +24947,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								httpsProxyAttributeMap["tls_params"] = proxyDownstreamTlsParamsTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								httpsProxyAttributeMap["tls_params"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsModelAttributeMap)
 							}
@@ -23914,11 +25107,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 						proxyAdvancedOptionsTypeModel.BufferPolicy = proxyBufferConfigTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						proxyAdvancedOptionsTypeModel.BufferPolicy = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionBufferPolicyModelAttributeMap)
 					}
@@ -23963,11 +25155,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 						proxyAdvancedOptionsTypeModel.CompressionParams = proxyCompressionTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						proxyAdvancedOptionsTypeModel.CompressionParams = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionCompressionParamsModelAttributeMap)
 					}
@@ -24170,12 +25361,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -24215,11 +25402,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -24258,23 +25457,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-									} else {
-										if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-											// State Healing: Restore a redacted OneOf-pointer object from prior state.
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 											{
 												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 												var savedPointerObject types.Object
 												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
+									} else {
+										if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 												} else {
 													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
@@ -24312,7 +25533,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxyCookieValueOptionModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxyCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxyCookieValueOptionModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxyCookieValueOptionModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							requestCookiesToAddElements = append(requestCookiesToAddElements, proxyCookieValueOptionModel)
@@ -24419,12 +25656,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -24464,11 +25697,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -24507,23 +25752,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-									} else {
-										if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-											// State Healing: Restore a redacted OneOf-pointer object from prior state.
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 											{
 												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 												var savedPointerObject types.Object
 												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
+									} else {
+										if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 												} else {
 													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
@@ -24561,7 +25828,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							requestHeadersToAddElements = append(requestHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -24651,6 +25934,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxySetCookieValueOptionModel.DomainChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.DomainChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddDomainChoiceModelAttributeMap)
 							}
 
@@ -24699,6 +25983,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxySetCookieValueOptionModel.ExpiryChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddExpiryChoiceModelAttributeMap)
 							}
 
@@ -24746,6 +26031,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxySetCookieValueOptionModel.HttponlyChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 							}
 
@@ -24794,6 +26080,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxySetCookieValueOptionModel.MaxAgeChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 							}
 
@@ -24852,6 +26139,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxySetCookieValueOptionModel.PartitionedChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 							}
 
@@ -24900,6 +26188,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxySetCookieValueOptionModel.PathChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.PathChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPathChoiceModelAttributeMap)
 							}
 
@@ -24965,6 +26254,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxySetCookieValueOptionModel.SamesiteChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 							}
 
@@ -25012,6 +26302,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxySetCookieValueOptionModel.SecureChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.SecureChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSecureChoiceModelAttributeMap)
 							}
 
@@ -25074,12 +26365,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -25119,11 +26406,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -25162,23 +26461,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-									} else {
-										if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-											// State Healing: Restore a redacted OneOf-pointer object from prior state.
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 											{
 												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 												var savedPointerObject types.Object
 												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
+									} else {
+										if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 												} else {
 													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
@@ -25216,7 +26537,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxySetCookieValueOptionModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxySetCookieValueOptionModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxySetCookieValueOptionModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							responseCookiesToAddElements = append(responseCookiesToAddElements, proxySetCookieValueOptionModel)
@@ -25323,12 +26660,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -25368,11 +26701,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -25411,23 +26756,45 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-									} else {
-										if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-											// State Healing: Restore a redacted OneOf-pointer object from prior state.
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 											{
 												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 												var savedPointerObject types.Object
 												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
+									} else {
+										if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 												} else {
 													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
@@ -25465,7 +26832,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							responseHeadersToAddElements = append(responseHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -25510,11 +26893,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 					httpProxyAttributeMap["more_option"] = proxyAdvancedOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpProxyAttributeMap["more_option"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionModelAttributeMap)
 				}
@@ -25816,11 +27198,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 										siteAttributeMap["site"] = objectRefTypeModelModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										siteAttributeMap["site"] = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWhereChoiceSiteSiteModelAttributeMap)
 									}
@@ -25903,11 +27284,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 										virtualSiteAttributeMap["virtual_site"] = objectRefTypeModelModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										virtualSiteAttributeMap["virtual_site"] = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWhereChoiceVirtualSiteVirtualSiteModelAttributeMap)
 									}
@@ -25939,6 +27319,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 							proxyWhereTypeSiteVsiteModel.Choice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							proxyWhereTypeSiteVsiteModel.Choice = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWhereChoiceModelAttributeMap)
 						}
 
@@ -25987,6 +27368,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 							proxyWhereTypeSiteVsiteModel.PortChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							proxyWhereTypeSiteVsiteModel.PortChoice = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWherePortChoiceModelAttributeMap)
 						}
 
@@ -26038,6 +27420,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.SiteChoice = types.ObjectNull(ProxySiteChoiceModelAttributeMap)
 	}
 
@@ -26175,6 +27558,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											proxyDomainTypeModel.DomainChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyDomainTypeModel.DomainChoice = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptInterceptionPolicyChoicePolicyInterceptionRulesDomainMatchDomainChoiceModelAttributeMap)
 										}
 
@@ -26187,11 +27571,10 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 										proxyTlsInterceptionRuleModel.DomainMatch = proxyDomainTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										proxyTlsInterceptionRuleModel.DomainMatch = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptInterceptionPolicyChoicePolicyInterceptionRulesDomainMatchModelAttributeMap)
 									}
@@ -26415,6 +27798,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								customCertificateAttributeMap["ocsp_stapling_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								customCertificateAttributeMap["ocsp_stapling_choice"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificateOcspStaplingChoiceModelAttributeMap)
 							}
 
@@ -26456,12 +27840,8 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -26501,11 +27881,23 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("tls_interception_choice").AtName("tls_intercept").AtName("signing_cert_choice").AtName("custom_certificate").AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -26545,13 +27937,13 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
 									// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-									// secret_info_choice object from prior Terraform state so that the model reflects what the
+									// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 									// user originally configured and Terraform does not detect a false drift.
 									{
 										savedSecretInfoChoicePath := path.Root("tls_interception_choice").AtName("tls_intercept").AtName("signing_cert_choice").AtName("custom_certificate").AtName("private_key").AtName("secret_info_choice")
 										var savedSecretInfoChoice types.Object
 										stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 											proxySecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 										} else {
 											proxySecretTypeModel.SecretInfoChoice = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeySecretInfoOneofModelAttributeMap)
@@ -26568,13 +27960,21 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 								customCertificateAttributeMap["private_key"] = proxySecretTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-								// The target is a types.Object, so we use types.ObjectNull.
-								customCertificateAttributeMap["private_key"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeyModelAttributeMap)
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
+								// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+								{
+									savedPointerObjectPath := path.Root("tls_interception_choice").AtName("tls_intercept").AtName("signing_cert_choice").AtName("custom_certificate").AtName("private_key")
+									var savedPointerObject types.Object
+									stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+									if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+										customCertificateAttributeMap["private_key"] = savedPointerObject
+									} else {
+										customCertificateAttributeMap["private_key"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeyModelAttributeMap)
+									}
+								}
 							}
 
 							customCertificateObj, customCertificateObjDiags := types.ObjectValue(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificateModelAttributeMap, customCertificateAttributeMap)
@@ -26613,6 +28013,7 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 					tlsInterceptAttributeMap["signing_cert_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tlsInterceptAttributeMap["signing_cert_choice"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceModelAttributeMap)
 				}
 
@@ -26706,17 +28107,6 @@ func (r *ResourceF5XCProxy) Read(ctx context.Context, request resource.ReadReque
 		}
 	}
 
-	// Restore prior state for ProxyChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorProxyChoice.IsNull() && !priorProxyChoice.IsUnknown() {
-		data.ProxyChoice = priorProxyChoice
-	}
-	// Restore prior state for TlsInterceptionChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorTlsInterceptionChoice.IsNull() && !priorTlsInterceptionChoice.IsUnknown() {
-		data.TlsInterceptionChoice = priorTlsInterceptionChoice
-	}
-
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -26741,8 +28131,6 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planProxyChoice := data.ProxyChoice
-	planTlsInterceptionChoice := data.TlsInterceptionChoice
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -31042,7 +32430,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -31105,8 +32493,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -31154,8 +32542,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -31236,6 +32624,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NetworkChoice = types.ObjectNull(ProxyNetworkChoiceModelAttributeMap)
 	}
 
@@ -31306,6 +32695,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 					dynamicProxyAttributeMap["dns_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dynamicProxyAttributeMap["dns_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyDnsChoiceModelAttributeMap)
 				}
 
@@ -31375,11 +32765,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxyAdvancedOptionsTypeModel.BufferPolicy = proxyBufferConfigTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.BufferPolicy = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionBufferPolicyModelAttributeMap)
 								}
@@ -31424,11 +32813,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxyAdvancedOptionsTypeModel.CompressionParams = proxyCompressionTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.CompressionParams = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionCompressionParamsModelAttributeMap)
 								}
@@ -31497,6 +32885,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxyAdvancedOptionsTypeModel.Http10Choice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									proxyAdvancedOptionsTypeModel.Http10Choice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionHttp10ChoiceModelAttributeMap)
 								}
 
@@ -31551,6 +32940,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionMaxRequestsPerConnectionChoiceModelAttributeMap)
 								}
 
@@ -31625,12 +33015,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -31670,11 +33056,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -31713,17 +33111,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -31753,7 +33187,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxyCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestCookiesToAddElements = append(requestCookiesToAddElements, proxyCookieValueOptionModel)
@@ -31860,12 +33310,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -31905,11 +33351,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -31948,17 +33406,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -31988,7 +33482,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestHeadersToAddElements = append(requestHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -32078,6 +33588,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.DomainChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.DomainChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddDomainChoiceModelAttributeMap)
 										}
 
@@ -32126,6 +33637,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.ExpiryChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddExpiryChoiceModelAttributeMap)
 										}
 
@@ -32173,6 +33685,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.HttponlyChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 										}
 
@@ -32221,6 +33734,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.MaxAgeChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 										}
 
@@ -32279,6 +33793,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.PartitionedChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 										}
 
@@ -32327,6 +33842,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.PathChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PathChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPathChoiceModelAttributeMap)
 										}
 
@@ -32392,6 +33908,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.SamesiteChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 										}
 
@@ -32439,6 +33956,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.SecureChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SecureChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSecureChoiceModelAttributeMap)
 										}
 
@@ -32501,12 +34019,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -32546,11 +34060,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -32589,17 +34115,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -32629,7 +34191,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxySetCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxySetCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseCookiesToAddElements = append(responseCookiesToAddElements, proxySetCookieValueOptionModel)
@@ -32736,12 +34314,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -32781,11 +34355,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -32824,17 +34410,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -32864,7 +34486,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseHeadersToAddElements = append(responseHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -32909,11 +34547,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								httpProxyAttributeMap["more_option"] = proxyAdvancedOptionsTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								httpProxyAttributeMap["more_option"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionModelAttributeMap)
 							}
@@ -32970,11 +34607,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxyAdvancedOptionsTypeModel.BufferPolicy = proxyBufferConfigTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.BufferPolicy = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionBufferPolicyModelAttributeMap)
 								}
@@ -33019,11 +34655,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxyAdvancedOptionsTypeModel.CompressionParams = proxyCompressionTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyAdvancedOptionsTypeModel.CompressionParams = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionCompressionParamsModelAttributeMap)
 								}
@@ -33092,6 +34727,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxyAdvancedOptionsTypeModel.Http10Choice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									proxyAdvancedOptionsTypeModel.Http10Choice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionHttp10ChoiceModelAttributeMap)
 								}
 
@@ -33146,6 +34782,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionMaxRequestsPerConnectionChoiceModelAttributeMap)
 								}
 
@@ -33220,12 +34857,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -33265,11 +34898,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -33308,17 +34953,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -33348,7 +35029,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxyCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestCookiesToAddElements = append(requestCookiesToAddElements, proxyCookieValueOptionModel)
@@ -33455,12 +35152,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -33500,11 +35193,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -33543,17 +35248,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -33583,7 +35324,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										requestHeadersToAddElements = append(requestHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -33673,6 +35430,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.DomainChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.DomainChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddDomainChoiceModelAttributeMap)
 										}
 
@@ -33721,6 +35479,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.ExpiryChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddExpiryChoiceModelAttributeMap)
 										}
 
@@ -33768,6 +35527,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.HttponlyChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 										}
 
@@ -33816,6 +35576,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.MaxAgeChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 										}
 
@@ -33874,6 +35635,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.PartitionedChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 										}
 
@@ -33922,6 +35684,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.PathChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.PathChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddPathChoiceModelAttributeMap)
 										}
 
@@ -33987,6 +35750,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.SamesiteChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 										}
 
@@ -34034,6 +35798,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.SecureChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.SecureChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddSecureChoiceModelAttributeMap)
 										}
 
@@ -34096,12 +35861,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -34141,11 +35902,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -34184,17 +35957,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -34224,7 +36033,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxySetCookieValueOptionModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxySetCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxySetCookieValueOptionModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxySetCookieValueOptionModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseCookiesToAddElements = append(responseCookiesToAddElements, proxySetCookieValueOptionModel)
@@ -34331,12 +36156,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -34376,11 +36197,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -34419,17 +36252,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 														secretValueAttributeMap["secret_info_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 													}
 
-													secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-													response.Diagnostics.Append(secretValueObjDiags...)
-													if response.Diagnostics.HasError() {
-														return
+													allNullSecretValue := true
+													for _, attrVal := range secretValueAttributeMap {
+														if !attrVal.IsNull() {
+															allNullSecretValue = false
+															break
+														}
 													}
-													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													if allNullSecretValue {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+														response.Diagnostics.Append(secretValueObjDiags...)
+														if response.Diagnostics.HasError() {
+															return
+														}
+														responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+													}
 												} else {
-													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+															} else {
+																responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+															}
+														}
+													} else {
+														responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+													}
 												}
 											}
 
@@ -34459,7 +36328,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceModelAttributeMap)
+											{
+												// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+												// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+												savedOneOfPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+												var savedOneOfObj types.Object
+												oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+												if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+													savedOneOfAttrs := savedOneOfObj.Attributes()
+													if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+														if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+															proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+														}
+													}
+												}
+											}
 										}
 
 										responseHeadersToAddElements = append(responseHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -34504,11 +36389,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								httpsProxyAttributeMap["more_option"] = proxyAdvancedOptionsTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								httpsProxyAttributeMap["more_option"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionModelAttributeMap)
 							}
@@ -34633,6 +36517,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 												useMtlsAttributeMap["crl_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												useMtlsAttributeMap["crl_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsMtlsChoiceUseMtlsCrlChoiceModelAttributeMap)
 											}
 
@@ -34718,6 +36603,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 												useMtlsAttributeMap["trusted_ca_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												useMtlsAttributeMap["trusted_ca_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsMtlsChoiceUseMtlsTrustedCaChoiceModelAttributeMap)
 											}
 
@@ -34748,6 +36634,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxyDownstreamTlsParamsTypeModel.MtlsChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									proxyDownstreamTlsParamsTypeModel.MtlsChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsMtlsChoiceModelAttributeMap)
 								}
 
@@ -34861,6 +36748,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxyTlsCertTypeModel.OcspStaplingChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyTlsCertTypeModel.OcspStaplingChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesOcspStaplingChoiceModelAttributeMap)
 										}
 
@@ -34902,12 +36790,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -34947,11 +36831,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("tls_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -34990,7 +36886,19 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 												proxySecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												proxySecretTypeModel.SecretInfoChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("tls_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														proxySecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														proxySecretTypeModel.SecretInfoChoice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -35002,13 +36910,21 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxyTlsCertTypeModel.PrivateKey = proxySecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											proxyTlsCertTypeModel.PrivateKey = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeyModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("dynamic_proxy").AtName("proxy_choice").AtName("https_proxy").AtName("tls_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													proxyTlsCertTypeModel.PrivateKey = savedPointerObject
+												} else {
+													proxyTlsCertTypeModel.PrivateKey = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeyModelAttributeMap)
+												}
+											}
 										}
 
 										tlsCertificatesElements = append(tlsCertificatesElements, proxyTlsCertTypeModel)
@@ -35158,6 +37074,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 										proxyTlsConfigModel.Choice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										proxyTlsConfigModel.Choice = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsConfigChoiceModelAttributeMap)
 									}
 
@@ -35170,11 +37087,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxyDownstreamTlsParamsTypeModel.TlsConfig = proxyTlsConfigModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									proxyDownstreamTlsParamsTypeModel.TlsConfig = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsConfigModelAttributeMap)
 								}
@@ -35188,11 +37104,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								httpsProxyAttributeMap["tls_params"] = proxyDownstreamTlsParamsTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								httpsProxyAttributeMap["tls_params"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsModelAttributeMap)
 							}
@@ -35248,6 +37163,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 					dynamicProxyAttributeMap["proxy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dynamicProxyAttributeMap["proxy_choice"] = types.ObjectNull(ProxyProxyChoiceDynamicProxyProxyChoiceModelAttributeMap)
 				}
 
@@ -35307,6 +37223,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 					httpProxyAttributeMap["http_https_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					httpProxyAttributeMap["http_https_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyHttpHttpsChoiceModelAttributeMap)
 				}
 
@@ -35341,11 +37258,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 						proxyAdvancedOptionsTypeModel.BufferPolicy = proxyBufferConfigTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						proxyAdvancedOptionsTypeModel.BufferPolicy = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionBufferPolicyModelAttributeMap)
 					}
@@ -35390,11 +37306,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 						proxyAdvancedOptionsTypeModel.CompressionParams = proxyCompressionTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						proxyAdvancedOptionsTypeModel.CompressionParams = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionCompressionParamsModelAttributeMap)
 					}
@@ -35463,6 +37378,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 						proxyAdvancedOptionsTypeModel.Http10Choice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						proxyAdvancedOptionsTypeModel.Http10Choice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionHttp10ChoiceModelAttributeMap)
 					}
 
@@ -35517,6 +37433,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 						proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						proxyAdvancedOptionsTypeModel.MaxRequestsPerConnectionChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionMaxRequestsPerConnectionChoiceModelAttributeMap)
 					}
 
@@ -35591,12 +37508,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -35636,11 +37549,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -35679,17 +37604,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
 									} else {
-										requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
 									}
 								}
 
@@ -35719,7 +37680,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxyCookieValueOptionModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxyCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxyCookieValueOptionModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxyCookieValueOptionModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							requestCookiesToAddElements = append(requestCookiesToAddElements, proxyCookieValueOptionModel)
@@ -35826,12 +37803,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -35871,11 +37844,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -35914,17 +37899,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
 									} else {
-										requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
 									}
 								}
 
@@ -35954,7 +37975,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							requestHeadersToAddElements = append(requestHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -36044,6 +38081,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxySetCookieValueOptionModel.DomainChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.DomainChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddDomainChoiceModelAttributeMap)
 							}
 
@@ -36092,6 +38130,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxySetCookieValueOptionModel.ExpiryChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddExpiryChoiceModelAttributeMap)
 							}
 
@@ -36139,6 +38178,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxySetCookieValueOptionModel.HttponlyChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 							}
 
@@ -36187,6 +38227,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxySetCookieValueOptionModel.MaxAgeChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 							}
 
@@ -36245,6 +38286,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxySetCookieValueOptionModel.PartitionedChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 							}
 
@@ -36293,6 +38335,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxySetCookieValueOptionModel.PathChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.PathChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddPathChoiceModelAttributeMap)
 							}
 
@@ -36358,6 +38401,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxySetCookieValueOptionModel.SamesiteChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 							}
 
@@ -36405,6 +38449,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxySetCookieValueOptionModel.SecureChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.SecureChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddSecureChoiceModelAttributeMap)
 							}
 
@@ -36467,12 +38512,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -36512,11 +38553,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -36555,17 +38608,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
 									} else {
-										responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
 									}
 								}
 
@@ -36595,7 +38684,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxySetCookieValueOptionModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxySetCookieValueOptionModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_cookies_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxySetCookieValueOptionModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxySetCookieValueOptionModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							responseCookiesToAddElements = append(responseCookiesToAddElements, proxySetCookieValueOptionModel)
@@ -36702,12 +38807,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -36747,11 +38848,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -36790,17 +38903,53 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											secretValueAttributeMap["secret_info_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 										}
 
-										secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-										response.Diagnostics.Append(secretValueObjDiags...)
-										if response.Diagnostics.HasError() {
-											return
+										allNullSecretValue := true
+										for _, attrVal := range secretValueAttributeMap {
+											if !attrVal.IsNull() {
+												allNullSecretValue = false
+												break
+											}
 										}
-										responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										if allNullSecretValue {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											secretValueObj, secretValueObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+											response.Diagnostics.Append(secretValueObjDiags...)
+											if response.Diagnostics.HasError() {
+												return
+											}
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+										}
 									} else {
-										responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+												} else {
+													responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+												}
+											}
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
 									}
 								}
 
@@ -36830,7 +38979,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								proxyHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceModelAttributeMap)
+								{
+									// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+									// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+									savedOneOfPath := path.Root("proxy_choice").AtName("http_proxy").AtName("more_option").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+									var savedOneOfObj types.Object
+									oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+									if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+										savedOneOfAttrs := savedOneOfObj.Attributes()
+										if proxyHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+											if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+												proxyHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+											}
+										}
+									}
+								}
 							}
 
 							responseHeadersToAddElements = append(responseHeadersToAddElements, proxyHeaderManipulationOptionTypeModel)
@@ -36875,11 +39040,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 					httpProxyAttributeMap["more_option"] = proxyAdvancedOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpProxyAttributeMap["more_option"] = types.ObjectNull(ProxyProxyChoiceHttpProxyMoreOptionModelAttributeMap)
 				}
@@ -36914,6 +39078,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.ProxyChoice = types.ObjectNull(ProxyProxyChoiceModelAttributeMap)
 	}
 
@@ -37027,6 +39192,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ProxyPolicyChoice = types.ObjectNull(ProxyProxyPolicyChoiceModelAttributeMap)
 	}
 
@@ -37164,11 +39330,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 										siteAttributeMap["site"] = objectRefTypeModelModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										siteAttributeMap["site"] = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWhereChoiceSiteSiteModelAttributeMap)
 									}
@@ -37251,11 +39416,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 										virtualSiteAttributeMap["virtual_site"] = objectRefTypeModelModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										virtualSiteAttributeMap["virtual_site"] = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWhereChoiceVirtualSiteVirtualSiteModelAttributeMap)
 									}
@@ -37287,6 +39451,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 							proxyWhereTypeSiteVsiteModel.Choice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							proxyWhereTypeSiteVsiteModel.Choice = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWhereChoiceModelAttributeMap)
 						}
 
@@ -37335,6 +39500,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 							proxyWhereTypeSiteVsiteModel.PortChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							proxyWhereTypeSiteVsiteModel.PortChoice = types.ObjectNull(ProxySiteChoiceSiteVirtualSitesAdvertiseWherePortChoiceModelAttributeMap)
 						}
 
@@ -37386,6 +39552,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.SiteChoice = types.ObjectNull(ProxySiteChoiceModelAttributeMap)
 	}
 
@@ -37523,6 +39690,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											proxyDomainTypeModel.DomainChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											proxyDomainTypeModel.DomainChoice = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptInterceptionPolicyChoicePolicyInterceptionRulesDomainMatchDomainChoiceModelAttributeMap)
 										}
 
@@ -37535,11 +39703,10 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 										proxyTlsInterceptionRuleModel.DomainMatch = proxyDomainTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										proxyTlsInterceptionRuleModel.DomainMatch = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptInterceptionPolicyChoicePolicyInterceptionRulesDomainMatchModelAttributeMap)
 									}
@@ -37588,6 +39755,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 										proxyTlsInterceptionRuleModel.EnableDisableChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										proxyTlsInterceptionRuleModel.EnableDisableChoice = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptInterceptionPolicyChoicePolicyInterceptionRulesEnableDisableChoiceModelAttributeMap)
 									}
 
@@ -37636,6 +39804,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 					tlsInterceptAttributeMap["interception_policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tlsInterceptAttributeMap["interception_policy_choice"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptInterceptionPolicyChoiceModelAttributeMap)
 				}
 
@@ -37757,6 +39926,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								customCertificateAttributeMap["ocsp_stapling_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								customCertificateAttributeMap["ocsp_stapling_choice"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificateOcspStaplingChoiceModelAttributeMap)
 							}
 
@@ -37798,12 +39968,8 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -37843,11 +40009,23 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("tls_interception_choice").AtName("tls_intercept").AtName("signing_cert_choice").AtName("custom_certificate").AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -37886,7 +40064,19 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 									proxySecretTypeModel.SecretInfoChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
-									proxySecretTypeModel.SecretInfoChoice = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeySecretInfoOneofModelAttributeMap)
+									// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+									// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+									// user originally configured and Terraform does not detect a false drift.
+									{
+										savedSecretInfoChoicePath := path.Root("tls_interception_choice").AtName("tls_intercept").AtName("signing_cert_choice").AtName("custom_certificate").AtName("private_key").AtName("secret_info_choice")
+										var savedSecretInfoChoice types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+											proxySecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+										} else {
+											proxySecretTypeModel.SecretInfoChoice = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeySecretInfoOneofModelAttributeMap)
+										}
+									}
 								}
 
 								// This field needs to be converted to a types.ObjectValue before assignment.
@@ -37898,13 +40088,21 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 								customCertificateAttributeMap["private_key"] = proxySecretTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-								// The target is a types.Object, so we use types.ObjectNull.
-								customCertificateAttributeMap["private_key"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeyModelAttributeMap)
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
+								// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+								{
+									savedPointerObjectPath := path.Root("tls_interception_choice").AtName("tls_intercept").AtName("signing_cert_choice").AtName("custom_certificate").AtName("private_key")
+									var savedPointerObject types.Object
+									stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+									if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+										customCertificateAttributeMap["private_key"] = savedPointerObject
+									} else {
+										customCertificateAttributeMap["private_key"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeyModelAttributeMap)
+									}
+								}
 							}
 
 							customCertificateObj, customCertificateObjDiags := types.ObjectValue(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificateModelAttributeMap, customCertificateAttributeMap)
@@ -37943,6 +40141,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 					tlsInterceptAttributeMap["signing_cert_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tlsInterceptAttributeMap["signing_cert_choice"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceModelAttributeMap)
 				}
 
@@ -37991,6 +40190,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 					tlsInterceptAttributeMap["trusted_ca_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tlsInterceptAttributeMap["trusted_ca_choice"] = types.ObjectNull(ProxyTlsInterceptionChoiceTlsInterceptTrustedCaChoiceModelAttributeMap)
 				}
 
@@ -38024,6 +40224,7 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.TlsInterceptionChoice = types.ObjectNull(ProxyTlsInterceptionChoiceModelAttributeMap)
 	}
 
@@ -38052,12 +40253,6 @@ func (r *ResourceF5XCProxy) Update(ctx context.Context, request resource.UpdateR
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for ProxyChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.ProxyChoice = utils.ResolveUnknowns(planProxyChoice, data.ProxyChoice)
-	// Restore plan value for TlsInterceptionChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.TlsInterceptionChoice = utils.ResolveUnknowns(planTlsInterceptionChoice, data.TlsInterceptionChoice)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -38099,7 +40294,7 @@ func (r *ResourceF5XCProxy) Delete(ctx context.Context, request resource.DeleteR
 	err = r.client.DeleteObject(ctx, ves_io_schema_views_proxy.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

@@ -14,12 +14,12 @@
 page_title: "f5xc_nat_policy Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  NAT Policy object represents the configuration of Network Address Translation parameters on<br>F5XC Customer Edge sites. The following properties can be configured in this object:<br>Site where the NAT objects are applicable<br>Ingress points where the NAT policies need to be applied<br>Match criteria of the packet to apply NAT Policy<br>Action to take if the Match criteria passes
+  Use this data source to get information about an existing nat_policy object.
 ---
 
 # f5xc_nat_policy (Data Source)
 
-NAT Policy object represents the configuration of Network Address Translation parameters on<br>F5XC Customer Edge sites. The following properties can be configured in this object:<br>Site where the NAT objects are applicable<br>Ingress points where the NAT policies need to be applied<br>Match criteria of the packet to apply NAT Policy<br>Action to take if the Match criteria passes
+Use this data source to get information about an existing nat_policy object.
 
 ## Example Usage
 

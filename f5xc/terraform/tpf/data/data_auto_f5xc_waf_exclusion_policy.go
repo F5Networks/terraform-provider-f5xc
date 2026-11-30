@@ -266,8 +266,8 @@ func (d *DataSourceF5XCWafExclusionPolicy) Metadata(ctx context.Context, request
 func (r *DataSourceF5XCWafExclusionPolicy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "WAF Exclusion Policy record",
-		Description:         "WAF Exclusion Policy record",
+		MarkdownDescription: "Use this data source to get information about an existing waf_exclusion_policy object.",
+		Description:         "Use this data source to get information about an existing waf_exclusion_policy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

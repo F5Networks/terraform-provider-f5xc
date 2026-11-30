@@ -14,12 +14,12 @@
 page_title: "f5xc_http_loadbalancer Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  HTTP Load Balancer view defines a required parameters that can be used in CRUD, to create and manage HTTP Load Balancer.<br>It can be used to create HTTP Load Balancer and HTTPS Load Balancer.<br><br>View will create following child objects.<br><br>* virtual_host<br>* routes<br>* clusters<br>* endpoints<br>* advertise_policy
+  Use this data source to get information about an existing http_loadbalancer object.
 ---
 
 # f5xc_http_loadbalancer (Data Source)
 
-HTTP Load Balancer view defines a required parameters that can be used in CRUD, to create and manage HTTP Load Balancer.<br>It can be used to create HTTP Load Balancer and HTTPS Load Balancer.<br><br>View will create following child objects.<br><br>* virtual_host<br>* routes<br>* clusters<br>* endpoints<br>* advertise_policy
+Use this data source to get information about an existing http_loadbalancer object.
 
 ## Example Usage
 

@@ -14079,7 +14079,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																	int64validator.Between(0, 255),
 																},
 																PlanModifiers: []planmodifier.Int64{
-																	int64planmodifier.UseStateForUnknown(),
+																	int64planmodifier.UseNonNullStateForUnknown(),
 																},
 															},
 															"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -15148,7 +15148,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -16219,7 +16219,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -17290,7 +17290,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -18460,7 +18460,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																	int64validator.Between(0, 255),
 																},
 																PlanModifiers: []planmodifier.Int64{
-																	int64planmodifier.UseStateForUnknown(),
+																	int64planmodifier.UseNonNullStateForUnknown(),
 																},
 															},
 															"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -19529,7 +19529,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -20600,7 +20600,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -21770,7 +21770,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																	int64validator.Between(0, 255),
 																},
 																PlanModifiers: []planmodifier.Int64{
-																	int64planmodifier.UseStateForUnknown(),
+																	int64planmodifier.UseNonNullStateForUnknown(),
 																},
 															},
 															"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -22839,7 +22839,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -23910,7 +23910,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -24981,7 +24981,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -26052,7 +26052,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -27222,7 +27222,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																	int64validator.Between(0, 255),
 																},
 																PlanModifiers: []planmodifier.Int64{
-																	int64planmodifier.UseStateForUnknown(),
+																	int64planmodifier.UseNonNullStateForUnknown(),
 																},
 															},
 															"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -28291,7 +28291,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -29362,7 +29362,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -30433,7 +30433,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -31504,7 +31504,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																			int64validator.Between(0, 255),
 																		},
 																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseStateForUnknown(),
+																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -33507,9 +33507,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/provider")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -33963,9 +33960,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/provider")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -34881,9 +34875,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					return
 				}
 				delete(mapOfString, "ves.io/config-propagation-destination")
-				delete(mapOfString, "ves.io/provider")
-				delete(mapOfString, "ves.io/app_type")
-				delete(mapOfString, "ves.io/api-scope")
 				if len(mapOfString) == 0 {
 					mapOfString = nil
 				}
@@ -35592,9 +35583,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										return
 									}
 									delete(mapOfString, "ves.io/config-propagation-destination")
-									delete(mapOfString, "ves.io/provider")
-									delete(mapOfString, "ves.io/app_type")
-									delete(mapOfString, "ves.io/api-scope")
 									if len(mapOfString) == 0 {
 										mapOfString = nil
 									}
@@ -36462,9 +36450,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -37334,9 +37319,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -38206,9 +38188,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -38481,9 +38460,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					return
 				}
 				delete(mapOfString, "ves.io/config-propagation-destination")
-				delete(mapOfString, "ves.io/provider")
-				delete(mapOfString, "ves.io/app_type")
-				delete(mapOfString, "ves.io/api-scope")
 				if len(mapOfString) == 0 {
 					mapOfString = nil
 				}
@@ -39192,9 +39168,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										return
 									}
 									delete(mapOfString, "ves.io/config-propagation-destination")
-									delete(mapOfString, "ves.io/provider")
-									delete(mapOfString, "ves.io/app_type")
-									delete(mapOfString, "ves.io/api-scope")
 									if len(mapOfString) == 0 {
 										mapOfString = nil
 									}
@@ -40062,9 +40035,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -40934,9 +40904,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -41209,9 +41176,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					return
 				}
 				delete(mapOfString, "ves.io/config-propagation-destination")
-				delete(mapOfString, "ves.io/provider")
-				delete(mapOfString, "ves.io/app_type")
-				delete(mapOfString, "ves.io/api-scope")
 				if len(mapOfString) == 0 {
 					mapOfString = nil
 				}
@@ -41920,9 +41884,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										return
 									}
 									delete(mapOfString, "ves.io/config-propagation-destination")
-									delete(mapOfString, "ves.io/provider")
-									delete(mapOfString, "ves.io/app_type")
-									delete(mapOfString, "ves.io/api-scope")
 									if len(mapOfString) == 0 {
 										mapOfString = nil
 									}
@@ -42790,9 +42751,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -43662,9 +43620,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -44534,9 +44489,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -45406,9 +45358,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -45681,9 +45630,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					return
 				}
 				delete(mapOfString, "ves.io/config-propagation-destination")
-				delete(mapOfString, "ves.io/provider")
-				delete(mapOfString, "ves.io/app_type")
-				delete(mapOfString, "ves.io/api-scope")
 				if len(mapOfString) == 0 {
 					mapOfString = nil
 				}
@@ -46392,9 +46338,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										return
 									}
 									delete(mapOfString, "ves.io/config-propagation-destination")
-									delete(mapOfString, "ves.io/provider")
-									delete(mapOfString, "ves.io/app_type")
-									delete(mapOfString, "ves.io/api-scope")
 									if len(mapOfString) == 0 {
 										mapOfString = nil
 									}
@@ -47262,9 +47205,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -48134,9 +48074,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -49006,9 +48943,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -49878,9 +49812,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -50981,7 +50912,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/provider", "ves.io/app_type", "ves.io/api-scope"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -51047,8 +50978,8 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -51096,8 +51027,8 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -51165,12 +51096,8 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						}
 
 						// resource specToModelNested RequiredStringField --> Location
-						if blindfoldSecretInfoElement.GetLocation() != "" {
-							blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-						} else {
-							// Empty string, set to null
-							blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-						}
+						// Write-only attribute must remain null in Terraform state.
+						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 						// resource specToModelNested StringField --> StoreProvider
 						if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -51210,11 +51137,23 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						}
 
 						// resource specToModelNested RequiredStringField --> Url
-						if clearSecretInfoElement.GetUrl() != "" {
-							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-						} else {
-							// Empty string, set to null
-							clearSecretInfoAttributeMap["url"] = types.StringNull()
+						// State Healing: preserve prior value when API returns empty or redacted for this field.
+						{
+							apiValUrl := clearSecretInfoElement.GetUrl()
+							isRedactedUrl := false
+							isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+							if apiValUrl != "" && !isRedactedUrl {
+								clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+							} else {
+								var priorValUrl types.String
+								priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("admin_user_credentials").AtName("admin_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+								if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+									clearSecretInfoAttributeMap["url"] = priorValUrl
+								} else {
+									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								}
+							}
 						}
 
 						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(SecuremeshSiteV2AdminUserCredentialsAdminPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -51253,7 +51192,19 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 				securemeshSiteV2SecretTypeModel.SecretInfoChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
-				securemeshSiteV2SecretTypeModel.SecretInfoChoice = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordSecretInfoOneofModelAttributeMap)
+				// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+				// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+				// user originally configured and Terraform does not detect a false drift.
+				{
+					savedSecretInfoChoicePath := path.Root("admin_user_credentials").AtName("admin_password").AtName("secret_info_choice")
+					var savedSecretInfoChoice types.Object
+					stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+						securemeshSiteV2SecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+					} else {
+						securemeshSiteV2SecretTypeModel.SecretInfoChoice = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordSecretInfoOneofModelAttributeMap)
+					}
+				}
 			}
 
 			// This field needs to be converted to a types.ObjectValue before assignment.
@@ -51265,13 +51216,21 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = securemeshSiteV2SecretTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
-			// The target is a types.Object, so we use types.ObjectNull.
-			securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordModelAttributeMap)
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
+			// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+			{
+				savedPointerObjectPath := path.Root("admin_user_credentials").AtName("admin_password")
+				var savedPointerObject types.Object
+				stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+				if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+					securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = savedPointerObject
+				} else {
+					securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordModelAttributeMap)
+				}
+			}
 		}
 
 		// resource specToModelNested StringField --> SshKey
@@ -51385,6 +51344,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 							securemeshSiteV2FleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							securemeshSiteV2FleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(SecuremeshSiteV2BlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -51450,6 +51410,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BlockedServicesChoice = types.ObjectNull(SecuremeshSiteV2BlockedServicesChoiceModelAttributeMap)
 	}
 
@@ -51502,6 +51463,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2DNSNTPServerConfigModel.CednsRecordChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2DNSNTPServerConfigModel.CednsRecordChoice = types.ObjectNull(SecuremeshSiteV2DnsNtpConfigCednsRecordChoiceModelAttributeMap)
 		}
 
@@ -51575,6 +51537,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2DNSNTPServerConfigModel.DnsServerChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2DNSNTPServerConfigModel.DnsServerChoice = types.ObjectNull(SecuremeshSiteV2DnsNtpConfigDnsServerChoiceModelAttributeMap)
 		}
 
@@ -51648,6 +51611,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2DNSNTPServerConfigModel.NtpServerChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2DNSNTPServerConfigModel.NtpServerChoice = types.ObjectNull(SecuremeshSiteV2DnsNtpConfigNtpServerChoiceModelAttributeMap)
 		}
 
@@ -51726,12 +51690,8 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -51771,11 +51731,23 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("enterprise_proxy_choice").AtName("custom_proxy").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -51814,7 +51786,19 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						securemeshSiteV2SecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						securemeshSiteV2SecretTypeModel.SecretInfoChoice = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("enterprise_proxy_choice").AtName("custom_proxy").AtName("password").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								securemeshSiteV2SecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								securemeshSiteV2SecretTypeModel.SecretInfoChoice = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -51826,13 +51810,21 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					customProxyAttributeMap["password"] = securemeshSiteV2SecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					customProxyAttributeMap["password"] = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("enterprise_proxy_choice").AtName("custom_proxy").AtName("password")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							customProxyAttributeMap["password"] = savedPointerObject
+						} else {
+							customProxyAttributeMap["password"] = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredStringField --> ProxyIpAddress
@@ -51890,6 +51882,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					customProxyAttributeMap["use_for_re_tunnel_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customProxyAttributeMap["use_for_re_tunnel_choice"] = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyUseForReTunnelChoiceModelAttributeMap)
 				}
 
@@ -51963,6 +51956,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EnterpriseProxyChoice = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceModelAttributeMap)
 	}
 
@@ -52076,6 +52070,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ForwardProxyChoice = types.ObjectNull(SecuremeshSiteV2ForwardProxyChoiceModelAttributeMap)
 	}
 
@@ -52157,9 +52152,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 							filteredMap[k] = v
 						}
 						delete(filteredMap, "ves.io/config-propagation-destination")
-						delete(filteredMap, "ves.io/provider")
-						delete(filteredMap, "ves.io/app_type")
-						delete(filteredMap, "ves.io/api-scope")
 						if len(filteredMap) > 0 {
 							labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 							response.Diagnostics.Append(labelsDiags...)
@@ -52422,6 +52414,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceSliConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -52470,6 +52463,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						sliConfigAttributeMap["static_route_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						sliConfigAttributeMap["static_route_choice"] = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceSliConfigStaticRouteChoiceModelAttributeMap)
 					}
 
@@ -52541,9 +52535,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -52554,9 +52548,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -52718,6 +52712,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceSliConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -52767,6 +52762,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						sliConfigAttributeMap["static_v6_route_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						sliConfigAttributeMap["static_v6_route_choice"] = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceSliConfigStaticV6RouteChoiceModelAttributeMap)
 					}
 
@@ -52813,6 +52809,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2LocalVRFSettingTypeModel.SliChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2LocalVRFSettingTypeModel.SliChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceModelAttributeMap)
 		}
 
@@ -52854,9 +52851,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 							filteredMap[k] = v
 						}
 						delete(filteredMap, "ves.io/config-propagation-destination")
-						delete(filteredMap, "ves.io/provider")
-						delete(filteredMap, "ves.io/app_type")
-						delete(filteredMap, "ves.io/api-scope")
 						if len(filteredMap) > 0 {
 							labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 							response.Diagnostics.Append(labelsDiags...)
@@ -53119,6 +53113,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceSloConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -53167,6 +53162,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						sloConfigAttributeMap["static_route_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						sloConfigAttributeMap["static_route_choice"] = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceSloConfigStaticRouteChoiceModelAttributeMap)
 					}
 
@@ -53238,9 +53234,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -53251,9 +53247,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -53415,6 +53411,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceSloConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -53464,6 +53461,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						sloConfigAttributeMap["static_v6_route_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						sloConfigAttributeMap["static_v6_route_choice"] = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceSloConfigStaticV6RouteChoiceModelAttributeMap)
 					}
 
@@ -53510,6 +53508,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2LocalVRFSettingTypeModel.SloChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2LocalVRFSettingTypeModel.SloChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceModelAttributeMap)
 		}
 
@@ -53575,6 +53574,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogAnonymizationChoice = types.ObjectNull(SecuremeshSiteV2LogAnonymizationChoiceModelAttributeMap)
 	}
 
@@ -53642,11 +53642,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					logReceiverWithNetAttributeMap["log_receiver"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					logReceiverWithNetAttributeMap["log_receiver"] = types.ObjectNull(SecuremeshSiteV2LogsReceiverChoiceLogReceiverWithNetLogReceiverModelAttributeMap)
 				}
@@ -53695,6 +53694,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					logReceiverWithNetAttributeMap["network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					logReceiverWithNetAttributeMap["network_choice"] = types.ObjectNull(SecuremeshSiteV2LogsReceiverChoiceLogReceiverWithNetNetworkChoiceModelAttributeMap)
 				}
 
@@ -53735,6 +53735,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogsReceiverChoice = types.ObjectNull(SecuremeshSiteV2LogsReceiverChoiceModelAttributeMap)
 	}
 
@@ -53786,6 +53787,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ManagementNetworkChoice = types.ObjectNull(SecuremeshSiteV2ManagementNetworkChoiceModelAttributeMap)
 	}
 
@@ -53899,6 +53901,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NetworkPolicyChoice = types.ObjectNull(SecuremeshSiteV2NetworkPolicyChoiceModelAttributeMap)
 	}
 
@@ -53950,6 +53953,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NodeHaChoice = types.ObjectNull(SecuremeshSiteV2NodeHaChoiceModelAttributeMap)
 	}
 
@@ -54002,6 +54006,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2OfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2OfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = types.ObjectNull(SecuremeshSiteV2OfflineSurvivabilityModeOfflineSurvivabilityModeChoiceModelAttributeMap)
 		}
 
@@ -54093,6 +54098,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(SecuremeshSiteV2PerformanceEnhancementModePerfModeChoicePerfModeL3EnhancedPerfModeChoiceModelAttributeMap)
 					}
 
@@ -54161,6 +54167,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						perfModeL7EnhancedAttributeMap["perf_mode_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						perfModeL7EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(SecuremeshSiteV2PerformanceEnhancementModePerfModeChoicePerfModeL7EnhancedPerfModeChoiceModelAttributeMap)
 					}
 
@@ -54191,6 +54198,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2PerformanceEnhancementModeTypeModel.PerfModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2PerformanceEnhancementModeTypeModel.PerfModeChoice = types.ObjectNull(SecuremeshSiteV2PerformanceEnhancementModePerfModeChoiceModelAttributeMap)
 		}
 
@@ -54343,6 +54351,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					aksK8sAttributeMap["anti_affinity_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					aksK8sAttributeMap["anti_affinity_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SAntiAffinityChoiceModelAttributeMap)
 				}
 
@@ -54371,9 +54380,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -54503,6 +54509,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 									}
 
@@ -54609,6 +54616,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													bondInterfaceAttributeMap["lacp_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 												}
 
@@ -54722,6 +54730,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -54850,6 +54859,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -55028,6 +55038,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																		}
 
@@ -55058,6 +55069,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -55179,6 +55191,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																				localDnsAttributeMap["local_dns_choice"] = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																			}
 
@@ -55209,6 +55222,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																}
 
@@ -55221,11 +55235,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -55257,6 +55270,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 												}
 
@@ -55418,6 +55432,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -55448,6 +55463,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -55460,9 +55476,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -55523,6 +55536,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -55634,6 +55648,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -55646,11 +55661,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -55702,6 +55716,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -55766,11 +55781,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					aksK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					aksK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedModelAttributeMap)
 				}
@@ -55922,6 +55936,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -56028,6 +56043,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -56141,6 +56157,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -56269,6 +56286,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -56447,6 +56465,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -56477,6 +56496,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -56598,6 +56618,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -56628,6 +56649,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -56640,11 +56662,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -56676,6 +56697,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -56837,6 +56859,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -56867,6 +56890,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -56879,9 +56903,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -56942,6 +56963,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -57053,6 +57075,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -57065,11 +57088,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -57121,6 +57143,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -57203,6 +57226,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					awsAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					awsAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -57353,6 +57377,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -57459,6 +57484,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -57572,6 +57598,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -57700,6 +57727,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -57878,6 +57906,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -57908,6 +57937,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -58029,6 +58059,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -58059,6 +58090,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -58071,11 +58103,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -58107,6 +58138,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -58268,6 +58300,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -58298,6 +58331,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -58310,9 +58344,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -58373,6 +58404,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -58484,6 +58516,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -58496,11 +58529,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -58552,6 +58584,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -58634,6 +58667,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					azureAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					azureAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -58783,6 +58817,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -58889,6 +58924,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -59002,6 +59038,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -59130,6 +59167,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -59308,6 +59346,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -59338,6 +59377,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -59459,6 +59499,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -59489,6 +59530,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -59501,11 +59543,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -59537,6 +59578,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -59698,6 +59740,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -59728,6 +59771,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -59740,9 +59784,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -59803,6 +59844,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -59914,6 +59956,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -59926,11 +59969,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -59982,6 +60024,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -60064,6 +60107,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					baremetalAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					baremetalAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -60200,6 +60244,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					eksK8sAttributeMap["anti_affinity_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					eksK8sAttributeMap["anti_affinity_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SAntiAffinityChoiceModelAttributeMap)
 				}
 
@@ -60228,9 +60273,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -60360,6 +60402,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 									}
 
@@ -60466,6 +60509,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													bondInterfaceAttributeMap["lacp_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 												}
 
@@ -60579,6 +60623,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -60707,6 +60752,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -60885,6 +60931,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																		}
 
@@ -60915,6 +60962,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -61036,6 +61084,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																				localDnsAttributeMap["local_dns_choice"] = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																			}
 
@@ -61066,6 +61115,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																}
 
@@ -61078,11 +61128,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -61114,6 +61163,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 												}
 
@@ -61275,6 +61325,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -61305,6 +61356,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -61317,9 +61369,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -61380,6 +61429,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -61491,6 +61541,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -61503,11 +61554,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -61559,6 +61609,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -61623,11 +61674,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					eksK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					eksK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedModelAttributeMap)
 				}
@@ -61778,6 +61828,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -61884,6 +61935,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -61997,6 +62049,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -62125,6 +62178,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -62303,6 +62357,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -62333,6 +62388,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -62454,6 +62510,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -62484,6 +62541,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -62496,11 +62554,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -62532,6 +62589,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -62693,6 +62751,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -62723,6 +62782,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -62735,9 +62795,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -62798,6 +62855,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -62909,6 +62967,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -62921,11 +62980,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -62977,6 +63035,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -63059,6 +63118,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					equinixAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					equinixAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -63209,6 +63269,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -63315,6 +63376,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -63428,6 +63490,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -63556,6 +63619,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -63734,6 +63798,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -63764,6 +63829,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -63885,6 +63951,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -63915,6 +63982,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -63927,11 +63995,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -63963,6 +64030,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -64124,6 +64192,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -64154,6 +64223,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -64166,9 +64236,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -64229,6 +64296,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -64340,6 +64408,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -64352,11 +64421,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -64408,6 +64476,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -64490,6 +64559,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					gcpAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					gcpAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -64626,6 +64696,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					gkeK8sAttributeMap["anti_affinity_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					gkeK8sAttributeMap["anti_affinity_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SAntiAffinityChoiceModelAttributeMap)
 				}
 
@@ -64654,9 +64725,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -64786,6 +64854,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 									}
 
@@ -64892,6 +64961,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													bondInterfaceAttributeMap["lacp_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 												}
 
@@ -65005,6 +65075,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -65133,6 +65204,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -65311,6 +65383,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																		}
 
@@ -65341,6 +65414,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -65462,6 +65536,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																				localDnsAttributeMap["local_dns_choice"] = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																			}
 
@@ -65492,6 +65567,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																}
 
@@ -65504,11 +65580,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -65540,6 +65615,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 												}
 
@@ -65701,6 +65777,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -65731,6 +65808,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -65743,9 +65821,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -65806,6 +65881,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -65917,6 +65993,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -65929,11 +66006,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -65985,6 +66061,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -66049,11 +66126,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					gkeK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gkeK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedModelAttributeMap)
 				}
@@ -66204,6 +66280,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -66310,6 +66387,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -66423,6 +66501,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -66551,6 +66630,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -66729,6 +66809,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -66759,6 +66840,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -66880,6 +66962,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -66910,6 +66993,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -66922,11 +67006,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -66958,6 +67041,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -67119,6 +67203,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -67149,6 +67234,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -67161,9 +67247,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -67224,6 +67307,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -67335,6 +67419,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -67347,11 +67432,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -67403,6 +67487,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -67485,6 +67570,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					hyperVAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					hyperVAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -67634,6 +67720,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -67740,6 +67827,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -67853,6 +67941,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -67981,6 +68070,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -68159,6 +68249,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -68189,6 +68280,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -68310,6 +68402,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -68340,6 +68433,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -68352,11 +68446,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -68388,6 +68481,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -68549,6 +68643,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -68579,6 +68674,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -68591,9 +68687,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -68654,6 +68747,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -68765,6 +68859,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -68777,11 +68872,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -68833,6 +68927,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -68915,6 +69010,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					kvmAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					kvmAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -69064,6 +69160,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -69170,6 +69267,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -69283,6 +69381,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -69411,6 +69510,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -69589,6 +69689,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -69619,6 +69720,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -69740,6 +69842,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -69770,6 +69873,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -69782,11 +69886,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -69818,6 +69921,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -69979,6 +70083,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -70009,6 +70114,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -70021,9 +70127,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -70084,6 +70187,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -70195,6 +70299,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -70207,11 +70312,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -70263,6 +70367,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -70345,6 +70450,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					nutanixAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					nutanixAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -70494,6 +70600,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -70600,6 +70707,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -70713,6 +70821,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -70841,6 +70950,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -71019,6 +71129,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -71049,6 +71160,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -71170,6 +71282,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -71200,6 +71313,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -71212,11 +71326,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -71248,6 +71361,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -71409,6 +71523,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -71439,6 +71554,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -71451,9 +71567,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -71514,6 +71627,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -71625,6 +71739,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -71637,11 +71752,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -71693,6 +71807,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -71775,6 +71890,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					ociAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ociAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -71911,6 +72027,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					ociK8sAttributeMap["anti_affinity_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ociK8sAttributeMap["anti_affinity_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SAntiAffinityChoiceModelAttributeMap)
 				}
 
@@ -71939,9 +72056,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -72071,6 +72185,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 									}
 
@@ -72177,6 +72292,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													bondInterfaceAttributeMap["lacp_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 												}
 
@@ -72290,6 +72406,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -72418,6 +72535,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -72596,6 +72714,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																		}
 
@@ -72626,6 +72745,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -72747,6 +72867,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																				localDnsAttributeMap["local_dns_choice"] = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																			}
 
@@ -72777,6 +72898,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																}
 
@@ -72789,11 +72911,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -72825,6 +72946,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 												}
 
@@ -72986,6 +73108,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -73016,6 +73139,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -73028,9 +73152,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -73091,6 +73212,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -73202,6 +73324,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -73214,11 +73337,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -73270,6 +73392,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -73334,11 +73457,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					ociK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ociK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedModelAttributeMap)
 				}
@@ -73489,6 +73611,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -73595,6 +73718,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -73708,6 +73832,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -73836,6 +73961,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -74014,6 +74140,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -74044,6 +74171,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -74165,6 +74293,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -74195,6 +74324,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -74207,11 +74337,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -74243,6 +74372,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -74404,6 +74534,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -74434,6 +74565,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -74446,9 +74578,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -74509,6 +74638,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -74620,6 +74750,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -74632,11 +74763,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -74688,6 +74818,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -74770,6 +74901,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					openshiftVirtualizationAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					openshiftVirtualizationAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -74919,6 +75051,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -75025,6 +75158,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -75138,6 +75272,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -75266,6 +75401,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -75444,6 +75580,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -75474,6 +75611,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -75595,6 +75733,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -75625,6 +75764,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -75637,11 +75777,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -75673,6 +75812,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -75834,6 +75974,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -75864,6 +76005,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -75876,9 +76018,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -75939,6 +76078,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -76050,6 +76190,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -76062,11 +76203,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -76118,6 +76258,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -76200,6 +76341,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					openstackAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					openstackAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -76349,6 +76491,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -76455,6 +76598,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -76568,6 +76712,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -76696,6 +76841,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -76874,6 +77020,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -76904,6 +77051,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -77025,6 +77173,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -77055,6 +77204,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -77067,11 +77217,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -77103,6 +77252,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -77264,6 +77414,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -77294,6 +77445,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -77306,9 +77458,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -77369,6 +77518,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -77480,6 +77630,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -77492,11 +77643,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -77548,6 +77698,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -77630,6 +77781,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					rseriesAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rseriesAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -77779,6 +77931,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -77885,6 +78038,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -77998,6 +78152,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -78126,6 +78281,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -78304,6 +78460,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -78334,6 +78491,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -78455,6 +78613,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -78485,6 +78644,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -78497,11 +78657,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -78533,6 +78692,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -78694,6 +78854,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -78724,6 +78885,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -78736,9 +78898,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -78799,6 +78958,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -78910,6 +79070,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -78922,11 +79083,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -78978,6 +79138,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -79060,6 +79221,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					vmwareAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					vmwareAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -79093,6 +79255,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.ProviderChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceModelAttributeMap)
 	}
 
@@ -79170,6 +79333,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ProxyBypassChoice = types.ObjectNull(SecuremeshSiteV2ProxyBypassChoiceModelAttributeMap)
 	}
 
@@ -79250,6 +79414,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2RegionalEdgeSelModel.ReSelectionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2RegionalEdgeSelModel.ReSelectionChoice = types.ObjectNull(SecuremeshSiteV2ReSelectReSelectionChoiceModelAttributeMap)
 		}
 
@@ -79351,6 +79516,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.S2SConnectivitySliChoice = types.ObjectNull(SecuremeshSiteV2S2SConnectivitySliChoiceModelAttributeMap)
 	}
 
@@ -79475,6 +79641,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					siteMeshGroupOnSloAttributeMap["site_mesh_group_ip_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					siteMeshGroupOnSloAttributeMap["site_mesh_group_ip_choice"] = types.ObjectNull(SecuremeshSiteV2S2SConnectivitySloChoiceSiteMeshGroupOnSloSiteMeshGroupIpChoiceModelAttributeMap)
 				}
 
@@ -79506,6 +79673,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.S2SConnectivitySloChoice = types.ObjectNull(SecuremeshSiteV2S2SConnectivitySloChoiceModelAttributeMap)
 	}
 
@@ -79762,6 +79930,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 									}
 
@@ -79810,6 +79979,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					securemeshSiteV2SegmentNetCfgModel.StaticRouteChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					securemeshSiteV2SegmentNetCfgModel.StaticRouteChoice = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigStaticRouteChoiceModelAttributeMap)
 				}
 
@@ -79881,9 +80051,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 											}
 											// Semantic List Reconciliation: reconcile backend list order against client representation.
 											var priorValIpPrefixes types.List
-											response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-											if response.Diagnostics.HasError() {
-												return
+											priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)
+											if priorDiagsIpPrefixes.HasError() {
+												priorValIpPrefixes = types.ListNull(types.StringType)
 											}
 											reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 											response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -79894,9 +80064,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										} else {
 											// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 											var priorValIpPrefixes types.List
-											response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-											if response.Diagnostics.HasError() {
-												return
+											priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)
+											if priorDiagsIpPrefixes.HasError() {
+												priorValIpPrefixes = types.ListNull(types.StringType)
 											}
 											reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 											response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -80058,6 +80228,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 										securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 									}
 
@@ -80107,6 +80278,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 					securemeshSiteV2SegmentNetCfgModel.StaticV6RouteChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					securemeshSiteV2SegmentNetCfgModel.StaticV6RouteChoice = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigStaticV6RouteChoiceModelAttributeMap)
 				}
 
@@ -80119,11 +80291,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentConfig = securemeshSiteV2SegmentNetCfgModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentConfig = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigModelAttributeMap)
 			}
@@ -80169,11 +80340,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentNetwork = objectRefTypeModelModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentNetwork = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentNetworkModelAttributeMap)
 			}
@@ -80267,6 +80437,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 				securemeshSiteV2OperatingSystemTypeModel.OperatingSystemVersionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				securemeshSiteV2OperatingSystemTypeModel.OperatingSystemVersionChoice = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsOsOperatingSystemVersionChoiceModelAttributeMap)
 			}
 
@@ -80279,11 +80450,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2SoftwareSettingsTypeModel.Os = securemeshSiteV2OperatingSystemTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2SoftwareSettingsTypeModel.Os = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsOsModelAttributeMap)
 		}
@@ -80341,6 +80511,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 				securemeshSiteV2VolterraSoftwareTypeModel.VolterraSwVersionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				securemeshSiteV2VolterraSoftwareTypeModel.VolterraSwVersionChoice = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsSwVolterraSwVersionChoiceModelAttributeMap)
 			}
 
@@ -80353,11 +80524,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2SoftwareSettingsTypeModel.Sw = securemeshSiteV2VolterraSoftwareTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2SoftwareSettingsTypeModel.Sw = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsSwModelAttributeMap)
 		}
@@ -80414,6 +80584,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 				securemeshSiteV2LiveSignaturesUpdateModel.SignaturesUpdateModeChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				securemeshSiteV2LiveSignaturesUpdateModel.SignaturesUpdateModeChoice = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsWafSignaturesSignaturesUpdateModeChoiceModelAttributeMap)
 			}
 
@@ -80426,11 +80597,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2SoftwareSettingsTypeModel.WafSignatures = securemeshSiteV2LiveSignaturesUpdateModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2SoftwareSettingsTypeModel.WafSignatures = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsWafSignaturesModelAttributeMap)
 		}
@@ -80554,6 +80724,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 							enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = types.ObjectNull(SecuremeshSiteV2UpgradeSettingsKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceEnableUpgradeDrainDrainMaxUnavailableChoiceModelAttributeMap)
 						}
 
@@ -80587,6 +80758,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 				securemeshSiteV2K8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				securemeshSiteV2K8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(SecuremeshSiteV2UpgradeSettingsKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 			}
 
@@ -80599,11 +80771,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 			securemeshSiteV2UpgradeSettingsTypeModel.KubernetesUpgradeDrain = securemeshSiteV2K8sUpgradeDrainModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2UpgradeSettingsTypeModel.KubernetesUpgradeDrain = types.ObjectNull(SecuremeshSiteV2UpgradeSettingsKubernetesUpgradeDrainModelAttributeMap)
 		}
@@ -80670,6 +80841,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.UrlCategorizationChoice = types.ObjectNull(SecuremeshSiteV2UrlCategorizationChoiceModelAttributeMap)
 	}
 
@@ -80719,8 +80891,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorAdminUserCredentials := data.AdminUserCredentials
-	priorEnterpriseProxyChoice := data.EnterpriseProxyChoice
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_views_securemesh_site_v2.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -80779,20 +80949,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -80886,12 +81043,8 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 						}
 
 						// resource specToModelNested RequiredStringField --> Location
-						if blindfoldSecretInfoElement.GetLocation() != "" {
-							blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-						} else {
-							// Empty string, set to null
-							blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-						}
+						// Write-only attribute must remain null in Terraform state.
+						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 						// resource specToModelNested StringField --> StoreProvider
 						if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -80931,11 +81084,23 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 						}
 
 						// resource specToModelNested RequiredStringField --> Url
-						if clearSecretInfoElement.GetUrl() != "" {
-							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-						} else {
-							// Empty string, set to null
-							clearSecretInfoAttributeMap["url"] = types.StringNull()
+						// State Healing: preserve prior value when API returns empty or redacted for this field.
+						{
+							apiValUrl := clearSecretInfoElement.GetUrl()
+							isRedactedUrl := false
+							isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+							if apiValUrl != "" && !isRedactedUrl {
+								clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+							} else {
+								var priorValUrl types.String
+								priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("admin_user_credentials").AtName("admin_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+								if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+									clearSecretInfoAttributeMap["url"] = priorValUrl
+								} else {
+									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								}
+							}
 						}
 
 						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(SecuremeshSiteV2AdminUserCredentialsAdminPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -80975,13 +81140,13 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
 				// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-				// secret_info_choice object from prior Terraform state so that the model reflects what the
+				// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 				// user originally configured and Terraform does not detect a false drift.
 				{
 					savedSecretInfoChoicePath := path.Root("admin_user_credentials").AtName("admin_password").AtName("secret_info_choice")
 					var savedSecretInfoChoice types.Object
 					stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 						securemeshSiteV2SecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 					} else {
 						securemeshSiteV2SecretTypeModel.SecretInfoChoice = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordSecretInfoOneofModelAttributeMap)
@@ -80998,13 +81163,21 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = securemeshSiteV2SecretTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
-			// The target is a types.Object, so we use types.ObjectNull.
-			securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordModelAttributeMap)
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
+			// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+			{
+				savedPointerObjectPath := path.Root("admin_user_credentials").AtName("admin_password")
+				var savedPointerObject types.Object
+				stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+				if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+					securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = savedPointerObject
+				} else {
+					securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordModelAttributeMap)
+				}
+			}
 		}
 
 		// resource specToModelNested StringField --> SshKey
@@ -81118,6 +81291,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 							securemeshSiteV2FleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							securemeshSiteV2FleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(SecuremeshSiteV2BlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -81241,6 +81415,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			securemeshSiteV2DNSNTPServerConfigModel.CednsRecordChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2DNSNTPServerConfigModel.CednsRecordChoice = types.ObjectNull(SecuremeshSiteV2DnsNtpConfigCednsRecordChoiceModelAttributeMap)
 		}
 
@@ -81314,6 +81489,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			securemeshSiteV2DNSNTPServerConfigModel.DnsServerChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2DNSNTPServerConfigModel.DnsServerChoice = types.ObjectNull(SecuremeshSiteV2DnsNtpConfigDnsServerChoiceModelAttributeMap)
 		}
 
@@ -81387,6 +81563,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			securemeshSiteV2DNSNTPServerConfigModel.NtpServerChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2DNSNTPServerConfigModel.NtpServerChoice = types.ObjectNull(SecuremeshSiteV2DnsNtpConfigNtpServerChoiceModelAttributeMap)
 		}
 
@@ -81465,12 +81642,8 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -81510,11 +81683,23 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("enterprise_proxy_choice").AtName("custom_proxy").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -81554,13 +81739,13 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
 						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-						// secret_info_choice object from prior Terraform state so that the model reflects what the
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 						// user originally configured and Terraform does not detect a false drift.
 						{
 							savedSecretInfoChoicePath := path.Root("enterprise_proxy_choice").AtName("custom_proxy").AtName("password").AtName("secret_info_choice")
 							var savedSecretInfoChoice types.Object
 							stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 								securemeshSiteV2SecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 							} else {
 								securemeshSiteV2SecretTypeModel.SecretInfoChoice = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordSecretInfoOneofModelAttributeMap)
@@ -81577,13 +81762,21 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					customProxyAttributeMap["password"] = securemeshSiteV2SecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					customProxyAttributeMap["password"] = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("enterprise_proxy_choice").AtName("custom_proxy").AtName("password")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							customProxyAttributeMap["password"] = savedPointerObject
+						} else {
+							customProxyAttributeMap["password"] = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredStringField --> ProxyIpAddress
@@ -81641,6 +81834,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					customProxyAttributeMap["use_for_re_tunnel_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customProxyAttributeMap["use_for_re_tunnel_choice"] = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyUseForReTunnelChoiceModelAttributeMap)
 				}
 
@@ -81714,6 +81908,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EnterpriseProxyChoice = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceModelAttributeMap)
 	}
 
@@ -81827,6 +82022,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ForwardProxyChoice = types.ObjectNull(SecuremeshSiteV2ForwardProxyChoiceModelAttributeMap)
 	}
 
@@ -81908,9 +82104,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 							filteredMap[k] = v
 						}
 						delete(filteredMap, "ves.io/config-propagation-destination")
-						delete(filteredMap, "ves.io/provider")
-						delete(filteredMap, "ves.io/app_type")
-						delete(filteredMap, "ves.io/api-scope")
 						if len(filteredMap) > 0 {
 							labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 							response.Diagnostics.Append(labelsDiags...)
@@ -82173,6 +82366,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceSliConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -82295,9 +82489,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -82308,9 +82502,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -82472,6 +82666,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceSliConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -82570,6 +82765,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			securemeshSiteV2LocalVRFSettingTypeModel.SliChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2LocalVRFSettingTypeModel.SliChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceModelAttributeMap)
 		}
 
@@ -82611,9 +82807,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 							filteredMap[k] = v
 						}
 						delete(filteredMap, "ves.io/config-propagation-destination")
-						delete(filteredMap, "ves.io/provider")
-						delete(filteredMap, "ves.io/app_type")
-						delete(filteredMap, "ves.io/api-scope")
 						if len(filteredMap) > 0 {
 							labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 							response.Diagnostics.Append(labelsDiags...)
@@ -82876,6 +83069,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceSloConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -82998,9 +83192,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -83011,9 +83205,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -83175,6 +83369,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceSloConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -83341,6 +83536,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogAnonymizationChoice = types.ObjectNull(SecuremeshSiteV2LogAnonymizationChoiceModelAttributeMap)
 	}
 
@@ -83408,11 +83604,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					logReceiverWithNetAttributeMap["log_receiver"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					logReceiverWithNetAttributeMap["log_receiver"] = types.ObjectNull(SecuremeshSiteV2LogsReceiverChoiceLogReceiverWithNetLogReceiverModelAttributeMap)
 				}
@@ -83461,6 +83656,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					logReceiverWithNetAttributeMap["network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					logReceiverWithNetAttributeMap["network_choice"] = types.ObjectNull(SecuremeshSiteV2LogsReceiverChoiceLogReceiverWithNetNetworkChoiceModelAttributeMap)
 				}
 
@@ -83558,6 +83754,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ManagementNetworkChoice = types.ObjectNull(SecuremeshSiteV2ManagementNetworkChoiceModelAttributeMap)
 	}
 
@@ -83671,6 +83868,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NetworkPolicyChoice = types.ObjectNull(SecuremeshSiteV2NetworkPolicyChoiceModelAttributeMap)
 	}
 
@@ -83722,6 +83920,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NodeHaChoice = types.ObjectNull(SecuremeshSiteV2NodeHaChoiceModelAttributeMap)
 	}
 
@@ -84163,9 +84362,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -84523,6 +84719,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -84651,6 +84848,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -84863,6 +85061,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -85039,11 +85238,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -85239,6 +85437,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -85269,6 +85468,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -85281,9 +85481,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -85344,6 +85541,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -85455,6 +85653,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -85467,11 +85666,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -85523,6 +85721,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -85587,11 +85786,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					aksK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					aksK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedModelAttributeMap)
 				}
@@ -85971,6 +86169,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -86099,6 +86298,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -86311,6 +86511,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -86487,11 +86688,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -86687,6 +86887,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -86717,6 +86918,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -86729,9 +86931,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -86792,6 +86991,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -86903,6 +87103,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -86915,11 +87116,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -86971,6 +87171,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -87053,6 +87254,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					awsAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					awsAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -87431,6 +87633,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -87559,6 +87762,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -87771,6 +87975,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -87947,11 +88152,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -88147,6 +88351,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -88177,6 +88382,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -88189,9 +88395,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -88252,6 +88455,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -88363,6 +88567,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -88375,11 +88580,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -88431,6 +88635,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -88513,6 +88718,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					azureAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					azureAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -88890,6 +89096,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -89018,6 +89225,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -89230,6 +89438,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -89406,11 +89615,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -89606,6 +89814,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -89636,6 +89845,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -89648,9 +89858,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -89711,6 +89918,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -89822,6 +90030,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -89834,11 +90043,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -89890,6 +90098,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -89972,6 +90181,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					baremetalAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					baremetalAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -90139,9 +90349,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -90499,6 +90706,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -90627,6 +90835,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -90839,6 +91048,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -91015,11 +91225,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -91215,6 +91424,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -91245,6 +91455,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -91257,9 +91468,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -91320,6 +91528,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -91431,6 +91640,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -91443,11 +91653,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -91499,6 +91708,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -91563,11 +91773,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					eksK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					eksK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedModelAttributeMap)
 				}
@@ -91946,6 +92155,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -92074,6 +92284,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -92286,6 +92497,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -92462,11 +92674,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -92662,6 +92873,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -92692,6 +92904,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -92704,9 +92917,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -92767,6 +92977,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -92878,6 +93089,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -92890,11 +93102,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -92946,6 +93157,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -93028,6 +93240,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					equinixAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					equinixAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -93406,6 +93619,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -93534,6 +93748,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -93746,6 +93961,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -93922,11 +94138,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -94122,6 +94337,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -94152,6 +94368,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -94164,9 +94381,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -94227,6 +94441,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -94338,6 +94553,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -94350,11 +94566,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -94406,6 +94621,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -94488,6 +94704,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					gcpAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					gcpAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -94655,9 +94872,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -95015,6 +95229,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -95143,6 +95358,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -95355,6 +95571,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -95531,11 +95748,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -95731,6 +95947,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -95761,6 +95978,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -95773,9 +95991,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -95836,6 +96051,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -95947,6 +96163,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -95959,11 +96176,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -96015,6 +96231,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -96079,11 +96296,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					gkeK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gkeK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedModelAttributeMap)
 				}
@@ -96462,6 +96678,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -96590,6 +96807,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -96802,6 +97020,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -96978,11 +97197,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -97178,6 +97396,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -97208,6 +97427,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -97220,9 +97440,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -97283,6 +97500,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -97394,6 +97612,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -97406,11 +97625,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -97462,6 +97680,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -97544,6 +97763,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					hyperVAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					hyperVAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -97921,6 +98141,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -98049,6 +98270,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -98261,6 +98483,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -98437,11 +98660,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -98637,6 +98859,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -98667,6 +98890,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -98679,9 +98903,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -98742,6 +98963,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -98853,6 +99075,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -98865,11 +99088,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -98921,6 +99143,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -99003,6 +99226,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					kvmAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					kvmAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -99380,6 +99604,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -99508,6 +99733,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -99720,6 +99946,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -99896,11 +100123,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -100096,6 +100322,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -100126,6 +100353,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -100138,9 +100366,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -100201,6 +100426,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -100312,6 +100538,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -100324,11 +100551,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -100380,6 +100606,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -100462,6 +100689,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					nutanixAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					nutanixAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -100839,6 +101067,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -100967,6 +101196,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -101179,6 +101409,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -101355,11 +101586,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -101555,6 +101785,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -101585,6 +101816,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -101597,9 +101829,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -101660,6 +101889,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -101771,6 +102001,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -101783,11 +102014,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -101839,6 +102069,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -101921,6 +102152,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					ociAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ociAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -102088,9 +102320,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -102448,6 +102677,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -102576,6 +102806,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -102788,6 +103019,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -102964,11 +103196,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -103164,6 +103395,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -103194,6 +103426,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -103206,9 +103439,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -103269,6 +103499,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -103380,6 +103611,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -103392,11 +103624,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -103448,6 +103679,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -103512,11 +103744,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					ociK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ociK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedModelAttributeMap)
 				}
@@ -103895,6 +104126,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -104023,6 +104255,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -104235,6 +104468,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -104411,11 +104645,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -104611,6 +104844,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -104641,6 +104875,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -104653,9 +104888,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -104716,6 +104948,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -104827,6 +105060,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -104839,11 +105073,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -104895,6 +105128,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -104977,6 +105211,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					openshiftVirtualizationAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					openshiftVirtualizationAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -105354,6 +105589,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -105482,6 +105718,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -105694,6 +105931,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -105870,11 +106108,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -106070,6 +106307,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -106100,6 +106338,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -106112,9 +106351,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -106175,6 +106411,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -106286,6 +106523,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -106298,11 +106536,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -106354,6 +106591,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -106436,6 +106674,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					openstackAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					openstackAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -106813,6 +107052,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -106941,6 +107181,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -107153,6 +107394,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -107329,11 +107571,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -107529,6 +107770,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -107559,6 +107801,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -107571,9 +107814,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -107634,6 +107874,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -107745,6 +107986,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -107757,11 +107999,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -107813,6 +108054,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -107895,6 +108137,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					rseriesAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rseriesAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -108272,6 +108515,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -108400,6 +108644,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -108612,6 +108857,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -108788,11 +109034,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -108988,6 +109233,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -109018,6 +109264,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -109030,9 +109277,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -109093,6 +109337,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -109204,6 +109449,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -109216,11 +109462,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -109272,6 +109517,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -109354,6 +109600,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 					vmwareAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					vmwareAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -109387,6 +109634,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.ProviderChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceModelAttributeMap)
 	}
 
@@ -109464,6 +109712,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ProxyBypassChoice = types.ObjectNull(SecuremeshSiteV2ProxyBypassChoiceModelAttributeMap)
 	}
 
@@ -109544,6 +109793,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			securemeshSiteV2RegionalEdgeSelModel.ReSelectionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2RegionalEdgeSelModel.ReSelectionChoice = types.ObjectNull(SecuremeshSiteV2ReSelectReSelectionChoiceModelAttributeMap)
 		}
 
@@ -109645,6 +109895,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.S2SConnectivitySliChoice = types.ObjectNull(SecuremeshSiteV2S2SConnectivitySliChoiceModelAttributeMap)
 	}
 
@@ -109803,6 +110054,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.S2SConnectivitySloChoice = types.ObjectNull(SecuremeshSiteV2S2SConnectivitySloChoiceModelAttributeMap)
 	}
 
@@ -110059,6 +110311,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 									}
 
@@ -110181,9 +110434,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 											}
 											// Semantic List Reconciliation: reconcile backend list order against client representation.
 											var priorValIpPrefixes types.List
-											response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-											if response.Diagnostics.HasError() {
-												return
+											priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)
+											if priorDiagsIpPrefixes.HasError() {
+												priorValIpPrefixes = types.ListNull(types.StringType)
 											}
 											reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 											response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -110194,9 +110447,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										} else {
 											// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 											var priorValIpPrefixes types.List
-											response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-											if response.Diagnostics.HasError() {
-												return
+											priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)
+											if priorDiagsIpPrefixes.HasError() {
+												priorValIpPrefixes = types.ListNull(types.StringType)
 											}
 											reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 											response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -110358,6 +110611,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 										securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 									}
 
@@ -110422,11 +110676,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentConfig = securemeshSiteV2SegmentNetCfgModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentConfig = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigModelAttributeMap)
 			}
@@ -110472,11 +110725,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentNetwork = objectRefTypeModelModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentNetwork = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentNetworkModelAttributeMap)
 			}
@@ -110585,11 +110837,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			securemeshSiteV2SoftwareSettingsTypeModel.Os = securemeshSiteV2OperatingSystemTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2SoftwareSettingsTypeModel.Os = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsOsModelAttributeMap)
 		}
@@ -110662,11 +110913,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			securemeshSiteV2SoftwareSettingsTypeModel.Sw = securemeshSiteV2VolterraSoftwareTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2SoftwareSettingsTypeModel.Sw = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsSwModelAttributeMap)
 		}
@@ -110738,11 +110988,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			securemeshSiteV2SoftwareSettingsTypeModel.WafSignatures = securemeshSiteV2LiveSignaturesUpdateModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2SoftwareSettingsTypeModel.WafSignatures = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsWafSignaturesModelAttributeMap)
 		}
@@ -110918,6 +111167,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 				securemeshSiteV2K8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				securemeshSiteV2K8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(SecuremeshSiteV2UpgradeSettingsKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 			}
 
@@ -110930,11 +111180,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 			securemeshSiteV2UpgradeSettingsTypeModel.KubernetesUpgradeDrain = securemeshSiteV2K8sUpgradeDrainModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2UpgradeSettingsTypeModel.KubernetesUpgradeDrain = types.ObjectNull(SecuremeshSiteV2UpgradeSettingsKubernetesUpgradeDrainModelAttributeMap)
 		}
@@ -111001,23 +111250,13 @@ func (r *ResourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.UrlCategorizationChoice = types.ObjectNull(SecuremeshSiteV2UrlCategorizationChoiceModelAttributeMap)
 	}
 
 	// resource SpecToModelRoot StringField --> VolterraSoftwareVersion
 	// The schema plans an explicit empty-string default, so API "" must remain "" in state.
 	data.VolterraSoftwareVersion = types.StringValue(specData.GetVolterraSoftwareVersion())
-
-	// Restore prior state for AdminUserCredentials. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorAdminUserCredentials.IsNull() && !priorAdminUserCredentials.IsUnknown() {
-		data.AdminUserCredentials = priorAdminUserCredentials
-	}
-	// Restore prior state for EnterpriseProxyChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorEnterpriseProxyChoice.IsNull() && !priorEnterpriseProxyChoice.IsUnknown() {
-		data.EnterpriseProxyChoice = priorEnterpriseProxyChoice
-	}
 
 	if response.Diagnostics.HasError() {
 		return
@@ -111043,8 +111282,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planAdminUserCredentials := data.AdminUserCredentials
-	planEnterpriseProxyChoice := data.EnterpriseProxyChoice
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -111822,9 +112059,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/provider")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -112278,9 +112512,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/provider")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -113172,9 +113403,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					return
 				}
 				delete(mapOfString, "ves.io/config-propagation-destination")
-				delete(mapOfString, "ves.io/provider")
-				delete(mapOfString, "ves.io/app_type")
-				delete(mapOfString, "ves.io/api-scope")
 				if len(mapOfString) == 0 {
 					mapOfString = nil
 				}
@@ -113883,9 +114111,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										return
 									}
 									delete(mapOfString, "ves.io/config-propagation-destination")
-									delete(mapOfString, "ves.io/provider")
-									delete(mapOfString, "ves.io/app_type")
-									delete(mapOfString, "ves.io/api-scope")
 									if len(mapOfString) == 0 {
 										mapOfString = nil
 									}
@@ -114753,9 +114978,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -115625,9 +115847,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -116497,9 +116716,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -116772,9 +116988,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					return
 				}
 				delete(mapOfString, "ves.io/config-propagation-destination")
-				delete(mapOfString, "ves.io/provider")
-				delete(mapOfString, "ves.io/app_type")
-				delete(mapOfString, "ves.io/api-scope")
 				if len(mapOfString) == 0 {
 					mapOfString = nil
 				}
@@ -117483,9 +117696,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										return
 									}
 									delete(mapOfString, "ves.io/config-propagation-destination")
-									delete(mapOfString, "ves.io/provider")
-									delete(mapOfString, "ves.io/app_type")
-									delete(mapOfString, "ves.io/api-scope")
 									if len(mapOfString) == 0 {
 										mapOfString = nil
 									}
@@ -118353,9 +118563,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -119225,9 +119432,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -119500,9 +119704,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					return
 				}
 				delete(mapOfString, "ves.io/config-propagation-destination")
-				delete(mapOfString, "ves.io/provider")
-				delete(mapOfString, "ves.io/app_type")
-				delete(mapOfString, "ves.io/api-scope")
 				if len(mapOfString) == 0 {
 					mapOfString = nil
 				}
@@ -120211,9 +120412,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										return
 									}
 									delete(mapOfString, "ves.io/config-propagation-destination")
-									delete(mapOfString, "ves.io/provider")
-									delete(mapOfString, "ves.io/app_type")
-									delete(mapOfString, "ves.io/api-scope")
 									if len(mapOfString) == 0 {
 										mapOfString = nil
 									}
@@ -121081,9 +121279,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -121953,9 +122148,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -122825,9 +123017,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -123697,9 +123886,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -123972,9 +124158,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					return
 				}
 				delete(mapOfString, "ves.io/config-propagation-destination")
-				delete(mapOfString, "ves.io/provider")
-				delete(mapOfString, "ves.io/app_type")
-				delete(mapOfString, "ves.io/api-scope")
 				if len(mapOfString) == 0 {
 					mapOfString = nil
 				}
@@ -124683,9 +124866,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										return
 									}
 									delete(mapOfString, "ves.io/config-propagation-destination")
-									delete(mapOfString, "ves.io/provider")
-									delete(mapOfString, "ves.io/app_type")
-									delete(mapOfString, "ves.io/api-scope")
 									if len(mapOfString) == 0 {
 										mapOfString = nil
 									}
@@ -125553,9 +125733,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -126425,9 +126602,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -127297,9 +127471,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -128169,9 +128340,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/provider")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -129272,7 +129440,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/provider", "ves.io/app_type", "ves.io/api-scope"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -129335,8 +129503,8 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -129384,8 +129552,8 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -129453,12 +129621,8 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						}
 
 						// resource specToModelNested RequiredStringField --> Location
-						if blindfoldSecretInfoElement.GetLocation() != "" {
-							blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-						} else {
-							// Empty string, set to null
-							blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-						}
+						// Write-only attribute must remain null in Terraform state.
+						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 						// resource specToModelNested StringField --> StoreProvider
 						if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -129498,11 +129662,23 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						}
 
 						// resource specToModelNested RequiredStringField --> Url
-						if clearSecretInfoElement.GetUrl() != "" {
-							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-						} else {
-							// Empty string, set to null
-							clearSecretInfoAttributeMap["url"] = types.StringNull()
+						// State Healing: preserve prior value when API returns empty or redacted for this field.
+						{
+							apiValUrl := clearSecretInfoElement.GetUrl()
+							isRedactedUrl := false
+							isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+							if apiValUrl != "" && !isRedactedUrl {
+								clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+							} else {
+								var priorValUrl types.String
+								priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("admin_user_credentials").AtName("admin_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+								if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+									clearSecretInfoAttributeMap["url"] = priorValUrl
+								} else {
+									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								}
+							}
 						}
 
 						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(SecuremeshSiteV2AdminUserCredentialsAdminPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -129541,7 +129717,19 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 				securemeshSiteV2SecretTypeModel.SecretInfoChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
-				securemeshSiteV2SecretTypeModel.SecretInfoChoice = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordSecretInfoOneofModelAttributeMap)
+				// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+				// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+				// user originally configured and Terraform does not detect a false drift.
+				{
+					savedSecretInfoChoicePath := path.Root("admin_user_credentials").AtName("admin_password").AtName("secret_info_choice")
+					var savedSecretInfoChoice types.Object
+					stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+					if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+						securemeshSiteV2SecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+					} else {
+						securemeshSiteV2SecretTypeModel.SecretInfoChoice = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordSecretInfoOneofModelAttributeMap)
+					}
+				}
 			}
 
 			// This field needs to be converted to a types.ObjectValue before assignment.
@@ -129553,13 +129741,21 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = securemeshSiteV2SecretTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
-			// The target is a types.Object, so we use types.ObjectNull.
-			securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordModelAttributeMap)
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
+			// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+			{
+				savedPointerObjectPath := path.Root("admin_user_credentials").AtName("admin_password")
+				var savedPointerObject types.Object
+				stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+				if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+					securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = savedPointerObject
+				} else {
+					securemeshSiteV2AdminUserCredentialsTypeModel.AdminPassword = types.ObjectNull(SecuremeshSiteV2AdminUserCredentialsAdminPasswordModelAttributeMap)
+				}
+			}
 		}
 
 		// resource specToModelNested StringField --> SshKey
@@ -129673,6 +129869,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 							securemeshSiteV2FleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							securemeshSiteV2FleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(SecuremeshSiteV2BlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -129738,6 +129935,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BlockedServicesChoice = types.ObjectNull(SecuremeshSiteV2BlockedServicesChoiceModelAttributeMap)
 	}
 
@@ -129790,6 +129988,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2DNSNTPServerConfigModel.CednsRecordChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2DNSNTPServerConfigModel.CednsRecordChoice = types.ObjectNull(SecuremeshSiteV2DnsNtpConfigCednsRecordChoiceModelAttributeMap)
 		}
 
@@ -129863,6 +130062,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2DNSNTPServerConfigModel.DnsServerChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2DNSNTPServerConfigModel.DnsServerChoice = types.ObjectNull(SecuremeshSiteV2DnsNtpConfigDnsServerChoiceModelAttributeMap)
 		}
 
@@ -129936,6 +130136,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2DNSNTPServerConfigModel.NtpServerChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2DNSNTPServerConfigModel.NtpServerChoice = types.ObjectNull(SecuremeshSiteV2DnsNtpConfigNtpServerChoiceModelAttributeMap)
 		}
 
@@ -130014,12 +130215,8 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -130059,11 +130256,23 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("enterprise_proxy_choice").AtName("custom_proxy").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -130102,7 +130311,19 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						securemeshSiteV2SecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						securemeshSiteV2SecretTypeModel.SecretInfoChoice = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("enterprise_proxy_choice").AtName("custom_proxy").AtName("password").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								securemeshSiteV2SecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								securemeshSiteV2SecretTypeModel.SecretInfoChoice = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -130114,13 +130335,21 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					customProxyAttributeMap["password"] = securemeshSiteV2SecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					customProxyAttributeMap["password"] = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("enterprise_proxy_choice").AtName("custom_proxy").AtName("password")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							customProxyAttributeMap["password"] = savedPointerObject
+						} else {
+							customProxyAttributeMap["password"] = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredStringField --> ProxyIpAddress
@@ -130178,6 +130407,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					customProxyAttributeMap["use_for_re_tunnel_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customProxyAttributeMap["use_for_re_tunnel_choice"] = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyUseForReTunnelChoiceModelAttributeMap)
 				}
 
@@ -130251,6 +130481,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EnterpriseProxyChoice = types.ObjectNull(SecuremeshSiteV2EnterpriseProxyChoiceModelAttributeMap)
 	}
 
@@ -130364,6 +130595,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ForwardProxyChoice = types.ObjectNull(SecuremeshSiteV2ForwardProxyChoiceModelAttributeMap)
 	}
 
@@ -130445,9 +130677,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 							filteredMap[k] = v
 						}
 						delete(filteredMap, "ves.io/config-propagation-destination")
-						delete(filteredMap, "ves.io/provider")
-						delete(filteredMap, "ves.io/app_type")
-						delete(filteredMap, "ves.io/api-scope")
 						if len(filteredMap) > 0 {
 							labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 							response.Diagnostics.Append(labelsDiags...)
@@ -130710,6 +130939,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceSliConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -130758,6 +130988,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						sliConfigAttributeMap["static_route_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						sliConfigAttributeMap["static_route_choice"] = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceSliConfigStaticRouteChoiceModelAttributeMap)
 					}
 
@@ -130829,9 +131060,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -130842,9 +131073,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -131006,6 +131237,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceSliConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -131055,6 +131287,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						sliConfigAttributeMap["static_v6_route_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						sliConfigAttributeMap["static_v6_route_choice"] = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceSliConfigStaticV6RouteChoiceModelAttributeMap)
 					}
 
@@ -131101,6 +131334,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2LocalVRFSettingTypeModel.SliChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2LocalVRFSettingTypeModel.SliChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSliChoiceModelAttributeMap)
 		}
 
@@ -131142,9 +131376,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 							filteredMap[k] = v
 						}
 						delete(filteredMap, "ves.io/config-propagation-destination")
-						delete(filteredMap, "ves.io/provider")
-						delete(filteredMap, "ves.io/app_type")
-						delete(filteredMap, "ves.io/api-scope")
 						if len(filteredMap) > 0 {
 							labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 							response.Diagnostics.Append(labelsDiags...)
@@ -131407,6 +131638,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceSloConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -131455,6 +131687,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						sloConfigAttributeMap["static_route_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						sloConfigAttributeMap["static_route_choice"] = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceSloConfigStaticRouteChoiceModelAttributeMap)
 					}
 
@@ -131526,9 +131759,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -131539,9 +131772,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("local_vrf").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -131703,6 +131936,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceSloConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 										}
 
@@ -131752,6 +131986,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						sloConfigAttributeMap["static_v6_route_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						sloConfigAttributeMap["static_v6_route_choice"] = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceSloConfigStaticV6RouteChoiceModelAttributeMap)
 					}
 
@@ -131798,6 +132033,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2LocalVRFSettingTypeModel.SloChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2LocalVRFSettingTypeModel.SloChoice = types.ObjectNull(SecuremeshSiteV2LocalVrfSloChoiceModelAttributeMap)
 		}
 
@@ -131863,6 +132099,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogAnonymizationChoice = types.ObjectNull(SecuremeshSiteV2LogAnonymizationChoiceModelAttributeMap)
 	}
 
@@ -131930,11 +132167,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					logReceiverWithNetAttributeMap["log_receiver"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					logReceiverWithNetAttributeMap["log_receiver"] = types.ObjectNull(SecuremeshSiteV2LogsReceiverChoiceLogReceiverWithNetLogReceiverModelAttributeMap)
 				}
@@ -131983,6 +132219,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					logReceiverWithNetAttributeMap["network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					logReceiverWithNetAttributeMap["network_choice"] = types.ObjectNull(SecuremeshSiteV2LogsReceiverChoiceLogReceiverWithNetNetworkChoiceModelAttributeMap)
 				}
 
@@ -132023,6 +132260,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogsReceiverChoice = types.ObjectNull(SecuremeshSiteV2LogsReceiverChoiceModelAttributeMap)
 	}
 
@@ -132074,6 +132312,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ManagementNetworkChoice = types.ObjectNull(SecuremeshSiteV2ManagementNetworkChoiceModelAttributeMap)
 	}
 
@@ -132187,6 +132426,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NetworkPolicyChoice = types.ObjectNull(SecuremeshSiteV2NetworkPolicyChoiceModelAttributeMap)
 	}
 
@@ -132238,6 +132478,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NodeHaChoice = types.ObjectNull(SecuremeshSiteV2NodeHaChoiceModelAttributeMap)
 	}
 
@@ -132290,6 +132531,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2OfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2OfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = types.ObjectNull(SecuremeshSiteV2OfflineSurvivabilityModeOfflineSurvivabilityModeChoiceModelAttributeMap)
 		}
 
@@ -132381,6 +132623,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(SecuremeshSiteV2PerformanceEnhancementModePerfModeChoicePerfModeL3EnhancedPerfModeChoiceModelAttributeMap)
 					}
 
@@ -132449,6 +132692,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						perfModeL7EnhancedAttributeMap["perf_mode_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						perfModeL7EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(SecuremeshSiteV2PerformanceEnhancementModePerfModeChoicePerfModeL7EnhancedPerfModeChoiceModelAttributeMap)
 					}
 
@@ -132479,6 +132723,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2PerformanceEnhancementModeTypeModel.PerfModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2PerformanceEnhancementModeTypeModel.PerfModeChoice = types.ObjectNull(SecuremeshSiteV2PerformanceEnhancementModePerfModeChoiceModelAttributeMap)
 		}
 
@@ -132631,6 +132876,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					aksK8sAttributeMap["anti_affinity_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					aksK8sAttributeMap["anti_affinity_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SAntiAffinityChoiceModelAttributeMap)
 				}
 
@@ -132659,9 +132905,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -132791,6 +133034,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 									}
 
@@ -132897,6 +133141,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													bondInterfaceAttributeMap["lacp_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 												}
 
@@ -133010,6 +133255,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -133138,6 +133384,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -133316,6 +133563,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																		}
 
@@ -133346,6 +133594,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -133467,6 +133716,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																				localDnsAttributeMap["local_dns_choice"] = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																			}
 
@@ -133497,6 +133747,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																}
 
@@ -133509,11 +133760,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -133545,6 +133795,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 												}
 
@@ -133706,6 +133957,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -133736,6 +133988,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -133748,9 +134001,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -133811,6 +134061,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -133922,6 +134173,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -133934,11 +134186,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -133990,6 +134241,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -134054,11 +134306,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					aksK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					aksK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAksK8SNotManagedModelAttributeMap)
 				}
@@ -134210,6 +134461,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -134316,6 +134568,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -134429,6 +134682,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -134557,6 +134811,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -134735,6 +134990,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -134765,6 +135021,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -134886,6 +135143,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -134916,6 +135174,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -134928,11 +135187,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -134964,6 +135222,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -135125,6 +135384,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -135155,6 +135415,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -135167,9 +135428,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -135230,6 +135488,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -135341,6 +135600,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -135353,11 +135613,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -135409,6 +135668,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -135491,6 +135751,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					awsAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					awsAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAwsOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -135641,6 +135902,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -135747,6 +136009,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -135860,6 +136123,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -135988,6 +136252,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -136166,6 +136431,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -136196,6 +136462,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -136317,6 +136584,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -136347,6 +136615,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -136359,11 +136628,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -136395,6 +136663,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -136556,6 +136825,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -136586,6 +136856,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -136598,9 +136869,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -136661,6 +136929,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -136772,6 +137041,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -136784,11 +137054,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -136840,6 +137109,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -136922,6 +137192,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					azureAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					azureAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceAzureOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -137071,6 +137342,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -137177,6 +137449,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -137290,6 +137563,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -137418,6 +137692,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -137596,6 +137871,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -137626,6 +137902,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -137747,6 +138024,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -137777,6 +138055,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -137789,11 +138068,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -137825,6 +138103,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -137986,6 +138265,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -138016,6 +138296,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -138028,9 +138309,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -138091,6 +138369,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -138202,6 +138481,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -138214,11 +138494,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -138270,6 +138549,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -138352,6 +138632,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					baremetalAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					baremetalAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceBaremetalOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -138488,6 +138769,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					eksK8sAttributeMap["anti_affinity_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					eksK8sAttributeMap["anti_affinity_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SAntiAffinityChoiceModelAttributeMap)
 				}
 
@@ -138516,9 +138798,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -138648,6 +138927,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 									}
 
@@ -138754,6 +139034,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													bondInterfaceAttributeMap["lacp_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 												}
 
@@ -138867,6 +139148,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -138995,6 +139277,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -139173,6 +139456,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																		}
 
@@ -139203,6 +139487,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -139324,6 +139609,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																				localDnsAttributeMap["local_dns_choice"] = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																			}
 
@@ -139354,6 +139640,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																}
 
@@ -139366,11 +139653,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -139402,6 +139688,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 												}
 
@@ -139563,6 +139850,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -139593,6 +139881,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -139605,9 +139894,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -139668,6 +139954,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -139779,6 +140066,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -139791,11 +140079,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -139847,6 +140134,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -139911,11 +140199,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					eksK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					eksK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEksK8SNotManagedModelAttributeMap)
 				}
@@ -140066,6 +140353,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -140172,6 +140460,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -140285,6 +140574,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -140413,6 +140703,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -140591,6 +140882,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -140621,6 +140913,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -140742,6 +141035,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -140772,6 +141066,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -140784,11 +141079,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -140820,6 +141114,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -140981,6 +141276,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -141011,6 +141307,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -141023,9 +141320,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -141086,6 +141380,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -141197,6 +141492,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -141209,11 +141505,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -141265,6 +141560,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -141347,6 +141643,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					equinixAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					equinixAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceEquinixOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -141497,6 +141794,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -141603,6 +141901,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -141716,6 +142015,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -141844,6 +142144,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -142022,6 +142323,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -142052,6 +142354,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -142173,6 +142476,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -142203,6 +142507,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -142215,11 +142520,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -142251,6 +142555,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -142412,6 +142717,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -142442,6 +142748,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -142454,9 +142761,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -142517,6 +142821,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -142628,6 +142933,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -142640,11 +142946,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -142696,6 +143001,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -142778,6 +143084,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					gcpAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					gcpAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGcpOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -142914,6 +143221,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					gkeK8sAttributeMap["anti_affinity_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					gkeK8sAttributeMap["anti_affinity_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SAntiAffinityChoiceModelAttributeMap)
 				}
 
@@ -142942,9 +143250,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -143074,6 +143379,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 									}
 
@@ -143180,6 +143486,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													bondInterfaceAttributeMap["lacp_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 												}
 
@@ -143293,6 +143600,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -143421,6 +143729,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -143599,6 +143908,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																		}
 
@@ -143629,6 +143939,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -143750,6 +144061,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																				localDnsAttributeMap["local_dns_choice"] = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																			}
 
@@ -143780,6 +144092,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																}
 
@@ -143792,11 +144105,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -143828,6 +144140,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 												}
 
@@ -143989,6 +144302,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -144019,6 +144333,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -144031,9 +144346,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -144094,6 +144406,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -144205,6 +144518,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -144217,11 +144531,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -144273,6 +144586,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -144337,11 +144651,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					gkeK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gkeK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceGkeK8SNotManagedModelAttributeMap)
 				}
@@ -144492,6 +144805,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -144598,6 +144912,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -144711,6 +145026,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -144839,6 +145155,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -145017,6 +145334,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -145047,6 +145365,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -145168,6 +145487,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -145198,6 +145518,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -145210,11 +145531,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -145246,6 +145566,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -145407,6 +145728,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -145437,6 +145759,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -145449,9 +145772,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -145512,6 +145832,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -145623,6 +145944,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -145635,11 +145957,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -145691,6 +146012,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -145773,6 +146095,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					hyperVAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					hyperVAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceHyperVOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -145922,6 +146245,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -146028,6 +146352,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -146141,6 +146466,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -146269,6 +146595,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -146447,6 +146774,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -146477,6 +146805,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -146598,6 +146927,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -146628,6 +146958,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -146640,11 +146971,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -146676,6 +147006,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -146837,6 +147168,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -146867,6 +147199,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -146879,9 +147212,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -146942,6 +147272,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -147053,6 +147384,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -147065,11 +147397,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -147121,6 +147452,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -147203,6 +147535,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					kvmAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					kvmAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceKvmOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -147352,6 +147685,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -147458,6 +147792,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -147571,6 +147906,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -147699,6 +148035,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -147877,6 +148214,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -147907,6 +148245,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -148028,6 +148367,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -148058,6 +148398,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -148070,11 +148411,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -148106,6 +148446,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -148267,6 +148608,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -148297,6 +148639,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -148309,9 +148652,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -148372,6 +148712,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -148483,6 +148824,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -148495,11 +148837,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -148551,6 +148892,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -148633,6 +148975,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					nutanixAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					nutanixAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceNutanixOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -148782,6 +149125,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -148888,6 +149232,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -149001,6 +149346,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -149129,6 +149475,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -149307,6 +149654,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -149337,6 +149685,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -149458,6 +149807,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -149488,6 +149838,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -149500,11 +149851,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -149536,6 +149886,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -149697,6 +150048,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -149727,6 +150079,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -149739,9 +150092,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -149802,6 +150152,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -149913,6 +150264,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -149925,11 +150277,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -149981,6 +150332,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -150063,6 +150415,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					ociAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ociAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -150199,6 +150552,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					ociK8sAttributeMap["anti_affinity_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ociK8sAttributeMap["anti_affinity_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SAntiAffinityChoiceModelAttributeMap)
 				}
 
@@ -150227,9 +150581,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 						filteredMap[k] = v
 					}
 					delete(filteredMap, "ves.io/config-propagation-destination")
-					delete(filteredMap, "ves.io/provider")
-					delete(filteredMap, "ves.io/app_type")
-					delete(filteredMap, "ves.io/api-scope")
 					if len(filteredMap) > 0 {
 						labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 						response.Diagnostics.Append(labelsDiags...)
@@ -150359,6 +150710,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 									}
 
@@ -150465,6 +150817,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													bondInterfaceAttributeMap["lacp_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 												}
 
@@ -150578,6 +150931,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 									}
 
@@ -150706,6 +151060,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																				}
 
@@ -150884,6 +151239,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																		}
 
@@ -150914,6 +151270,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																routerAttributeMap["address_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 															}
 
@@ -151035,6 +151392,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																				localDnsAttributeMap["local_dns_choice"] = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																			}
 
@@ -151065,6 +151423,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																	securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																}
 
@@ -151077,11 +151436,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
 																// The target is a types.Object, so we use types.ObjectNull.
 																routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 															}
@@ -151113,6 +151471,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 												}
 
@@ -151274,6 +151633,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 												}
 
@@ -151304,6 +151664,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 									}
 
@@ -151316,9 +151677,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/provider")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -151379,6 +151737,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 									}
 
@@ -151490,6 +151849,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 										}
 
@@ -151502,11 +151862,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 									}
@@ -151558,6 +151917,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -151622,11 +151982,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					ociK8sAttributeMap["not_managed"] = securemeshSiteV2NodeListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ociK8sAttributeMap["not_managed"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOciK8SNotManagedModelAttributeMap)
 				}
@@ -151777,6 +152136,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -151883,6 +152243,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -151996,6 +152357,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -152124,6 +152486,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -152302,6 +152665,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -152332,6 +152696,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -152453,6 +152818,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -152483,6 +152849,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -152495,11 +152862,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -152531,6 +152897,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -152692,6 +153059,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -152722,6 +153090,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -152734,9 +153103,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -152797,6 +153163,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -152908,6 +153275,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -152920,11 +153288,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -152976,6 +153343,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -153058,6 +153426,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					openshiftVirtualizationAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					openshiftVirtualizationAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenshiftVirtualizationOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -153207,6 +153576,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -153313,6 +153683,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -153426,6 +153797,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -153554,6 +153926,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -153732,6 +154105,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -153762,6 +154136,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -153883,6 +154258,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -153913,6 +154289,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -153925,11 +154302,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -153961,6 +154337,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -154122,6 +154499,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -154152,6 +154530,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -154164,9 +154543,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -154227,6 +154603,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -154338,6 +154715,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -154350,11 +154728,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -154406,6 +154783,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -154488,6 +154866,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					openstackAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					openstackAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceOpenstackOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -154637,6 +155016,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -154743,6 +155123,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -154856,6 +155237,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -154984,6 +155366,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -155162,6 +155545,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -155192,6 +155576,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -155313,6 +155698,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -155343,6 +155729,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -155355,11 +155742,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -155391,6 +155777,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -155552,6 +155939,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -155582,6 +155970,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -155594,9 +155983,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -155657,6 +156043,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -155768,6 +156155,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -155780,11 +156168,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -155836,6 +156223,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -155918,6 +156306,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					rseriesAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rseriesAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceRseriesOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -156067,6 +156456,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListAddressChoiceModelAttributeMap)
 											}
 
@@ -156173,6 +156563,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															bondInterfaceAttributeMap["lacp_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															bondInterfaceAttributeMap["lacp_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceBondInterfaceLacpChoiceModelAttributeMap)
 														}
 
@@ -156286,6 +156677,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.InterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListInterfaceChoiceModelAttributeMap)
 											}
 
@@ -156414,6 +156806,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							securemeshSiteV2DHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																						}
 
@@ -156592,6 +156985,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																					statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																				} else {
 																					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																					statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																				}
 
@@ -156622,6 +157016,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["address_choice"] = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																	}
 
@@ -156743,6 +157138,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																						localDnsAttributeMap["local_dns_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																					}
 
@@ -156773,6 +157169,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			securemeshSiteV2IPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																		}
 
@@ -156785,11 +157182,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 																		routerAttributeMap["dns_config"] = securemeshSiteV2IPV6DnsConfigModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																	}
@@ -156821,6 +157217,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 														}
 
@@ -156982,6 +157379,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 														}
 
@@ -157012,6 +157410,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.Ipv6AddressChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListIpv6AddressChoiceModelAttributeMap)
 											}
 
@@ -157024,9 +157423,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													filteredMap[k] = v
 												}
 												delete(filteredMap, "ves.io/config-propagation-destination")
-												delete(filteredMap, "ves.io/provider")
-												delete(filteredMap, "ves.io/app_type")
-												delete(filteredMap, "ves.io/api-scope")
 												if len(filteredMap) > 0 {
 													labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 													response.Diagnostics.Append(labelsDiags...)
@@ -157087,6 +157483,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.MonitoringChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.MonitoringChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListMonitoringChoiceModelAttributeMap)
 											}
 
@@ -157198,6 +157595,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteV2NetSelectTypeModel.NetworkChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionNetworkChoiceModelAttributeMap)
 												}
 
@@ -157210,11 +157608,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.NetworkOption = securemeshSiteV2NetSelectTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-												// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-												// here because the API may always return a non-nil struct (with REDACTED values) for this
-												// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												securemeshSiteV2IfaceModel.NetworkOption = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListNetworkOptionModelAttributeMap)
 											}
@@ -157266,6 +157663,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												securemeshSiteV2IfaceModel.SiteToSiteConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceNotManagedNodeListInterfaceListSiteToSiteConnectivityInterfaceChoiceModelAttributeMap)
 											}
 
@@ -157348,6 +157746,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					vmwareAttributeMap["orchestration_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					vmwareAttributeMap["orchestration_choice"] = types.ObjectNull(SecuremeshSiteV2ProviderChoiceVmwareOrchestrationChoiceModelAttributeMap)
 				}
 
@@ -157381,6 +157780,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.ProviderChoice = types.ObjectNull(SecuremeshSiteV2ProviderChoiceModelAttributeMap)
 	}
 
@@ -157458,6 +157858,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ProxyBypassChoice = types.ObjectNull(SecuremeshSiteV2ProxyBypassChoiceModelAttributeMap)
 	}
 
@@ -157538,6 +157939,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2RegionalEdgeSelModel.ReSelectionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteV2RegionalEdgeSelModel.ReSelectionChoice = types.ObjectNull(SecuremeshSiteV2ReSelectReSelectionChoiceModelAttributeMap)
 		}
 
@@ -157639,6 +158041,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.S2SConnectivitySliChoice = types.ObjectNull(SecuremeshSiteV2S2SConnectivitySliChoiceModelAttributeMap)
 	}
 
@@ -157763,6 +158166,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					siteMeshGroupOnSloAttributeMap["site_mesh_group_ip_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					siteMeshGroupOnSloAttributeMap["site_mesh_group_ip_choice"] = types.ObjectNull(SecuremeshSiteV2S2SConnectivitySloChoiceSiteMeshGroupOnSloSiteMeshGroupIpChoiceModelAttributeMap)
 				}
 
@@ -157794,6 +158198,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.S2SConnectivitySloChoice = types.ObjectNull(SecuremeshSiteV2S2SConnectivitySloChoiceModelAttributeMap)
 	}
 
@@ -158050,6 +158455,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2StaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 									}
 
@@ -158098,6 +158504,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					securemeshSiteV2SegmentNetCfgModel.StaticRouteChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					securemeshSiteV2SegmentNetCfgModel.StaticRouteChoice = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigStaticRouteChoiceModelAttributeMap)
 				}
 
@@ -158169,9 +158576,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 											}
 											// Semantic List Reconciliation: reconcile backend list order against client representation.
 											var priorValIpPrefixes types.List
-											response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-											if response.Diagnostics.HasError() {
-												return
+											priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)
+											if priorDiagsIpPrefixes.HasError() {
+												priorValIpPrefixes = types.ListNull(types.StringType)
 											}
 											reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 											response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -158182,9 +158589,9 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										} else {
 											// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 											var priorValIpPrefixes types.List
-											response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-											if response.Diagnostics.HasError() {
-												return
+											priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("segment_vrf").AtListIndex(i).AtName("segment_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(ii).AtName("ip_prefixes"), &priorValIpPrefixes)
+											if priorDiagsIpPrefixes.HasError() {
+												priorValIpPrefixes = types.ListNull(types.StringType)
 											}
 											reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 											response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -158346,6 +158753,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 										securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteV2StaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 									}
 
@@ -158395,6 +158803,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 					securemeshSiteV2SegmentNetCfgModel.StaticV6RouteChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					securemeshSiteV2SegmentNetCfgModel.StaticV6RouteChoice = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigStaticV6RouteChoiceModelAttributeMap)
 				}
 
@@ -158407,11 +158816,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentConfig = securemeshSiteV2SegmentNetCfgModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentConfig = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentConfigModelAttributeMap)
 			}
@@ -158457,11 +158865,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentNetwork = objectRefTypeModelModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				securemeshSiteV2SegmentVRFSettingTypeModel.SegmentNetwork = types.ObjectNull(SecuremeshSiteV2SegmentVrfSegmentNetworkModelAttributeMap)
 			}
@@ -158555,6 +158962,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 				securemeshSiteV2OperatingSystemTypeModel.OperatingSystemVersionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				securemeshSiteV2OperatingSystemTypeModel.OperatingSystemVersionChoice = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsOsOperatingSystemVersionChoiceModelAttributeMap)
 			}
 
@@ -158567,11 +158975,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2SoftwareSettingsTypeModel.Os = securemeshSiteV2OperatingSystemTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2SoftwareSettingsTypeModel.Os = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsOsModelAttributeMap)
 		}
@@ -158629,6 +159036,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 				securemeshSiteV2VolterraSoftwareTypeModel.VolterraSwVersionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				securemeshSiteV2VolterraSoftwareTypeModel.VolterraSwVersionChoice = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsSwVolterraSwVersionChoiceModelAttributeMap)
 			}
 
@@ -158641,11 +159049,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2SoftwareSettingsTypeModel.Sw = securemeshSiteV2VolterraSoftwareTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2SoftwareSettingsTypeModel.Sw = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsSwModelAttributeMap)
 		}
@@ -158702,6 +159109,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 				securemeshSiteV2LiveSignaturesUpdateModel.SignaturesUpdateModeChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				securemeshSiteV2LiveSignaturesUpdateModel.SignaturesUpdateModeChoice = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsWafSignaturesSignaturesUpdateModeChoiceModelAttributeMap)
 			}
 
@@ -158714,11 +159122,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2SoftwareSettingsTypeModel.WafSignatures = securemeshSiteV2LiveSignaturesUpdateModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2SoftwareSettingsTypeModel.WafSignatures = types.ObjectNull(SecuremeshSiteV2SoftwareSettingsWafSignaturesModelAttributeMap)
 		}
@@ -158842,6 +159249,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 							enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = types.ObjectNull(SecuremeshSiteV2UpgradeSettingsKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceEnableUpgradeDrainDrainMaxUnavailableChoiceModelAttributeMap)
 						}
 
@@ -158875,6 +159283,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 				securemeshSiteV2K8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				securemeshSiteV2K8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(SecuremeshSiteV2UpgradeSettingsKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 			}
 
@@ -158887,11 +159296,10 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 			securemeshSiteV2UpgradeSettingsTypeModel.KubernetesUpgradeDrain = securemeshSiteV2K8sUpgradeDrainModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			securemeshSiteV2UpgradeSettingsTypeModel.KubernetesUpgradeDrain = types.ObjectNull(SecuremeshSiteV2UpgradeSettingsKubernetesUpgradeDrainModelAttributeMap)
 		}
@@ -158958,6 +159366,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.UrlCategorizationChoice = types.ObjectNull(SecuremeshSiteV2UrlCategorizationChoiceModelAttributeMap)
 	}
 
@@ -158990,12 +159399,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for AdminUserCredentials. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.AdminUserCredentials = utils.ResolveUnknowns(planAdminUserCredentials, data.AdminUserCredentials)
-	// Restore plan value for EnterpriseProxyChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.EnterpriseProxyChoice = utils.ResolveUnknowns(planEnterpriseProxyChoice, data.EnterpriseProxyChoice)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -159037,7 +159440,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Delete(ctx context.Context, request resou
 	err = r.client.DeleteObject(ctx, ves_io_schema_views_securemesh_site_v2.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

@@ -67,8 +67,8 @@ func (d *DataSourceF5XCDnsDomain) Metadata(ctx context.Context, request datasour
 func (r *DataSourceF5XCDnsDomain) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DNS Domain object is used for delegating DNS sub domain to volterra. It can also be<br>used to just let volterra know about a verified sub domain that can be used for different types of<br>load balancers<br><br>User configures domain 'example.com'<br><br>Status for this object will show following<br><br>* TXT RECORD value string<br>* Verification Pending<br><br>This TXT record value string is then programed into users DNS provider. F5XC then will verify the DNS sub domain<br>And status will change to<br><br>* List of nameservers<br>* Verification successful<br><br>Users can then Program the DNS provided with NS record for the sub domain",
-		Description:         "DNS Domain object is used for delegating DNS sub domain to volterra. It can also be used to just let volterra know about a verified sub domain that can be used for different types of load balancers User configures domain 'example.com' Status for this object will show following TXT RECORD value string Verification Pending This TXT record value string is then programed into users DNS provider. F5XC then will verify the DNS sub domain And status will change to List of nameservers Verification successful Users can then Program the DNS provided with NS record for the sub domain",
+		MarkdownDescription: "Use this data source to get information about an existing dns_domain object.",
+		Description:         "Use this data source to get information about an existing dns_domain object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

@@ -2492,7 +2492,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -2558,8 +2558,8 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -2607,8 +2607,8 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -2708,6 +2708,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.AllowedResponseCodesChoice = types.ObjectNull(AppFirewallAllowedResponseCodesChoiceModelAttributeMap)
 	}
 
@@ -2856,6 +2857,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 							appFirewallAnonymizationCfgModel.AnonymizationChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							appFirewallAnonymizationCfgModel.AnonymizationChoice = types.ObjectNull(AppFirewallAnonymizationSettingCustomAnonymizationAnonymizationConfigAnonymizationChoiceModelAttributeMap)
 						}
 
@@ -2923,6 +2925,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.AnonymizationSettingChoice = types.ObjectNull(AppFirewallAnonymizationSettingModelAttributeMap)
 	}
 
@@ -3010,6 +3013,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BlockingPageChoice = types.ObjectNull(AppFirewallBlockingPageChoiceModelAttributeMap)
 	}
 
@@ -3149,6 +3153,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 					detectionSettingsAttributeMap["bot_protection_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["bot_protection_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsBotProtectionChoiceModelAttributeMap)
 				}
 
@@ -3196,6 +3201,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 					detectionSettingsAttributeMap["false_positive_suppression_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["false_positive_suppression_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsFalsePositiveSuppressionModelAttributeMap)
 				}
 
@@ -3283,6 +3289,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 						appFirewallSignatureSelSettingModel.AttackTypeSettingChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						appFirewallSignatureSelSettingModel.AttackTypeSettingChoice = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingAttackTypeSettingModelAttributeMap)
 					}
 
@@ -3390,6 +3397,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 						appFirewallSignatureSelSettingModel.SignatureProtectionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						appFirewallSignatureSelSettingModel.SignatureProtectionChoice = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingSignatureProtectionChoiceModelAttributeMap)
 					}
 
@@ -3462,7 +3470,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 								if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 									priorAttrs := priorOneOfObj.Attributes()
 									priorBranchValue, ok := priorAttrs[priorBranch]
-									if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+									if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 										attrTypes := finalObj.AttributeTypes(ctx)
 										mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 										for attrName, attrType := range attrTypes {
@@ -3485,6 +3493,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 						appFirewallSignatureSelSettingModel.SignatureSelectionByAccuracyChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						appFirewallSignatureSelSettingModel.SignatureSelectionByAccuracyChoice = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingSignatureSelectionByAccuracyModelAttributeMap)
 					}
 
@@ -3497,11 +3506,10 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 					detectionSettingsAttributeMap["signature_selection_setting"] = appFirewallSignatureSelSettingModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					detectionSettingsAttributeMap["signature_selection_setting"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingModelAttributeMap)
 				}
@@ -3589,6 +3597,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 					detectionSettingsAttributeMap["signatures_staging_settings_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["signatures_staging_settings_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignaturesStagingSettingsModelAttributeMap)
 				}
 
@@ -3636,6 +3645,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 					detectionSettingsAttributeMap["threat_campaign_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["threat_campaign_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsThreatCampaignChoiceModelAttributeMap)
 				}
 
@@ -3715,6 +3725,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 					detectionSettingsAttributeMap["violation_detection_setting_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["violation_detection_setting_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsViolationDetectionSettingModelAttributeMap)
 				}
 
@@ -3746,6 +3757,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.DetectionSettingChoice = types.ObjectNull(AppFirewallDetectionSettingChoiceModelAttributeMap)
 	}
 
@@ -3797,6 +3809,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EnforcementModeChoice = types.ObjectNull(AppFirewallEnforcementModeChoiceModelAttributeMap)
 	}
 
@@ -3876,6 +3889,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 					enableAiEnhancementsAttributeMap["risk_score_action_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableAiEnhancementsAttributeMap["risk_score_action_choice"] = types.ObjectNull(AppFirewallEnhanceWithAiChoiceEnableAiEnhancementsRiskScoreActionChoiceModelAttributeMap)
 				}
 
@@ -3907,6 +3921,7 @@ func (r *ResourceF5XCAppFirewall) Create(ctx context.Context, request resource.C
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EnhanceWithAiChoice = types.ObjectNull(AppFirewallEnhanceWithAiChoiceModelAttributeMap)
 	}
 
@@ -4010,20 +4025,7 @@ func (r *ResourceF5XCAppFirewall) Read(ctx context.Context, request resource.Rea
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -4303,6 +4305,7 @@ func (r *ResourceF5XCAppFirewall) Read(ctx context.Context, request resource.Rea
 							appFirewallAnonymizationCfgModel.AnonymizationChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							appFirewallAnonymizationCfgModel.AnonymizationChoice = types.ObjectNull(AppFirewallAnonymizationSettingCustomAnonymizationAnonymizationConfigAnonymizationChoiceModelAttributeMap)
 						}
 
@@ -4859,6 +4862,7 @@ func (r *ResourceF5XCAppFirewall) Read(ctx context.Context, request resource.Rea
 						appFirewallSignatureSelSettingModel.SignatureProtectionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						appFirewallSignatureSelSettingModel.SignatureProtectionChoice = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingSignatureProtectionChoiceModelAttributeMap)
 					}
 
@@ -4931,7 +4935,7 @@ func (r *ResourceF5XCAppFirewall) Read(ctx context.Context, request resource.Rea
 								if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 									priorAttrs := priorOneOfObj.Attributes()
 									priorBranchValue, ok := priorAttrs[priorBranch]
-									if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+									if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 										attrTypes := finalObj.AttributeTypes(ctx)
 										mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 										for attrName, attrType := range attrTypes {
@@ -4954,6 +4958,7 @@ func (r *ResourceF5XCAppFirewall) Read(ctx context.Context, request resource.Rea
 						appFirewallSignatureSelSettingModel.SignatureSelectionByAccuracyChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						appFirewallSignatureSelSettingModel.SignatureSelectionByAccuracyChoice = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingSignatureSelectionByAccuracyModelAttributeMap)
 					}
 
@@ -4966,11 +4971,10 @@ func (r *ResourceF5XCAppFirewall) Read(ctx context.Context, request resource.Rea
 					detectionSettingsAttributeMap["signature_selection_setting"] = appFirewallSignatureSelSettingModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					detectionSettingsAttributeMap["signature_selection_setting"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingModelAttributeMap)
 				}
@@ -5058,6 +5062,7 @@ func (r *ResourceF5XCAppFirewall) Read(ctx context.Context, request resource.Rea
 					detectionSettingsAttributeMap["signatures_staging_settings_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["signatures_staging_settings_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignaturesStagingSettingsModelAttributeMap)
 				}
 
@@ -5187,6 +5192,7 @@ func (r *ResourceF5XCAppFirewall) Read(ctx context.Context, request resource.Rea
 					detectionSettingsAttributeMap["violation_detection_setting_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["violation_detection_setting_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsViolationDetectionSettingModelAttributeMap)
 				}
 
@@ -6350,7 +6356,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -6413,8 +6419,8 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -6462,8 +6468,8 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -6563,6 +6569,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.AllowedResponseCodesChoice = types.ObjectNull(AppFirewallAllowedResponseCodesChoiceModelAttributeMap)
 	}
 
@@ -6711,6 +6718,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 							appFirewallAnonymizationCfgModel.AnonymizationChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							appFirewallAnonymizationCfgModel.AnonymizationChoice = types.ObjectNull(AppFirewallAnonymizationSettingCustomAnonymizationAnonymizationConfigAnonymizationChoiceModelAttributeMap)
 						}
 
@@ -6778,6 +6786,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.AnonymizationSettingChoice = types.ObjectNull(AppFirewallAnonymizationSettingModelAttributeMap)
 	}
 
@@ -6865,6 +6874,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BlockingPageChoice = types.ObjectNull(AppFirewallBlockingPageChoiceModelAttributeMap)
 	}
 
@@ -7004,6 +7014,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 					detectionSettingsAttributeMap["bot_protection_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["bot_protection_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsBotProtectionChoiceModelAttributeMap)
 				}
 
@@ -7051,6 +7062,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 					detectionSettingsAttributeMap["false_positive_suppression_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["false_positive_suppression_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsFalsePositiveSuppressionModelAttributeMap)
 				}
 
@@ -7138,6 +7150,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 						appFirewallSignatureSelSettingModel.AttackTypeSettingChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						appFirewallSignatureSelSettingModel.AttackTypeSettingChoice = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingAttackTypeSettingModelAttributeMap)
 					}
 
@@ -7245,6 +7258,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 						appFirewallSignatureSelSettingModel.SignatureProtectionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						appFirewallSignatureSelSettingModel.SignatureProtectionChoice = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingSignatureProtectionChoiceModelAttributeMap)
 					}
 
@@ -7317,7 +7331,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 								if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 									priorAttrs := priorOneOfObj.Attributes()
 									priorBranchValue, ok := priorAttrs[priorBranch]
-									if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+									if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 										attrTypes := finalObj.AttributeTypes(ctx)
 										mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 										for attrName, attrType := range attrTypes {
@@ -7340,6 +7354,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 						appFirewallSignatureSelSettingModel.SignatureSelectionByAccuracyChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						appFirewallSignatureSelSettingModel.SignatureSelectionByAccuracyChoice = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingSignatureSelectionByAccuracyModelAttributeMap)
 					}
 
@@ -7352,11 +7367,10 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 					detectionSettingsAttributeMap["signature_selection_setting"] = appFirewallSignatureSelSettingModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					detectionSettingsAttributeMap["signature_selection_setting"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignatureSelectionSettingModelAttributeMap)
 				}
@@ -7444,6 +7458,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 					detectionSettingsAttributeMap["signatures_staging_settings_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["signatures_staging_settings_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsSignaturesStagingSettingsModelAttributeMap)
 				}
 
@@ -7491,6 +7506,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 					detectionSettingsAttributeMap["threat_campaign_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["threat_campaign_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsThreatCampaignChoiceModelAttributeMap)
 				}
 
@@ -7570,6 +7586,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 					detectionSettingsAttributeMap["violation_detection_setting_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					detectionSettingsAttributeMap["violation_detection_setting_choice"] = types.ObjectNull(AppFirewallDetectionSettingChoiceDetectionSettingsViolationDetectionSettingModelAttributeMap)
 				}
 
@@ -7601,6 +7618,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.DetectionSettingChoice = types.ObjectNull(AppFirewallDetectionSettingChoiceModelAttributeMap)
 	}
 
@@ -7652,6 +7670,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EnforcementModeChoice = types.ObjectNull(AppFirewallEnforcementModeChoiceModelAttributeMap)
 	}
 
@@ -7731,6 +7750,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 					enableAiEnhancementsAttributeMap["risk_score_action_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableAiEnhancementsAttributeMap["risk_score_action_choice"] = types.ObjectNull(AppFirewallEnhanceWithAiChoiceEnableAiEnhancementsRiskScoreActionChoiceModelAttributeMap)
 				}
 
@@ -7762,6 +7782,7 @@ func (r *ResourceF5XCAppFirewall) Update(ctx context.Context, request resource.U
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EnhanceWithAiChoice = types.ObjectNull(AppFirewallEnhanceWithAiChoiceModelAttributeMap)
 	}
 
@@ -7831,7 +7852,7 @@ func (r *ResourceF5XCAppFirewall) Delete(ctx context.Context, request resource.D
 	err = r.client.DeleteObject(ctx, ves_io_schema_app_firewall.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

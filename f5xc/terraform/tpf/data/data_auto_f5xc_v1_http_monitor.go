@@ -344,8 +344,8 @@ func (d *DataSourceF5XCV1HttpMonitor) Metadata(ctx context.Context, request data
 func (r *DataSourceF5XCV1HttpMonitor) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "HTTP Monitor defines an HTTP synthetic monitor.",
-		Description:         "HTTP Monitor defines an HTTP synthetic monitor.",
+		MarkdownDescription: "Use this data source to get information about an existing v1_http_monitor object.",
+		Description:         "Use this data source to get information about an existing v1_http_monitor object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

@@ -14,12 +14,12 @@
 page_title: "f5xc_crl Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  Certificate Revocation List(CRL)<br><br>It contains information about CRL server and how to download the CRL file<br>CRL file is used to validate the certificate presented to check whether it is revoked or not.<br>Clients offerring revoked certificate will not be allowed to access the HTTP Loadbalancer.<br>CRL file is downloaded/refreshed based on the refresh interval.
+  Use this data source to get information about an existing crl object.
 ---
 
 # f5xc_crl (Data Source)
 
-Certificate Revocation List(CRL)<br><br>It contains information about CRL server and how to download the CRL file<br>CRL file is used to validate the certificate presented to check whether it is revoked or not.<br>Clients offerring revoked certificate will not be allowed to access the HTTP Loadbalancer.<br>CRL file is downloaded/refreshed based on the refresh interval.
+Use this data source to get information about an existing crl object.
 
 ## Example Usage
 

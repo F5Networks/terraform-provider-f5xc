@@ -296,7 +296,7 @@ resource "f5xc_bgp" "example" {
         passive_mode_disabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        disable = true
       }
     }
   ]
@@ -367,7 +367,7 @@ resource "f5xc_bgp" "example" {
         passive_mode_disabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        disable = true
       }
     }
   ]
@@ -437,7 +437,7 @@ resource "f5xc_bgp" "example" {
         passive_mode_disabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        disable = true
       }
     }
   ]
@@ -507,7 +507,7 @@ resource "f5xc_bgp" "example" {
         passive_mode_disabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        disable = true
       }
     }
   ]
@@ -577,7 +577,7 @@ resource "f5xc_bgp" "example" {
         passive_mode_disabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        disable = true
       }
     }
   ]
@@ -647,7 +647,7 @@ resource "f5xc_bgp" "example" {
         passive_mode_disabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        disable = true
       }
     }
   ]
@@ -717,7 +717,7 @@ resource "f5xc_bgp" "example" {
         passive_mode_disabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        disable = true
       }
     }
   ]
@@ -787,7 +787,7 @@ resource "f5xc_bgp" "example" {
         passive_mode_disabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        disable = true
       }
     }
   ]
@@ -857,7 +857,7 @@ resource "f5xc_bgp" "example" {
         passive_mode_enabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        disable = true
       }
     }
   ]
@@ -874,6 +874,19 @@ resource "f5xc_bgp" "example" {
 
 func testAccResourceAutoF5XCBgpConfig_full(name, namespace string) string {
 	return fmt.Sprintf(`
+resource "f5xc_bgp_routing_policy" "example" {
+  name      = "%s-policy"
+  namespace = %q
+
+  rules = [{
+    action = {
+      action_type_choice = {
+        allow = true
+      }
+    }
+  }]
+}
+
 resource "f5xc_bgp" "example" {
   name        = %q
   namespace   = %q
@@ -960,7 +973,24 @@ resource "f5xc_bgp" "example" {
         passive_mode_disabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        routing_policies = {
+          route_policy = [
+            {
+              node_choice = {
+                all_nodes = true
+              }
+              direction_choice = {
+                inbound = true
+              }
+              object_refs = [
+                {
+                  name      = f5xc_bgp_routing_policy.example.name
+                  namespace = f5xc_bgp_routing_policy.example.namespace
+                }
+              ]
+            }
+          ]
+        }
       }
     }
   ]
@@ -972,11 +1002,24 @@ resource "f5xc_bgp" "example" {
     }
   }
 }
-`, name, namespace)
+`, name, namespace, name, namespace)
 }
 
 func testAccResourceAutoF5XCBgpConfig_fullUpdated(name, namespace string) string {
 	return fmt.Sprintf(`
+resource "f5xc_bgp_routing_policy" "example" {
+  name      = "%s-policy"
+  namespace = %q
+
+  rules = [{
+    action = {
+      action_type_choice = {
+        allow = true
+      }
+    }
+  }]
+}
+
 resource "f5xc_bgp" "example" {
   name        = %q
   namespace   = %q
@@ -1045,7 +1088,24 @@ resource "f5xc_bgp" "example" {
         passive_mode_enabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        routing_policies = {
+          route_policy = [
+            {
+              node_choice = {
+                all_nodes = true
+              }
+              direction_choice = {
+                outbound = true
+              }
+              object_refs = [
+                {
+                  name      = f5xc_bgp_routing_policy.example.name
+                  namespace = f5xc_bgp_routing_policy.example.namespace
+                }
+              ]
+            }
+          ]
+        }
       }
     }
   ]
@@ -1057,5 +1117,5 @@ resource "f5xc_bgp" "example" {
     }
   }
 }
-`, name, namespace)
+`, name, namespace, name, namespace)
 }

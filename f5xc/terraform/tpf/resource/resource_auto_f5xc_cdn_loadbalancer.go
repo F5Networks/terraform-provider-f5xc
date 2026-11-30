@@ -23395,7 +23395,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -23461,8 +23461,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -23510,8 +23510,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -23825,6 +23825,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(CdnLoadbalancerBlockedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 								}
 
@@ -23903,6 +23904,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = types.ObjectNull(CdnLoadbalancerBlockedClientsClientSourceChoiceModelAttributeMap)
 			}
 
@@ -23946,11 +23948,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerBlockedClientsMetadataModelAttributeMap)
 			}
@@ -24124,6 +24125,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					enableChallengeAttributeMap["captcha_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableChallengeAttributeMap["captcha_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypeEnableChallengeCaptchaChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -24197,6 +24199,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					enableChallengeAttributeMap["js_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableChallengeAttributeMap["js_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypeEnableChallengeJsChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -24280,6 +24283,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					enableChallengeAttributeMap["malicious_user_mitigation_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableChallengeAttributeMap["malicious_user_mitigation_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypeEnableChallengeMaliciousUserMitigationChoiceModelAttributeMap)
 				}
 
@@ -24415,6 +24419,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					policyBasedChallengeAttributeMap["captcha_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["captcha_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeCaptchaChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -24471,6 +24476,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					policyBasedChallengeAttributeMap["challenge_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["challenge_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeChallengeChoiceModelAttributeMap)
 				}
 
@@ -24544,6 +24550,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					policyBasedChallengeAttributeMap["js_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["js_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeJsChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -24627,6 +24634,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					policyBasedChallengeAttributeMap["malicious_user_mitigation_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["malicious_user_mitigation_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeMaliciousUserMitigationChoiceModelAttributeMap)
 				}
 
@@ -24680,11 +24688,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerChallengeRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerChallengeRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesMetadataModelAttributeMap)
 							}
@@ -24802,6 +24809,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											cdnLoadbalancerArgMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerArgMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecArgMatchersMatchModelAttributeMap)
 										}
 
@@ -24973,6 +24981,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.AsnChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.AsnChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecAsnChoiceModelAttributeMap)
 								}
 
@@ -25021,11 +25030,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.BodyMatcher = cdnLoadbalancerMatcherTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.BodyMatcher = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecBodyMatcherModelAttributeMap)
 								}
@@ -25083,6 +25091,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.ChallengeActionChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.ChallengeActionChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecChallengeActionModelAttributeMap)
 								}
 
@@ -25156,6 +25165,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.ClientChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.ClientChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecClientChoiceModelAttributeMap)
 								}
 
@@ -25243,6 +25253,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecCookieMatchersMatchModelAttributeMap)
 										}
 
@@ -25317,11 +25328,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.DomainMatcher = cdnLoadbalancerMatcherTypeBasicModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.DomainMatcher = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecDomainMatcherModelAttributeMap)
 								}
@@ -25438,6 +25448,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecHeadersMatchModelAttributeMap)
 										}
 
@@ -25507,11 +25518,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.HttpMethod = cdnLoadbalancerHttpMethodMatcherTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.HttpMethod = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecHttpMethodModelAttributeMap)
 								}
@@ -25632,9 +25642,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 													}
 													// Semantic List Reconciliation: reconcile backend list order against client representation.
 													var priorValIpPrefixes types.List
-													response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+													if priorDiagsIpPrefixes.HasError() {
+														priorValIpPrefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 													response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -25645,9 +25655,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 												} else {
 													// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 													var priorValIpPrefixes types.List
-													response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+													if priorDiagsIpPrefixes.HasError() {
+														priorValIpPrefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 													response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -25668,9 +25678,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 													}
 													// Semantic List Reconciliation: reconcile backend list order against client representation.
 													var priorValIpv6Prefixes types.List
-													response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+													if priorDiagsIpv6Prefixes.HasError() {
+														priorValIpv6Prefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 													response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -25681,9 +25691,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 												} else {
 													// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 													var priorValIpv6Prefixes types.List
-													response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+													if priorDiagsIpv6Prefixes.HasError() {
+														priorValIpv6Prefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 													response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -25721,6 +25731,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.IpChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.IpChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecIpChoiceModelAttributeMap)
 								}
 
@@ -25823,11 +25834,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.Path = cdnLoadbalancerPathMatcherTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.Path = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecPathModelAttributeMap)
 								}
@@ -25945,6 +25955,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecQueryParamsMatchModelAttributeMap)
 										}
 
@@ -26061,6 +26072,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.TlsFingerprintChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.TlsFingerprintChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecTlsFingerprintChoiceModelAttributeMap)
 								}
 
@@ -26073,11 +26085,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerChallengeRuleModel.Spec = cdnLoadbalancerChallengeRuleSpecModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerChallengeRuleModel.Spec = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecModelAttributeMap)
 							}
@@ -26110,11 +26121,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					policyBasedChallengeAttributeMap["rule_list"] = cdnLoadbalancerChallengeRuleListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					policyBasedChallengeAttributeMap["rule_list"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListModelAttributeMap)
 				}
@@ -26147,6 +26157,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ChallengeTypeChoice = types.ObjectNull(CdnLoadbalancerChallengeTypeModelAttributeMap)
 	}
 
@@ -26306,6 +26317,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerCsrfPolicyModel.AllowedDomainsChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerCsrfPolicyModel.AllowedDomainsChoice = types.ObjectNull(CdnLoadbalancerCsrfPolicyAllowedDomainsModelAttributeMap)
 		}
 
@@ -26442,6 +26454,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerSimpleDataGuardRuleModel.ActionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerSimpleDataGuardRuleModel.ActionChoice = types.ObjectNull(CdnLoadbalancerDataGuardRulesActionChoiceModelAttributeMap)
 			}
 
@@ -26500,6 +26513,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerSimpleDataGuardRuleModel.DomainChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerSimpleDataGuardRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerDataGuardRulesDomainChoiceModelAttributeMap)
 			}
 
@@ -26536,11 +26550,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerSimpleDataGuardRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleDataGuardRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerDataGuardRulesMetadataModelAttributeMap)
 			}
@@ -26610,6 +26623,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					cdnLoadbalancerSchemaPathMatcherTypeModel.PathMatchChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cdnLoadbalancerSchemaPathMatcherTypeModel.PathMatchChoice = types.ObjectNull(CdnLoadbalancerDataGuardRulesPathPathMatchModelAttributeMap)
 				}
 
@@ -26622,11 +26636,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerSimpleDataGuardRuleModel.Path = cdnLoadbalancerSchemaPathMatcherTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleDataGuardRuleModel.Path = types.ObjectNull(CdnLoadbalancerDataGuardRulesPathModelAttributeMap)
 			}
@@ -26708,11 +26721,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerDDoSMitigationRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerDDoSMitigationRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMetadataModelAttributeMap)
 			}
@@ -26752,6 +26764,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerDDoSMitigationRuleModel.MitigationActionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerDDoSMitigationRuleModel.MitigationActionChoice = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationActionModelAttributeMap)
 			}
 
@@ -26808,11 +26821,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							ddosClientSourceAttributeMap["asn_list"] = cdnLoadbalancerAsnMatchListModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							ddosClientSourceAttributeMap["asn_list"] = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceDdosClientSourceAsnListModelAttributeMap)
 						}
@@ -26868,11 +26880,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							ddosClientSourceAttributeMap["ja4_tls_fingerprint_matcher"] = cdnLoadbalancerJA4TlsFingerprintMatcherTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							ddosClientSourceAttributeMap["ja4_tls_fingerprint_matcher"] = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceDdosClientSourceJa4TlsFingerprintMatcherModelAttributeMap)
 						}
@@ -26942,11 +26953,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							ddosClientSourceAttributeMap["tls_fingerprint_matcher"] = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							ddosClientSourceAttributeMap["tls_fingerprint_matcher"] = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceDdosClientSourceTlsFingerprintMatcherModelAttributeMap)
 						}
@@ -26985,9 +26995,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								}
 								// Semantic List Reconciliation: reconcile backend list order against client representation.
 								var priorValIpPrefixes types.List
-								response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+								if priorDiagsIpPrefixes.HasError() {
+									priorValIpPrefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 								response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -26998,9 +27008,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							} else {
 								// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 								var priorValIpPrefixes types.List
-								response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+								if priorDiagsIpPrefixes.HasError() {
+									priorValIpPrefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 								response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -27021,9 +27031,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								}
 								// Semantic List Reconciliation: reconcile backend list order against client representation.
 								var priorValIpv6Prefixes types.List
-								response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+								if priorDiagsIpv6Prefixes.HasError() {
+									priorValIpv6Prefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 								response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -27034,9 +27044,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							} else {
 								// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 								var priorValIpv6Prefixes types.List
-								response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+								if priorDiagsIpv6Prefixes.HasError() {
+									priorValIpv6Prefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 								response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -27074,6 +27084,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerDDoSMitigationRuleModel.MitigationChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerDDoSMitigationRuleModel.MitigationChoice = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceModelAttributeMap)
 			}
 
@@ -27168,6 +27179,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerDefaultCacheActionModel.CacheActionsChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerDefaultCacheActionModel.CacheActionsChoice = types.ObjectNull(CdnLoadbalancerDefaultCacheActionCacheActionsModelAttributeMap)
 		}
 
@@ -27317,6 +27329,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerGraphQLRuleModel.DomainChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerGraphQLRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerGraphqlRulesDomainChoiceModelAttributeMap)
 			}
 
@@ -27380,6 +27393,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					cdnLoadbalancerGraphQLSettingsTypeModel.AllowIntrospectionQueriesChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cdnLoadbalancerGraphQLSettingsTypeModel.AllowIntrospectionQueriesChoice = types.ObjectNull(CdnLoadbalancerGraphqlRulesGraphqlSettingsAllowIntrospectionQueriesChoiceModelAttributeMap)
 				}
 
@@ -27401,11 +27415,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerGraphQLRuleModel.GraphqlSettings = cdnLoadbalancerGraphQLSettingsTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerGraphQLRuleModel.GraphqlSettings = types.ObjectNull(CdnLoadbalancerGraphqlRulesGraphqlSettingsModelAttributeMap)
 			}
@@ -27443,11 +27456,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerGraphQLRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerGraphQLRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerGraphqlRulesMetadataModelAttributeMap)
 			}
@@ -27496,6 +27508,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerGraphQLRuleModel.MethodChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerGraphQLRuleModel.MethodChoice = types.ObjectNull(CdnLoadbalancerGraphqlRulesMethodChoiceModelAttributeMap)
 			}
 
@@ -27613,6 +27626,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.IpReputationChoice = types.ObjectNull(CdnLoadbalancerIpReputationChoiceModelAttributeMap)
 	}
 
@@ -27664,6 +27678,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerActionModel.ActionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerActionModel.ActionChoice = types.ObjectNull(CdnLoadbalancerJwtValidationActionActionChoiceModelAttributeMap)
 			}
 
@@ -27676,11 +27691,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerJWTValModel.Action = cdnLoadbalancerActionModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerJWTValModel.Action = types.ObjectNull(CdnLoadbalancerJwtValidationActionModelAttributeMap)
 		}
@@ -27778,11 +27792,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					jwksConfigElement := jwksConfigOptionsWrapper.JwksConfig
 
 					// resource specToModelNested StringField --> Cleartext
-					if jwksConfigElement.GetCleartext() != "" {
-						jwksConfigAttributeMap["cleartext"] = types.StringValue(jwksConfigElement.GetCleartext())
-					} else {
-						// Empty string, set to null
-						jwksConfigAttributeMap["cleartext"] = types.StringNull()
+					// State Healing: preserve prior value when API returns empty or redacted for this field.
+					{
+						apiValCleartext := jwksConfigElement.GetCleartext()
+						isRedactedCleartext := false
+						isRedactedCleartext = strings.EqualFold(apiValCleartext, "Redacted") || strings.EqualFold(apiValCleartext, "[redacted]") || (len(apiValCleartext) >= 4 && strings.Trim(apiValCleartext, "*") == "")
+
+						if apiValCleartext != "" && !isRedactedCleartext {
+							jwksConfigAttributeMap["cleartext"] = types.StringValue(apiValCleartext)
+						} else {
+							var priorValCleartext types.String
+							priorDiagsCleartext := request.Plan.GetAttribute(ctx, path.Root("jwt_validation").AtName("jwks_configuration_choice").AtName("jwks_config").AtName("cleartext"), &priorValCleartext)
+							if !priorDiagsCleartext.HasError() && !priorValCleartext.IsNull() && !utils.ValueContainsUnknown(priorValCleartext) {
+								jwksConfigAttributeMap["cleartext"] = priorValCleartext
+							} else {
+								jwksConfigAttributeMap["cleartext"] = types.StringNull()
+							}
+						}
 					}
 
 					jwksConfigObj, jwksConfigObjDiags := types.ObjectValue(CdnLoadbalancerJwtValidationJwksConfigurationJwksConfigModelAttributeMap, jwksConfigAttributeMap)
@@ -27812,6 +27838,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerJWTValModel.JwksConfigurationChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerJWTValModel.JwksConfigurationChoice = types.ObjectNull(CdnLoadbalancerJwtValidationJwksConfigurationModelAttributeMap)
 		}
 
@@ -27885,6 +27912,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerTargetModel.TargetChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerTargetModel.TargetChoice = types.ObjectNull(CdnLoadbalancerJwtValidationTargetTargetModelAttributeMap)
 			}
 
@@ -27897,11 +27925,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerJWTValModel.Target = cdnLoadbalancerTargetModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerJWTValModel.Target = types.ObjectNull(CdnLoadbalancerJwtValidationTargetModelAttributeMap)
 		}
@@ -27949,6 +27976,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerTokenLocationModel.TokenLocationChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerTokenLocationModel.TokenLocationChoice = types.ObjectNull(CdnLoadbalancerJwtValidationTokenLocationTokenLocationModelAttributeMap)
 			}
 
@@ -27961,11 +27989,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerJWTValModel.TokenLocation = cdnLoadbalancerTokenLocationModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerJWTValModel.TokenLocation = types.ObjectNull(CdnLoadbalancerJwtValidationTokenLocationModelAttributeMap)
 		}
@@ -28067,6 +28094,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.L7DdosAutoMitigationActionChoice = types.ObjectNull(CdnLoadbalancerL7DdosAutoMitigationActionModelAttributeMap)
 	}
 
@@ -28330,6 +28358,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerTlsConfigModel.Choice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerTlsConfigModel.Choice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsCertParamsTlsConfigChoiceModelAttributeMap)
 									}
 
@@ -28342,11 +28371,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									tlsCertParamsAttributeMap["tls_config"] = cdnLoadbalancerTlsConfigModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									tlsCertParamsAttributeMap["tls_config"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsCertParamsTlsConfigModelAttributeMap)
 								}
@@ -28482,6 +28510,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											cdnLoadbalancerTlsCertTypeModel.OcspStaplingChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerTlsCertTypeModel.OcspStaplingChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesOcspStaplingChoiceModelAttributeMap)
 										}
 
@@ -28523,12 +28552,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -28568,11 +28593,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("loadbalancer_type_choice").AtName("https").AtName("tls_cert_options").AtName("tls_certificates_choice").AtName("tls_inline_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -28611,7 +28648,19 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 												cdnLoadbalancerSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												cdnLoadbalancerSecretTypeModel.SecretInfoChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("loadbalancer_type_choice").AtName("https").AtName("tls_cert_options").AtName("tls_certificates_choice").AtName("tls_inline_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														cdnLoadbalancerSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														cdnLoadbalancerSecretTypeModel.SecretInfoChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -28623,13 +28672,21 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											cdnLoadbalancerTlsCertTypeModel.PrivateKey = cdnLoadbalancerSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											cdnLoadbalancerTlsCertTypeModel.PrivateKey = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeyModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("loadbalancer_type_choice").AtName("https").AtName("tls_cert_options").AtName("tls_certificates_choice").AtName("tls_inline_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													cdnLoadbalancerTlsCertTypeModel.PrivateKey = savedPointerObject
+												} else {
+													cdnLoadbalancerTlsCertTypeModel.PrivateKey = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeyModelAttributeMap)
+												}
+											}
 										}
 
 										tlsCertificatesElements = append(tlsCertificatesElements, cdnLoadbalancerTlsCertTypeModel)
@@ -28779,6 +28836,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerTlsConfigModel.Choice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerTlsConfigModel.Choice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsConfigChoiceModelAttributeMap)
 									}
 
@@ -28791,11 +28849,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									tlsInlineParamsAttributeMap["tls_config"] = cdnLoadbalancerTlsConfigModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									tlsInlineParamsAttributeMap["tls_config"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsConfigModelAttributeMap)
 								}
@@ -28827,6 +28884,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 						cdnLoadbalancerTlsCertOptionsModel.TlsCertificatesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerTlsCertOptionsModel.TlsCertificatesChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceModelAttributeMap)
 					}
 
@@ -28839,11 +28897,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					httpsAttributeMap["tls_cert_options"] = cdnLoadbalancerTlsCertOptionsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpsAttributeMap["tls_cert_options"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsModelAttributeMap)
 				}
@@ -28927,6 +28984,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 						cdnLoadbalancerCDNTLSConfigModel.Choice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerCDNTLSConfigModel.Choice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsAutoCertTlsConfigChoiceModelAttributeMap)
 					}
 
@@ -28939,11 +28997,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					httpsAutoCertAttributeMap["tls_config"] = cdnLoadbalancerCDNTLSConfigModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpsAutoCertAttributeMap["tls_config"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsAutoCertTlsConfigModelAttributeMap)
 				}
@@ -28978,6 +29035,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.LoadbalancerTypeChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeModelAttributeMap)
 	}
 
@@ -29029,6 +29087,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.MaliciousUserDetectionChoice = types.ObjectNull(CdnLoadbalancerMaliciousUserDetectionChoiceModelAttributeMap)
 	}
 
@@ -29060,11 +29119,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerCdnOriginPoolTypeModel.MoreOriginOptions = cdnLoadbalancerOriginAdvancedCfgModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerCdnOriginPoolTypeModel.MoreOriginOptions = types.ObjectNull(CdnLoadbalancerOriginPoolMoreOriginOptionsModelAttributeMap)
 		}
@@ -29143,6 +29201,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								publicIpAttributeMap["public_ip_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								publicIpAttributeMap["public_ip_choice"] = types.ObjectNull(CdnLoadbalancerOriginPoolOriginServersChoicePublicIpPublicIpChoiceModelAttributeMap)
 							}
 
@@ -29205,6 +29264,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					cdnLoadbalancerCDNOriginServerTypeModel.Choice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cdnLoadbalancerCDNOriginServerTypeModel.Choice = types.ObjectNull(CdnLoadbalancerOriginPoolOriginServersChoiceModelAttributeMap)
 				}
 
@@ -29257,11 +29317,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerCdnOriginPoolTypeModel.PublicName = cdnLoadbalancerOriginServerPublicNameModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerCdnOriginPoolTypeModel.PublicName = types.ObjectNull(CdnLoadbalancerOriginPoolPublicNameModelAttributeMap)
 		}
@@ -29310,6 +29369,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerCdnOriginPoolTypeModel.TlsChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerCdnOriginPoolTypeModel.TlsChoice = types.ObjectNull(CdnLoadbalancerOriginPoolTlsChoiceModelAttributeMap)
 		}
 
@@ -29411,12 +29471,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -29456,11 +29512,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -29499,17 +29567,53 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -29539,7 +29643,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					requestHeadersToAddElements = append(requestHeadersToAddElements, cdnLoadbalancerHeaderManipulationOptionTypeModel)
@@ -29643,12 +29763,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -29688,11 +29804,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -29731,17 +29859,53 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -29771,7 +29935,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					responseHeadersToAddElements = append(responseHeadersToAddElements, cdnLoadbalancerHeaderManipulationOptionTypeModel)
@@ -29816,11 +29996,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerOtherSettingsModel.HeaderOptions = cdnLoadbalancerHeaderControlTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerOtherSettingsModel.HeaderOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsModelAttributeMap)
 		}
@@ -29864,11 +30043,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerLoggingOptionsTypeModel.ClientLogOptions = cdnLoadbalancerLogHeaderOptionsModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerLoggingOptionsTypeModel.ClientLogOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsLoggingOptionsClientLogOptionsModelAttributeMap)
 			}
@@ -29904,11 +30082,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerLoggingOptionsTypeModel.OriginLogOptions = cdnLoadbalancerLogHeaderOptionsModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerLoggingOptionsTypeModel.OriginLogOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsLoggingOptionsOriginLogOptionsModelAttributeMap)
 			}
@@ -29922,11 +30099,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerOtherSettingsModel.LoggingOptions = cdnLoadbalancerLoggingOptionsTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerOtherSettingsModel.LoggingOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsLoggingOptionsModelAttributeMap)
 		}
@@ -29995,6 +30171,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerCookieManipulationOptionTypeModel.CookieTamperingChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.CookieTamperingChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesCookieTamperingModelAttributeMap)
 			}
 
@@ -30042,6 +30219,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerCookieManipulationOptionTypeModel.HttponlyChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.HttponlyChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesHttponlyModelAttributeMap)
 			}
 
@@ -30115,6 +30293,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SamesiteChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SamesiteChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesSamesiteModelAttributeMap)
 			}
 
@@ -30162,6 +30341,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SecureChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SecureChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesSecureModelAttributeMap)
 			}
 
@@ -30267,11 +30447,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							cdnLoadbalancerApiEndpointRuleModel.ApiEndpointMethod = cdnLoadbalancerHttpMethodMatcherTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerApiEndpointRuleModel.ApiEndpointMethod = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesApiEndpointMethodModelAttributeMap)
 						}
@@ -30403,6 +30582,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.ClientChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerClientMatcherModel.ClientChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesClientMatcherClientChoiceModelAttributeMap)
 							}
 
@@ -30629,9 +30809,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -30642,9 +30822,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -30665,9 +30845,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -30678,9 +30858,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -30718,6 +30898,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.IpAsnChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerClientMatcherModel.IpAsnChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesClientMatcherIpAsnChoiceModelAttributeMap)
 							}
 
@@ -30786,11 +30967,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesClientMatcherTlsFingerprintMatcherModelAttributeMap)
 							}
@@ -30804,11 +30984,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							cdnLoadbalancerApiEndpointRuleModel.ClientMatcher = cdnLoadbalancerClientMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerApiEndpointRuleModel.ClientMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesClientMatcherModelAttributeMap)
 						}
@@ -30858,6 +31037,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							cdnLoadbalancerApiEndpointRuleModel.DomainChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							cdnLoadbalancerApiEndpointRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesDomainChoiceModelAttributeMap)
 						}
 
@@ -30962,6 +31142,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										inlineRateLimiterAttributeMap["count_by_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										inlineRateLimiterAttributeMap["count_by_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRateLimiterChoiceInlineRateLimiterCountByChoiceModelAttributeMap)
 									}
 
@@ -31056,6 +31237,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							cdnLoadbalancerApiEndpointRuleModel.RateLimiterChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							cdnLoadbalancerApiEndpointRuleModel.RateLimiterChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRateLimiterChoiceModelAttributeMap)
 						}
 
@@ -31151,6 +31333,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherCookieMatchersMatchModelAttributeMap)
 									}
 
@@ -31285,6 +31468,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherHeadersMatchModelAttributeMap)
 									}
 
@@ -31419,6 +31603,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherJwtClaimsMatchModelAttributeMap)
 									}
 
@@ -31561,6 +31746,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherQueryParamsMatchModelAttributeMap)
 									}
 
@@ -31591,11 +31777,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							cdnLoadbalancerApiEndpointRuleModel.RequestMatcher = cdnLoadbalancerReqMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerApiEndpointRuleModel.RequestMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherModelAttributeMap)
 						}
@@ -31767,6 +31952,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											cdnLoadbalancerClientMatcherModel.ClientChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerClientMatcherModel.ClientChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesClientMatcherClientChoiceModelAttributeMap)
 										}
 
@@ -31993,9 +32179,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 															}
 															// Semantic List Reconciliation: reconcile backend list order against client representation.
 															var priorValIpPrefixes types.List
-															response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+															if priorDiagsIpPrefixes.HasError() {
+																priorValIpPrefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 															response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -32006,9 +32192,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 														} else {
 															// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 															var priorValIpPrefixes types.List
-															response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+															if priorDiagsIpPrefixes.HasError() {
+																priorValIpPrefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 															response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -32029,9 +32215,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 															}
 															// Semantic List Reconciliation: reconcile backend list order against client representation.
 															var priorValIpv6Prefixes types.List
-															response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+															if priorDiagsIpv6Prefixes.HasError() {
+																priorValIpv6Prefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 															response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -32042,9 +32228,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 														} else {
 															// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 															var priorValIpv6Prefixes types.List
-															response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+															if priorDiagsIpv6Prefixes.HasError() {
+																priorValIpv6Prefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 															response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -32082,6 +32268,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											cdnLoadbalancerClientMatcherModel.IpAsnChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerClientMatcherModel.IpAsnChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesClientMatcherIpAsnChoiceModelAttributeMap)
 										}
 
@@ -32150,11 +32337,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesClientMatcherTlsFingerprintMatcherModelAttributeMap)
 										}
@@ -32168,11 +32354,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerBypassRateLimitingRuleModel.ClientMatcher = cdnLoadbalancerClientMatcherModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										cdnLoadbalancerBypassRateLimitingRuleModel.ClientMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesClientMatcherModelAttributeMap)
 									}
@@ -32305,6 +32490,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerBypassRateLimitingRuleModel.DestinationTypeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerBypassRateLimitingRuleModel.DestinationTypeChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesDestinationTypeModelAttributeMap)
 									}
 
@@ -32353,6 +32539,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerBypassRateLimitingRuleModel.DomainChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerBypassRateLimitingRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesDomainChoiceModelAttributeMap)
 									}
 
@@ -32448,6 +32635,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 													cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherCookieMatchersMatchModelAttributeMap)
 												}
 
@@ -32582,6 +32770,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 													cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherHeadersMatchModelAttributeMap)
 												}
 
@@ -32716,6 +32905,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 													cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherJwtClaimsMatchModelAttributeMap)
 												}
 
@@ -32858,6 +33048,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 													cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherQueryParamsMatchModelAttributeMap)
 												}
 
@@ -32888,11 +33079,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerBypassRateLimitingRuleModel.RequestMatcher = cdnLoadbalancerReqMatcherModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										cdnLoadbalancerBypassRateLimitingRuleModel.RequestMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherModelAttributeMap)
 									}
@@ -33072,6 +33262,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					apiRateLimitAttributeMap["ip_allowed_list_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					apiRateLimitAttributeMap["ip_allowed_list_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceModelAttributeMap)
 				}
 
@@ -33219,6 +33410,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.ClientChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerClientMatcherModel.ClientChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesClientMatcherClientChoiceModelAttributeMap)
 							}
 
@@ -33445,9 +33637,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -33458,9 +33650,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -33481,9 +33673,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -33494,9 +33686,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -33534,6 +33726,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.IpAsnChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerClientMatcherModel.IpAsnChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesClientMatcherIpAsnChoiceModelAttributeMap)
 							}
 
@@ -33602,11 +33795,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesClientMatcherTlsFingerprintMatcherModelAttributeMap)
 							}
@@ -33620,11 +33812,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							cdnLoadbalancerServerUrlRuleModel.ClientMatcher = cdnLoadbalancerClientMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerServerUrlRuleModel.ClientMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesClientMatcherModelAttributeMap)
 						}
@@ -33674,6 +33865,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							cdnLoadbalancerServerUrlRuleModel.DomainChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							cdnLoadbalancerServerUrlRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesDomainChoiceModelAttributeMap)
 						}
 
@@ -33778,6 +33970,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										inlineRateLimiterAttributeMap["count_by_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										inlineRateLimiterAttributeMap["count_by_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRateLimiterChoiceInlineRateLimiterCountByChoiceModelAttributeMap)
 									}
 
@@ -33872,6 +34065,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							cdnLoadbalancerServerUrlRuleModel.RateLimiterChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							cdnLoadbalancerServerUrlRuleModel.RateLimiterChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRateLimiterChoiceModelAttributeMap)
 						}
 
@@ -33967,6 +34161,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherCookieMatchersMatchModelAttributeMap)
 									}
 
@@ -34101,6 +34296,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherHeadersMatchModelAttributeMap)
 									}
 
@@ -34235,6 +34431,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherJwtClaimsMatchModelAttributeMap)
 									}
 
@@ -34377,6 +34574,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherQueryParamsMatchModelAttributeMap)
 									}
 
@@ -34407,11 +34605,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 							cdnLoadbalancerServerUrlRuleModel.RequestMatcher = cdnLoadbalancerReqMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerServerUrlRuleModel.RequestMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherModelAttributeMap)
 						}
@@ -34620,6 +34817,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					rateLimitAttributeMap["ip_allowed_list_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimitAttributeMap["ip_allowed_list_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitIpAllowedListChoiceModelAttributeMap)
 				}
 
@@ -34729,6 +34927,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					rateLimitAttributeMap["policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimitAttributeMap["policy_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitPolicyChoiceModelAttributeMap)
 				}
 
@@ -34858,6 +35057,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									actionBlockAttributeMap["block_duration_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									actionBlockAttributeMap["block_duration_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitRateLimiterActionChoiceActionBlockBlockDurationChoiceModelAttributeMap)
 								}
 
@@ -34897,6 +35097,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 						cdnLoadbalancerRateLimitValueModel.ActionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerRateLimitValueModel.ActionChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitRateLimiterActionChoiceModelAttributeMap)
 					}
 
@@ -34934,11 +35135,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					rateLimitAttributeMap["rate_limiter"] = cdnLoadbalancerRateLimitValueModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimitAttributeMap["rate_limiter"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitRateLimiterModelAttributeMap)
 				}
@@ -34971,6 +35171,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.RateLimitChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceModelAttributeMap)
 	}
 
@@ -35145,6 +35346,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ServicePolicyChoice = types.ObjectNull(CdnLoadbalancerServicePolicyChoiceModelAttributeMap)
 	}
 
@@ -35220,6 +35422,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 					slowDdosMitigationAttributeMap["request_timeout_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					slowDdosMitigationAttributeMap["request_timeout_choice"] = types.ObjectNull(CdnLoadbalancerSlowDdosMitigationChoiceSlowDdosMitigationRequestTimeoutChoiceModelAttributeMap)
 				}
 
@@ -35260,6 +35463,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.SlowDdosMitigationChoice = types.ObjectNull(CdnLoadbalancerSlowDdosMitigationChoiceModelAttributeMap)
 	}
 
@@ -35394,6 +35598,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(CdnLoadbalancerTrustedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 								}
 
@@ -35472,6 +35677,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = types.ObjectNull(CdnLoadbalancerTrustedClientsClientSourceChoiceModelAttributeMap)
 			}
 
@@ -35515,11 +35721,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerTrustedClientsMetadataModelAttributeMap)
 			}
@@ -35638,6 +35843,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.UserIdChoice = types.ObjectNull(CdnLoadbalancerUserIdChoiceModelAttributeMap)
 	}
 
@@ -35725,6 +35931,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.WafChoice = types.ObjectNull(CdnLoadbalancerWafChoiceModelAttributeMap)
 	}
 
@@ -35816,6 +36023,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerSimpleWafExclusionRuleModel.DomainChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerSimpleWafExclusionRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceWafExclusionInlineRulesRulesDomainChoiceModelAttributeMap)
 							}
 
@@ -35859,11 +36067,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerSimpleWafExclusionRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerSimpleWafExclusionRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceWafExclusionInlineRulesRulesMetadataModelAttributeMap)
 							}
@@ -35943,6 +36150,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerSimpleWafExclusionRuleModel.PathChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerSimpleWafExclusionRuleModel.PathChoice = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceWafExclusionInlineRulesRulesPathChoiceModelAttributeMap)
 							}
 
@@ -36221,6 +36429,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 								cdnLoadbalancerSimpleWafExclusionRuleModel.WafAdvancedConfigurationChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerSimpleWafExclusionRuleModel.WafAdvancedConfigurationChoice = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceWafExclusionInlineRulesRulesWafAdvancedConfigurationModelAttributeMap)
 							}
 
@@ -36269,6 +36478,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Create(ctx context.Context, request resour
 			cdnLoadbalancerWafExclusionModel.WafExclusionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerWafExclusionModel.WafExclusionChoice = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceModelAttributeMap)
 		}
 
@@ -36328,9 +36538,6 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorJwtValidation := data.JwtValidation
-	priorLoadbalancerTypeChoice := data.LoadbalancerTypeChoice
-	priorOtherSettings := data.OtherSettings
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_views_cdn_loadbalancer.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -36389,20 +36596,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -36742,6 +36936,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(CdnLoadbalancerBlockedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 								}
 
@@ -36820,6 +37015,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = types.ObjectNull(CdnLoadbalancerBlockedClientsClientSourceChoiceModelAttributeMap)
 			}
 
@@ -36863,11 +37059,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerBlockedClientsMetadataModelAttributeMap)
 			}
@@ -37041,6 +37236,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					enableChallengeAttributeMap["captcha_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableChallengeAttributeMap["captcha_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypeEnableChallengeCaptchaChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -37114,6 +37310,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					enableChallengeAttributeMap["js_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableChallengeAttributeMap["js_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypeEnableChallengeJsChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -37197,6 +37394,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					enableChallengeAttributeMap["malicious_user_mitigation_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableChallengeAttributeMap["malicious_user_mitigation_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypeEnableChallengeMaliciousUserMitigationChoiceModelAttributeMap)
 				}
 
@@ -37332,6 +37530,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					policyBasedChallengeAttributeMap["captcha_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["captcha_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeCaptchaChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -37465,6 +37664,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					policyBasedChallengeAttributeMap["js_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["js_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeJsChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -37548,6 +37748,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					policyBasedChallengeAttributeMap["malicious_user_mitigation_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["malicious_user_mitigation_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeMaliciousUserMitigationChoiceModelAttributeMap)
 				}
 
@@ -37601,11 +37802,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 								cdnLoadbalancerChallengeRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerChallengeRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesMetadataModelAttributeMap)
 							}
@@ -37723,6 +37923,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											cdnLoadbalancerArgMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerArgMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecArgMatchersMatchModelAttributeMap)
 										}
 
@@ -37894,6 +38095,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									cdnLoadbalancerChallengeRuleSpecModel.AsnChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.AsnChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecAsnChoiceModelAttributeMap)
 								}
 
@@ -37942,11 +38144,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									cdnLoadbalancerChallengeRuleSpecModel.BodyMatcher = cdnLoadbalancerMatcherTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.BodyMatcher = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecBodyMatcherModelAttributeMap)
 								}
@@ -38081,6 +38282,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									cdnLoadbalancerChallengeRuleSpecModel.ClientChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.ClientChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecClientChoiceModelAttributeMap)
 								}
 
@@ -38168,6 +38370,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecCookieMatchersMatchModelAttributeMap)
 										}
 
@@ -38242,11 +38445,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									cdnLoadbalancerChallengeRuleSpecModel.DomainMatcher = cdnLoadbalancerMatcherTypeBasicModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.DomainMatcher = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecDomainMatcherModelAttributeMap)
 								}
@@ -38363,6 +38565,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecHeadersMatchModelAttributeMap)
 										}
 
@@ -38432,11 +38635,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									cdnLoadbalancerChallengeRuleSpecModel.HttpMethod = cdnLoadbalancerHttpMethodMatcherTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.HttpMethod = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecHttpMethodModelAttributeMap)
 								}
@@ -38557,9 +38759,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 													}
 													// Semantic List Reconciliation: reconcile backend list order against client representation.
 													var priorValIpPrefixes types.List
-													response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+													if priorDiagsIpPrefixes.HasError() {
+														priorValIpPrefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 													response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -38570,9 +38772,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 												} else {
 													// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 													var priorValIpPrefixes types.List
-													response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+													if priorDiagsIpPrefixes.HasError() {
+														priorValIpPrefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 													response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -38593,9 +38795,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 													}
 													// Semantic List Reconciliation: reconcile backend list order against client representation.
 													var priorValIpv6Prefixes types.List
-													response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+													if priorDiagsIpv6Prefixes.HasError() {
+														priorValIpv6Prefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, listValue)
 													response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -38606,9 +38808,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 												} else {
 													// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 													var priorValIpv6Prefixes types.List
-													response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+													if priorDiagsIpv6Prefixes.HasError() {
+														priorValIpv6Prefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 													response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -38646,6 +38848,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									cdnLoadbalancerChallengeRuleSpecModel.IpChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.IpChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecIpChoiceModelAttributeMap)
 								}
 
@@ -38748,11 +38951,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									cdnLoadbalancerChallengeRuleSpecModel.Path = cdnLoadbalancerPathMatcherTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.Path = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecPathModelAttributeMap)
 								}
@@ -38870,6 +39072,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecQueryParamsMatchModelAttributeMap)
 										}
 
@@ -38986,6 +39189,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									cdnLoadbalancerChallengeRuleSpecModel.TlsFingerprintChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.TlsFingerprintChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecTlsFingerprintChoiceModelAttributeMap)
 								}
 
@@ -38998,11 +39202,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 								cdnLoadbalancerChallengeRuleModel.Spec = cdnLoadbalancerChallengeRuleSpecModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								cdnLoadbalancerChallengeRuleModel.Spec = types.ObjectValueMust(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecModelAttributeMap, map[string]attr.Value{
 									"arg_matchers": types.ListNull(types.ObjectType{AttrTypes: CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecArgMatchersModelAttributeMap}),
 									"asn_choice":   types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecAsnChoiceModelAttributeMap),
@@ -39053,11 +39256,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					policyBasedChallengeAttributeMap["rule_list"] = cdnLoadbalancerChallengeRuleListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					policyBasedChallengeAttributeMap["rule_list"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListModelAttributeMap)
 				}
@@ -39090,7 +39292,16 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
-		data.ChallengeTypeChoice = types.ObjectNull(CdnLoadbalancerChallengeTypeModelAttributeMap)
+
+		if data.ChallengeTypeChoice.IsNull() || data.ChallengeTypeChoice.IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["captcha_challenge"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["captcha_challenge"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["captcha_challenge"].(types.Object).Attributes()["cookie_expiry"].IsNull() || data.ChallengeTypeChoice.Attributes()["captcha_challenge"].(types.Object).Attributes()["cookie_expiry"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["captcha_challenge"].(types.Object).Attributes()["custom_page"].IsNull() || data.ChallengeTypeChoice.Attributes()["captcha_challenge"].(types.Object).Attributes()["custom_page"].IsUnknown()))) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).Attributes()["cookie_expiry"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).Attributes()["cookie_expiry"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).Attributes()["custom_page"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).Attributes()["custom_page"].IsUnknown()))) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["default_captcha_challenge_parameters"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["default_captcha_challenge_parameters"].IsUnknown()))) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["default_js_challenge_parameters"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["default_js_challenge_parameters"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["cookie_expiry"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["cookie_expiry"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["custom_page"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["custom_page"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["js_script_delay"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["js_script_delay"].IsUnknown()))))) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["default_mitigation_settings"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["default_mitigation_settings"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["name"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["name"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["namespace"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["namespace"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["tenant"].IsNull() || data.ChallengeTypeChoice.Attributes()["enable_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["tenant"].IsUnknown()))))))) && (data.ChallengeTypeChoice.Attributes()["js_challenge"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["js_challenge"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["js_challenge"].(types.Object).Attributes()["cookie_expiry"].IsNull() || data.ChallengeTypeChoice.Attributes()["js_challenge"].(types.Object).Attributes()["cookie_expiry"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["js_challenge"].(types.Object).Attributes()["custom_page"].IsNull() || data.ChallengeTypeChoice.Attributes()["js_challenge"].(types.Object).Attributes()["custom_page"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["js_challenge"].(types.Object).Attributes()["js_script_delay"].IsNull() || data.ChallengeTypeChoice.Attributes()["js_challenge"].(types.Object).Attributes()["js_script_delay"].IsUnknown()))) && (data.ChallengeTypeChoice.Attributes()["no_challenge"].IsNull() || data.ChallengeTypeChoice.Attributes()["no_challenge"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).Attributes()["cookie_expiry"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).Attributes()["cookie_expiry"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).Attributes()["custom_page"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["captcha_challenge_parameters"].(types.Object).Attributes()["custom_page"].IsUnknown()))) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["default_captcha_challenge_parameters"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["captcha_challenge_parameters_choice"].(types.Object).Attributes()["default_captcha_challenge_parameters"].IsUnknown()))) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["challenge_choice"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["challenge_choice"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["challenge_choice"].(types.Object).Attributes()["always_enable_captcha_challenge"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["challenge_choice"].(types.Object).Attributes()["always_enable_captcha_challenge"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["challenge_choice"].(types.Object).Attributes()["always_enable_js_challenge"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["challenge_choice"].(types.Object).Attributes()["always_enable_js_challenge"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["challenge_choice"].(types.Object).Attributes()["no_challenge"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["challenge_choice"].(types.Object).Attributes()["no_challenge"].IsUnknown()))) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["default_js_challenge_parameters"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["default_js_challenge_parameters"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["cookie_expiry"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["cookie_expiry"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["custom_page"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["custom_page"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["js_script_delay"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["js_challenge_parameters_choice"].(types.Object).Attributes()["js_challenge_parameters"].(types.Object).Attributes()["js_script_delay"].IsUnknown()))))) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["default_mitigation_settings"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["default_mitigation_settings"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).IsUnknown() || ((data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["name"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["name"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["namespace"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["namespace"].IsUnknown()) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["tenant"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["malicious_user_mitigation_choice"].(types.Object).Attributes()["malicious_user_mitigation"].(types.Object).Attributes()["tenant"].IsUnknown()))))) && (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["rule_list"].(types.Object).IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["rule_list"].(types.Object).IsUnknown() || (data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["rule_list"].(types.Object).Attributes()["rules"].IsNull() || data.ChallengeTypeChoice.Attributes()["policy_based_challenge"].(types.Object).Attributes()["rule_list"].(types.Object).Attributes()["rules"].IsUnknown()))))) {
+			data.ChallengeTypeChoice = types.ObjectValueMust(CdnLoadbalancerChallengeTypeModelAttributeMap, map[string]attr.Value{
+				"captcha_challenge":      types.ObjectNull(CdnLoadbalancerChallengeTypeCaptchaChallengeModelAttributeMap),
+				"enable_challenge":       types.ObjectNull(CdnLoadbalancerChallengeTypeEnableChallengeModelAttributeMap),
+				"js_challenge":           types.ObjectNull(CdnLoadbalancerChallengeTypeJsChallengeModelAttributeMap),
+				"no_challenge":           types.BoolValue(true),
+				"policy_based_challenge": types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeModelAttributeMap),
+			})
+		}
 	}
 
 	// resource SpecToModelRoot PointerField --> CorsPolicy
@@ -39490,11 +39701,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerSimpleDataGuardRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleDataGuardRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerDataGuardRulesMetadataModelAttributeMap)
 			}
@@ -39564,6 +39774,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					cdnLoadbalancerSchemaPathMatcherTypeModel.PathMatchChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cdnLoadbalancerSchemaPathMatcherTypeModel.PathMatchChoice = types.ObjectNull(CdnLoadbalancerDataGuardRulesPathPathMatchModelAttributeMap)
 				}
 
@@ -39576,11 +39787,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerSimpleDataGuardRuleModel.Path = cdnLoadbalancerSchemaPathMatcherTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleDataGuardRuleModel.Path = types.ObjectNull(CdnLoadbalancerDataGuardRulesPathModelAttributeMap)
 			}
@@ -39662,11 +39872,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerDDoSMitigationRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerDDoSMitigationRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMetadataModelAttributeMap)
 			}
@@ -39764,11 +39973,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							ddosClientSourceAttributeMap["asn_list"] = cdnLoadbalancerAsnMatchListModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							ddosClientSourceAttributeMap["asn_list"] = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceDdosClientSourceAsnListModelAttributeMap)
 						}
@@ -39824,11 +40032,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							ddosClientSourceAttributeMap["ja4_tls_fingerprint_matcher"] = cdnLoadbalancerJA4TlsFingerprintMatcherTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							ddosClientSourceAttributeMap["ja4_tls_fingerprint_matcher"] = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceDdosClientSourceJa4TlsFingerprintMatcherModelAttributeMap)
 						}
@@ -39898,11 +40105,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							ddosClientSourceAttributeMap["tls_fingerprint_matcher"] = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							ddosClientSourceAttributeMap["tls_fingerprint_matcher"] = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceDdosClientSourceTlsFingerprintMatcherModelAttributeMap)
 						}
@@ -39941,9 +40147,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 								}
 								// Semantic List Reconciliation: reconcile backend list order against client representation.
 								var priorValIpPrefixes types.List
-								response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+								if priorDiagsIpPrefixes.HasError() {
+									priorValIpPrefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 								response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -39954,9 +40160,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							} else {
 								// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 								var priorValIpPrefixes types.List
-								response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+								if priorDiagsIpPrefixes.HasError() {
+									priorValIpPrefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 								response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -39977,9 +40183,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 								}
 								// Semantic List Reconciliation: reconcile backend list order against client representation.
 								var priorValIpv6Prefixes types.List
-								response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+								if priorDiagsIpv6Prefixes.HasError() {
+									priorValIpv6Prefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, listValue)
 								response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -39990,9 +40196,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							} else {
 								// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 								var priorValIpv6Prefixes types.List
-								response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+								if priorDiagsIpv6Prefixes.HasError() {
+									priorValIpv6Prefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 								response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -40131,6 +40337,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 			cdnLoadbalancerDefaultCacheActionModel.CacheActionsChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerDefaultCacheActionModel.CacheActionsChoice = types.ObjectNull(CdnLoadbalancerDefaultCacheActionCacheActionsModelAttributeMap)
 		}
 
@@ -40371,11 +40578,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerGraphQLRuleModel.GraphqlSettings = cdnLoadbalancerGraphQLSettingsTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerGraphQLRuleModel.GraphqlSettings = types.ObjectNull(CdnLoadbalancerGraphqlRulesGraphqlSettingsModelAttributeMap)
 			}
@@ -40413,11 +40619,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerGraphQLRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerGraphQLRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerGraphqlRulesMetadataModelAttributeMap)
 			}
@@ -40586,6 +40791,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.IpReputationChoice = types.ObjectNull(CdnLoadbalancerIpReputationChoiceModelAttributeMap)
 	}
 
@@ -40651,11 +40857,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 			cdnLoadbalancerJWTValModel.Action = cdnLoadbalancerActionModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			cdnLoadbalancerJWTValModel.Action = types.ObjectValueMust(CdnLoadbalancerJwtValidationActionModelAttributeMap, map[string]attr.Value{
 				"action_choice": types.ObjectValueMust(CdnLoadbalancerJwtValidationActionActionChoiceModelAttributeMap, map[string]attr.Value{
 					"block": types.BoolValue(true),
@@ -40756,11 +40961,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					jwksConfigElement := jwksConfigOptionsWrapper.JwksConfig
 
 					// resource specToModelNested StringField --> Cleartext
-					if jwksConfigElement.GetCleartext() != "" {
-						jwksConfigAttributeMap["cleartext"] = types.StringValue(jwksConfigElement.GetCleartext())
-					} else {
-						// Empty string, set to null
-						jwksConfigAttributeMap["cleartext"] = types.StringNull()
+					// State Healing: preserve prior value when API returns empty or redacted for this field.
+					{
+						apiValCleartext := jwksConfigElement.GetCleartext()
+						isRedactedCleartext := false
+						isRedactedCleartext = strings.EqualFold(apiValCleartext, "Redacted") || strings.EqualFold(apiValCleartext, "[redacted]") || (len(apiValCleartext) >= 4 && strings.Trim(apiValCleartext, "*") == "")
+
+						if apiValCleartext != "" && !isRedactedCleartext {
+							jwksConfigAttributeMap["cleartext"] = types.StringValue(apiValCleartext)
+						} else {
+							var priorValCleartext types.String
+							priorDiagsCleartext := request.State.GetAttribute(ctx, path.Root("jwt_validation").AtName("jwks_configuration_choice").AtName("jwks_config").AtName("cleartext"), &priorValCleartext)
+							if !priorDiagsCleartext.HasError() && !priorValCleartext.IsNull() && !utils.ValueContainsUnknown(priorValCleartext) {
+								jwksConfigAttributeMap["cleartext"] = priorValCleartext
+							} else {
+								jwksConfigAttributeMap["cleartext"] = types.StringNull()
+							}
+						}
 					}
 
 					jwksConfigObj, jwksConfigObjDiags := types.ObjectValue(CdnLoadbalancerJwtValidationJwksConfigurationJwksConfigModelAttributeMap, jwksConfigAttributeMap)
@@ -40790,6 +41007,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 			cdnLoadbalancerJWTValModel.JwksConfigurationChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerJWTValModel.JwksConfigurationChoice = types.ObjectNull(CdnLoadbalancerJwtValidationJwksConfigurationModelAttributeMap)
 		}
 
@@ -40863,6 +41081,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerTargetModel.TargetChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerTargetModel.TargetChoice = types.ObjectNull(CdnLoadbalancerJwtValidationTargetTargetModelAttributeMap)
 			}
 
@@ -40875,11 +41094,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 			cdnLoadbalancerJWTValModel.Target = cdnLoadbalancerTargetModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerJWTValModel.Target = types.ObjectNull(CdnLoadbalancerJwtValidationTargetModelAttributeMap)
 		}
@@ -40941,11 +41159,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 			cdnLoadbalancerJWTValModel.TokenLocation = cdnLoadbalancerTokenLocationModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			cdnLoadbalancerJWTValModel.TokenLocation = types.ObjectValueMust(CdnLoadbalancerJwtValidationTokenLocationModelAttributeMap, map[string]attr.Value{
 				"token_location_choice": types.ObjectValueMust(CdnLoadbalancerJwtValidationTokenLocationTokenLocationModelAttributeMap, map[string]attr.Value{
 					"bearer_token": types.BoolValue(true),
@@ -41337,11 +41554,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									tlsCertParamsAttributeMap["tls_config"] = cdnLoadbalancerTlsConfigModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									tlsCertParamsAttributeMap["tls_config"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsCertParamsTlsConfigModelAttributeMap)
 								}
@@ -41477,6 +41693,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											cdnLoadbalancerTlsCertTypeModel.OcspStaplingChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerTlsCertTypeModel.OcspStaplingChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesOcspStaplingChoiceModelAttributeMap)
 										}
 
@@ -41518,12 +41735,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -41563,11 +41776,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("loadbalancer_type_choice").AtName("https").AtName("tls_cert_options").AtName("tls_certificates_choice").AtName("tls_inline_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -41607,13 +41832,13 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
 												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-												// secret_info_choice object from prior Terraform state so that the model reflects what the
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 												// user originally configured and Terraform does not detect a false drift.
 												{
 													savedSecretInfoChoicePath := path.Root("loadbalancer_type_choice").AtName("https").AtName("tls_cert_options").AtName("tls_certificates_choice").AtName("tls_inline_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice")
 													var savedSecretInfoChoice types.Object
 													stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 														cdnLoadbalancerSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 													} else {
 														cdnLoadbalancerSecretTypeModel.SecretInfoChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
@@ -41630,13 +41855,21 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											cdnLoadbalancerTlsCertTypeModel.PrivateKey = cdnLoadbalancerSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											cdnLoadbalancerTlsCertTypeModel.PrivateKey = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeyModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("loadbalancer_type_choice").AtName("https").AtName("tls_cert_options").AtName("tls_certificates_choice").AtName("tls_inline_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													cdnLoadbalancerTlsCertTypeModel.PrivateKey = savedPointerObject
+												} else {
+													cdnLoadbalancerTlsCertTypeModel.PrivateKey = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeyModelAttributeMap)
+												}
+											}
 										}
 
 										tlsCertificatesElements = append(tlsCertificatesElements, cdnLoadbalancerTlsCertTypeModel)
@@ -41803,11 +42036,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									tlsInlineParamsAttributeMap["tls_config"] = cdnLoadbalancerTlsConfigModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									tlsInlineParamsAttributeMap["tls_config"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsConfigModelAttributeMap)
 								}
@@ -41839,6 +42071,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 						cdnLoadbalancerTlsCertOptionsModel.TlsCertificatesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerTlsCertOptionsModel.TlsCertificatesChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceModelAttributeMap)
 					}
 
@@ -41851,11 +42084,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					httpsAttributeMap["tls_cert_options"] = cdnLoadbalancerTlsCertOptionsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpsAttributeMap["tls_cert_options"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsModelAttributeMap)
 				}
@@ -41954,11 +42186,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					httpsAutoCertAttributeMap["tls_config"] = cdnLoadbalancerCDNTLSConfigModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpsAutoCertAttributeMap["tls_config"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsAutoCertTlsConfigModelAttributeMap)
 				}
@@ -41993,6 +42224,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.LoadbalancerTypeChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeModelAttributeMap)
 	}
 
@@ -42044,7 +42276,13 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
-		data.MaliciousUserDetectionChoice = types.ObjectNull(CdnLoadbalancerMaliciousUserDetectionChoiceModelAttributeMap)
+
+		if data.MaliciousUserDetectionChoice.IsNull() || data.MaliciousUserDetectionChoice.IsUnknown() || ((data.MaliciousUserDetectionChoice.Attributes()["disable_malicious_user_detection"].IsNull() || data.MaliciousUserDetectionChoice.Attributes()["disable_malicious_user_detection"].IsUnknown()) && (data.MaliciousUserDetectionChoice.Attributes()["enable_malicious_user_detection"].IsNull() || data.MaliciousUserDetectionChoice.Attributes()["enable_malicious_user_detection"].IsUnknown())) {
+			data.MaliciousUserDetectionChoice = types.ObjectValueMust(CdnLoadbalancerMaliciousUserDetectionChoiceModelAttributeMap, map[string]attr.Value{
+				"disable_malicious_user_detection": types.BoolValue(true),
+				"enable_malicious_user_detection":  types.BoolNull(),
+			})
+		}
 	}
 
 	// resource SpecToModelRoot RequiredPointerField --> OriginPool
@@ -42075,11 +42313,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 			cdnLoadbalancerCdnOriginPoolTypeModel.MoreOriginOptions = cdnLoadbalancerOriginAdvancedCfgModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerCdnOriginPoolTypeModel.MoreOriginOptions = types.ObjectNull(CdnLoadbalancerOriginPoolMoreOriginOptionsModelAttributeMap)
 		}
@@ -42158,6 +42395,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 								publicIpAttributeMap["public_ip_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								publicIpAttributeMap["public_ip_choice"] = types.ObjectNull(CdnLoadbalancerOriginPoolOriginServersChoicePublicIpPublicIpChoiceModelAttributeMap)
 							}
 
@@ -42220,6 +42458,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					cdnLoadbalancerCDNOriginServerTypeModel.Choice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cdnLoadbalancerCDNOriginServerTypeModel.Choice = types.ObjectNull(CdnLoadbalancerOriginPoolOriginServersChoiceModelAttributeMap)
 				}
 
@@ -42272,11 +42511,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 			cdnLoadbalancerCdnOriginPoolTypeModel.PublicName = cdnLoadbalancerOriginServerPublicNameModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerCdnOriginPoolTypeModel.PublicName = types.ObjectNull(CdnLoadbalancerOriginPoolPublicNameModelAttributeMap)
 		}
@@ -42429,12 +42667,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -42474,11 +42708,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -42517,23 +42763,45 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-							} else {
-								if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-									// State Healing: Restore a redacted OneOf-pointer object from prior state.
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 									{
 										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 										var savedPointerObject types.Object
 										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
+							} else {
+								if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 										} else {
 											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
@@ -42571,7 +42839,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					requestHeadersToAddElements = append(requestHeadersToAddElements, cdnLoadbalancerHeaderManipulationOptionTypeModel)
@@ -42675,12 +42959,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -42720,11 +43000,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -42763,23 +43055,45 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-							} else {
-								if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-									// State Healing: Restore a redacted OneOf-pointer object from prior state.
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 									{
 										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
 										var savedPointerObject types.Object
 										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
+							} else {
+								if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 										} else {
 											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
@@ -42817,7 +43131,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					responseHeadersToAddElements = append(responseHeadersToAddElements, cdnLoadbalancerHeaderManipulationOptionTypeModel)
@@ -42862,11 +43192,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 			cdnLoadbalancerOtherSettingsModel.HeaderOptions = cdnLoadbalancerHeaderControlTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerOtherSettingsModel.HeaderOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsModelAttributeMap)
 		}
@@ -42910,11 +43239,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerLoggingOptionsTypeModel.ClientLogOptions = cdnLoadbalancerLogHeaderOptionsModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerLoggingOptionsTypeModel.ClientLogOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsLoggingOptionsClientLogOptionsModelAttributeMap)
 			}
@@ -42950,11 +43278,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerLoggingOptionsTypeModel.OriginLogOptions = cdnLoadbalancerLogHeaderOptionsModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerLoggingOptionsTypeModel.OriginLogOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsLoggingOptionsOriginLogOptionsModelAttributeMap)
 			}
@@ -42968,11 +43295,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 			cdnLoadbalancerOtherSettingsModel.LoggingOptions = cdnLoadbalancerLoggingOptionsTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerOtherSettingsModel.LoggingOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsLoggingOptionsModelAttributeMap)
 		}
@@ -43091,6 +43417,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerCookieManipulationOptionTypeModel.HttponlyChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.HttponlyChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesHttponlyModelAttributeMap)
 			}
 
@@ -43164,6 +43491,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SamesiteChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SamesiteChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesSamesiteModelAttributeMap)
 			}
 
@@ -43211,6 +43539,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SecureChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SecureChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesSecureModelAttributeMap)
 			}
 
@@ -43316,11 +43645,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							cdnLoadbalancerApiEndpointRuleModel.ApiEndpointMethod = cdnLoadbalancerHttpMethodMatcherTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerApiEndpointRuleModel.ApiEndpointMethod = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesApiEndpointMethodModelAttributeMap)
 						}
@@ -43682,9 +44010,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -43695,9 +44023,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -43718,9 +44046,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -43731,9 +44059,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -43845,11 +44173,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesClientMatcherTlsFingerprintMatcherModelAttributeMap)
 							}
@@ -43863,11 +44190,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							cdnLoadbalancerApiEndpointRuleModel.ClientMatcher = cdnLoadbalancerClientMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerApiEndpointRuleModel.ClientMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesClientMatcherModelAttributeMap)
 						}
@@ -44121,6 +44447,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							cdnLoadbalancerApiEndpointRuleModel.RateLimiterChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							cdnLoadbalancerApiEndpointRuleModel.RateLimiterChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRateLimiterChoiceModelAttributeMap)
 						}
 
@@ -44216,6 +44543,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherCookieMatchersMatchModelAttributeMap)
 									}
 
@@ -44350,6 +44678,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherHeadersMatchModelAttributeMap)
 									}
 
@@ -44484,6 +44813,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherJwtClaimsMatchModelAttributeMap)
 									}
 
@@ -44626,6 +44956,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherQueryParamsMatchModelAttributeMap)
 									}
 
@@ -44656,11 +44987,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							cdnLoadbalancerApiEndpointRuleModel.RequestMatcher = cdnLoadbalancerReqMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerApiEndpointRuleModel.RequestMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherModelAttributeMap)
 						}
@@ -45062,9 +45392,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 															}
 															// Semantic List Reconciliation: reconcile backend list order against client representation.
 															var priorValIpPrefixes types.List
-															response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+															if priorDiagsIpPrefixes.HasError() {
+																priorValIpPrefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 															response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -45075,9 +45405,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 														} else {
 															// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 															var priorValIpPrefixes types.List
-															response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+															if priorDiagsIpPrefixes.HasError() {
+																priorValIpPrefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 															response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -45098,9 +45428,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 															}
 															// Semantic List Reconciliation: reconcile backend list order against client representation.
 															var priorValIpv6Prefixes types.List
-															response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+															if priorDiagsIpv6Prefixes.HasError() {
+																priorValIpv6Prefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, listValue)
 															response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -45111,9 +45441,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 														} else {
 															// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 															var priorValIpv6Prefixes types.List
-															response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+															if priorDiagsIpv6Prefixes.HasError() {
+																priorValIpv6Prefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 															response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -45225,11 +45555,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesClientMatcherTlsFingerprintMatcherModelAttributeMap)
 										}
@@ -45243,11 +45572,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 										cdnLoadbalancerBypassRateLimitingRuleModel.ClientMatcher = cdnLoadbalancerClientMatcherModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										cdnLoadbalancerBypassRateLimitingRuleModel.ClientMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesClientMatcherModelAttributeMap)
 									}
@@ -45531,6 +45859,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 													cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherCookieMatchersMatchModelAttributeMap)
 												}
 
@@ -45665,6 +45994,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 													cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherHeadersMatchModelAttributeMap)
 												}
 
@@ -45799,6 +46129,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 													cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherJwtClaimsMatchModelAttributeMap)
 												}
 
@@ -45941,6 +46272,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 													cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherQueryParamsMatchModelAttributeMap)
 												}
 
@@ -45971,11 +46303,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 										cdnLoadbalancerBypassRateLimitingRuleModel.RequestMatcher = cdnLoadbalancerReqMatcherModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										cdnLoadbalancerBypassRateLimitingRuleModel.RequestMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherModelAttributeMap)
 									}
@@ -46537,9 +46868,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -46550,9 +46881,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -46573,9 +46904,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -46586,9 +46917,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -46700,11 +47031,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesClientMatcherTlsFingerprintMatcherModelAttributeMap)
 							}
@@ -46718,11 +47048,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							cdnLoadbalancerServerUrlRuleModel.ClientMatcher = cdnLoadbalancerClientMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerServerUrlRuleModel.ClientMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesClientMatcherModelAttributeMap)
 						}
@@ -46976,6 +47305,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							cdnLoadbalancerServerUrlRuleModel.RateLimiterChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							cdnLoadbalancerServerUrlRuleModel.RateLimiterChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRateLimiterChoiceModelAttributeMap)
 						}
 
@@ -47071,6 +47401,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherCookieMatchersMatchModelAttributeMap)
 									}
 
@@ -47205,6 +47536,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherHeadersMatchModelAttributeMap)
 									}
 
@@ -47339,6 +47671,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherJwtClaimsMatchModelAttributeMap)
 									}
 
@@ -47481,6 +47814,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherQueryParamsMatchModelAttributeMap)
 									}
 
@@ -47511,11 +47845,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 							cdnLoadbalancerServerUrlRuleModel.RequestMatcher = cdnLoadbalancerReqMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerServerUrlRuleModel.RequestMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherModelAttributeMap)
 						}
@@ -47969,6 +48302,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									actionBlockAttributeMap["block_duration_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									actionBlockAttributeMap["block_duration_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitRateLimiterActionChoiceActionBlockBlockDurationChoiceModelAttributeMap)
 								}
 
@@ -48008,6 +48342,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 						cdnLoadbalancerRateLimitValueModel.ActionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerRateLimitValueModel.ActionChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitRateLimiterActionChoiceModelAttributeMap)
 					}
 
@@ -48045,11 +48380,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 					rateLimitAttributeMap["rate_limiter"] = cdnLoadbalancerRateLimitValueModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimitAttributeMap["rate_limiter"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitRateLimiterModelAttributeMap)
 				}
@@ -48082,7 +48416,14 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
-		data.RateLimitChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceModelAttributeMap)
+
+		if data.RateLimitChoice.IsNull() || data.RateLimitChoice.IsUnknown() || ((data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).IsUnknown() || ((data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["api_endpoint_rules"].IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["api_endpoint_rules"].IsUnknown()) && (data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).IsUnknown() || ((data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["bypass_rate_limiting_rules"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["bypass_rate_limiting_rules"].(types.Object).IsUnknown() || (data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["bypass_rate_limiting_rules"].(types.Object).Attributes()["bypass_rate_limiting_rules"].IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["bypass_rate_limiting_rules"].(types.Object).Attributes()["bypass_rate_limiting_rules"].IsUnknown())) && (data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["custom_ip_allowed_list"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["custom_ip_allowed_list"].(types.Object).IsUnknown() || (data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["custom_ip_allowed_list"].(types.Object).Attributes()["rate_limiter_allowed_prefixes"].IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["custom_ip_allowed_list"].(types.Object).Attributes()["rate_limiter_allowed_prefixes"].IsUnknown())) && (data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).IsUnknown() || ((data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).Attributes()["ipv6_prefixes"].IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).Attributes()["ipv6_prefixes"].IsUnknown()) && (data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).Attributes()["prefixes"].IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).Attributes()["prefixes"].IsUnknown()))) && (data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["no_ip_allowed_list"].IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["no_ip_allowed_list"].IsUnknown()))) && (data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["server_url_rules"].IsNull() || data.RateLimitChoice.Attributes()["api_rate_limit"].(types.Object).Attributes()["server_url_rules"].IsUnknown()))) && (data.RateLimitChoice.Attributes()["disable_rate_limit"].IsNull() || data.RateLimitChoice.Attributes()["disable_rate_limit"].IsUnknown()) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).IsUnknown() || ((data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).IsUnknown() || ((data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["custom_ip_allowed_list"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["custom_ip_allowed_list"].(types.Object).IsUnknown() || (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["custom_ip_allowed_list"].(types.Object).Attributes()["rate_limiter_allowed_prefixes"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["custom_ip_allowed_list"].(types.Object).Attributes()["rate_limiter_allowed_prefixes"].IsUnknown())) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).IsUnknown() || ((data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).Attributes()["ipv6_prefixes"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).Attributes()["ipv6_prefixes"].IsUnknown()) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).Attributes()["prefixes"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["ip_allowed_list"].(types.Object).Attributes()["prefixes"].IsUnknown()))) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["no_ip_allowed_list"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["ip_allowed_list_choice"].(types.Object).Attributes()["no_ip_allowed_list"].IsUnknown()))) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["policy_choice"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["policy_choice"].(types.Object).IsUnknown() || ((data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["policy_choice"].(types.Object).Attributes()["no_policies"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["policy_choice"].(types.Object).Attributes()["no_policies"].IsUnknown()) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["policy_choice"].(types.Object).Attributes()["policies"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["policy_choice"].(types.Object).Attributes()["policies"].(types.Object).IsUnknown() || (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["policy_choice"].(types.Object).Attributes()["policies"].(types.Object).Attributes()["policies"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["policy_choice"].(types.Object).Attributes()["policies"].(types.Object).Attributes()["policies"].IsUnknown())))) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).IsUnknown() || ((data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).IsUnknown() || ((data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).IsUnknown() || (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).IsUnknown() || ((data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["hours"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["hours"].(types.Object).IsUnknown() || (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["hours"].(types.Object).Attributes()["duration"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["hours"].(types.Object).Attributes()["duration"].IsUnknown())) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["minutes"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["minutes"].(types.Object).IsUnknown() || (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["minutes"].(types.Object).Attributes()["duration"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["minutes"].(types.Object).Attributes()["duration"].IsUnknown())) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["seconds"].(types.Object).IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["seconds"].(types.Object).IsUnknown() || (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["seconds"].(types.Object).Attributes()["duration"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["action_block"].(types.Object).Attributes()["block_duration_choice"].(types.Object).Attributes()["seconds"].(types.Object).Attributes()["duration"].IsUnknown()))))) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["disabled"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["action_choice"].(types.Object).Attributes()["disabled"].IsUnknown()))) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["burst_multiplier"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["burst_multiplier"].IsUnknown()) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["period_multiplier"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["period_multiplier"].IsUnknown()) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["total_number"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["total_number"].IsUnknown()) && (data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["unit"].IsNull() || data.RateLimitChoice.Attributes()["rate_limit"].(types.Object).Attributes()["rate_limiter"].(types.Object).Attributes()["unit"].IsUnknown())))))) {
+			data.RateLimitChoice = types.ObjectValueMust(CdnLoadbalancerRateLimitChoiceModelAttributeMap, map[string]attr.Value{
+				"api_rate_limit":     types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitModelAttributeMap),
+				"disable_rate_limit": types.BoolValue(true),
+				"rate_limit":         types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitModelAttributeMap),
+			})
+		}
 	}
 
 	// resource SpecToModelRoot ArrayOfPointerField --> ServiceDomains
@@ -48256,6 +48597,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ServicePolicyChoice = types.ObjectNull(CdnLoadbalancerServicePolicyChoiceModelAttributeMap)
 	}
 
@@ -48514,6 +48856,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(CdnLoadbalancerTrustedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 								}
 
@@ -48592,6 +48935,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = types.ObjectNull(CdnLoadbalancerTrustedClientsClientSourceChoiceModelAttributeMap)
 			}
 
@@ -48635,11 +48979,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerTrustedClientsMetadataModelAttributeMap)
 			}
@@ -48758,7 +49101,13 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
-		data.UserIdChoice = types.ObjectNull(CdnLoadbalancerUserIdChoiceModelAttributeMap)
+
+		if data.UserIdChoice.IsNull() || data.UserIdChoice.IsUnknown() || ((data.UserIdChoice.Attributes()["user_id_client_ip"].IsNull() || data.UserIdChoice.Attributes()["user_id_client_ip"].IsUnknown()) && (data.UserIdChoice.Attributes()["user_identification"].(types.Object).IsNull() || data.UserIdChoice.Attributes()["user_identification"].(types.Object).IsUnknown() || ((data.UserIdChoice.Attributes()["user_identification"].(types.Object).Attributes()["name"].IsNull() || data.UserIdChoice.Attributes()["user_identification"].(types.Object).Attributes()["name"].IsUnknown()) && (data.UserIdChoice.Attributes()["user_identification"].(types.Object).Attributes()["namespace"].IsNull() || data.UserIdChoice.Attributes()["user_identification"].(types.Object).Attributes()["namespace"].IsUnknown()) && (data.UserIdChoice.Attributes()["user_identification"].(types.Object).Attributes()["tenant"].IsNull() || data.UserIdChoice.Attributes()["user_identification"].(types.Object).Attributes()["tenant"].IsUnknown())))) {
+			data.UserIdChoice = types.ObjectValueMust(CdnLoadbalancerUserIdChoiceModelAttributeMap, map[string]attr.Value{
+				"user_id_client_ip":   types.BoolValue(true),
+				"user_identification": types.ObjectNull(CdnLoadbalancerUserIdChoiceUserIdentificationModelAttributeMap),
+			})
+		}
 	}
 
 	// resource SpecToModelRoot OneOfField --> WafChoice
@@ -48989,11 +49338,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 								cdnLoadbalancerSimpleWafExclusionRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerSimpleWafExclusionRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceWafExclusionInlineRulesRulesMetadataModelAttributeMap)
 							}
@@ -49355,6 +49703,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 								cdnLoadbalancerSimpleWafExclusionRuleModel.WafAdvancedConfigurationChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerSimpleWafExclusionRuleModel.WafAdvancedConfigurationChoice = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceWafExclusionInlineRulesRulesWafAdvancedConfigurationModelAttributeMap)
 							}
 
@@ -49403,6 +49752,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 			cdnLoadbalancerWafExclusionModel.WafExclusionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerWafExclusionModel.WafExclusionChoice = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceModelAttributeMap)
 		}
 
@@ -49418,22 +49768,6 @@ func (r *ResourceF5XCCdnLoadbalancer) Read(ctx context.Context, request resource
 		data.WafExclusion = wafExclusionObj
 	} else {
 		data.WafExclusion = types.ObjectNull(CdnLoadbalancerWafExclusionModelAttributeMap)
-	}
-
-	// Restore prior state for JwtValidation. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorJwtValidation.IsNull() && !priorJwtValidation.IsUnknown() {
-		data.JwtValidation = priorJwtValidation
-	}
-	// Restore prior state for LoadbalancerTypeChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorLoadbalancerTypeChoice.IsNull() && !priorLoadbalancerTypeChoice.IsUnknown() {
-		data.LoadbalancerTypeChoice = priorLoadbalancerTypeChoice
-	}
-	// Restore prior state for OtherSettings. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorOtherSettings.IsNull() && !priorOtherSettings.IsUnknown() {
-		data.OtherSettings = priorOtherSettings
 	}
 
 	if response.Diagnostics.HasError() {
@@ -49460,9 +49794,6 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planJwtValidation := data.JwtValidation
-	planLoadbalancerTypeChoice := data.LoadbalancerTypeChoice
-	planOtherSettings := data.OtherSettings
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -57849,7 +58180,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -57912,8 +58243,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -57961,8 +58292,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -58276,6 +58607,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(CdnLoadbalancerBlockedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 								}
 
@@ -58354,6 +58686,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = types.ObjectNull(CdnLoadbalancerBlockedClientsClientSourceChoiceModelAttributeMap)
 			}
 
@@ -58397,11 +58730,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerBlockedClientsMetadataModelAttributeMap)
 			}
@@ -58575,6 +58907,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					enableChallengeAttributeMap["captcha_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableChallengeAttributeMap["captcha_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypeEnableChallengeCaptchaChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -58648,6 +58981,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					enableChallengeAttributeMap["js_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableChallengeAttributeMap["js_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypeEnableChallengeJsChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -58731,6 +59065,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					enableChallengeAttributeMap["malicious_user_mitigation_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					enableChallengeAttributeMap["malicious_user_mitigation_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypeEnableChallengeMaliciousUserMitigationChoiceModelAttributeMap)
 				}
 
@@ -58866,6 +59201,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					policyBasedChallengeAttributeMap["captcha_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["captcha_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeCaptchaChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -58922,6 +59258,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					policyBasedChallengeAttributeMap["challenge_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["challenge_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeChallengeChoiceModelAttributeMap)
 				}
 
@@ -58995,6 +59332,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					policyBasedChallengeAttributeMap["js_challenge_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["js_challenge_parameters_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeJsChallengeParametersChoiceModelAttributeMap)
 				}
 
@@ -59078,6 +59416,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					policyBasedChallengeAttributeMap["malicious_user_mitigation_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					policyBasedChallengeAttributeMap["malicious_user_mitigation_choice"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeMaliciousUserMitigationChoiceModelAttributeMap)
 				}
 
@@ -59131,11 +59470,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerChallengeRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerChallengeRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesMetadataModelAttributeMap)
 							}
@@ -59253,6 +59591,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											cdnLoadbalancerArgMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerArgMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecArgMatchersMatchModelAttributeMap)
 										}
 
@@ -59424,6 +59763,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.AsnChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.AsnChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecAsnChoiceModelAttributeMap)
 								}
 
@@ -59472,11 +59812,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.BodyMatcher = cdnLoadbalancerMatcherTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.BodyMatcher = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecBodyMatcherModelAttributeMap)
 								}
@@ -59534,6 +59873,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.ChallengeActionChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.ChallengeActionChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecChallengeActionModelAttributeMap)
 								}
 
@@ -59607,6 +59947,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.ClientChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.ClientChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecClientChoiceModelAttributeMap)
 								}
 
@@ -59694,6 +60035,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecCookieMatchersMatchModelAttributeMap)
 										}
 
@@ -59768,11 +60110,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.DomainMatcher = cdnLoadbalancerMatcherTypeBasicModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.DomainMatcher = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecDomainMatcherModelAttributeMap)
 								}
@@ -59889,6 +60230,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecHeadersMatchModelAttributeMap)
 										}
 
@@ -59958,11 +60300,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.HttpMethod = cdnLoadbalancerHttpMethodMatcherTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.HttpMethod = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecHttpMethodModelAttributeMap)
 								}
@@ -60083,9 +60424,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 													}
 													// Semantic List Reconciliation: reconcile backend list order against client representation.
 													var priorValIpPrefixes types.List
-													response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+													if priorDiagsIpPrefixes.HasError() {
+														priorValIpPrefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 													response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -60096,9 +60437,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 												} else {
 													// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 													var priorValIpPrefixes types.List
-													response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+													if priorDiagsIpPrefixes.HasError() {
+														priorValIpPrefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 													response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -60119,9 +60460,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 													}
 													// Semantic List Reconciliation: reconcile backend list order against client representation.
 													var priorValIpv6Prefixes types.List
-													response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+													if priorDiagsIpv6Prefixes.HasError() {
+														priorValIpv6Prefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 													response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -60132,9 +60473,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 												} else {
 													// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 													var priorValIpv6Prefixes types.List
-													response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-													if response.Diagnostics.HasError() {
-														return
+													priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("challenge_type_choice").AtName("policy_based_challenge").AtName("rule_list").AtName("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+													if priorDiagsIpv6Prefixes.HasError() {
+														priorValIpv6Prefixes = types.ListNull(types.StringType)
 													}
 													reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 													response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -60172,6 +60513,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.IpChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.IpChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecIpChoiceModelAttributeMap)
 								}
 
@@ -60274,11 +60616,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.Path = cdnLoadbalancerPathMatcherTypeModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									cdnLoadbalancerChallengeRuleSpecModel.Path = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecPathModelAttributeMap)
 								}
@@ -60396,6 +60737,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecQueryParamsMatchModelAttributeMap)
 										}
 
@@ -60512,6 +60854,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerChallengeRuleSpecModel.TlsFingerprintChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerChallengeRuleSpecModel.TlsFingerprintChoice = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecTlsFingerprintChoiceModelAttributeMap)
 								}
 
@@ -60524,11 +60867,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerChallengeRuleModel.Spec = cdnLoadbalancerChallengeRuleSpecModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerChallengeRuleModel.Spec = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListRulesSpecModelAttributeMap)
 							}
@@ -60561,11 +60903,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					policyBasedChallengeAttributeMap["rule_list"] = cdnLoadbalancerChallengeRuleListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					policyBasedChallengeAttributeMap["rule_list"] = types.ObjectNull(CdnLoadbalancerChallengeTypePolicyBasedChallengeRuleListModelAttributeMap)
 				}
@@ -60598,6 +60939,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ChallengeTypeChoice = types.ObjectNull(CdnLoadbalancerChallengeTypeModelAttributeMap)
 	}
 
@@ -60757,6 +61099,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerCsrfPolicyModel.AllowedDomainsChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerCsrfPolicyModel.AllowedDomainsChoice = types.ObjectNull(CdnLoadbalancerCsrfPolicyAllowedDomainsModelAttributeMap)
 		}
 
@@ -60893,6 +61236,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerSimpleDataGuardRuleModel.ActionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerSimpleDataGuardRuleModel.ActionChoice = types.ObjectNull(CdnLoadbalancerDataGuardRulesActionChoiceModelAttributeMap)
 			}
 
@@ -60951,6 +61295,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerSimpleDataGuardRuleModel.DomainChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerSimpleDataGuardRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerDataGuardRulesDomainChoiceModelAttributeMap)
 			}
 
@@ -60987,11 +61332,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerSimpleDataGuardRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleDataGuardRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerDataGuardRulesMetadataModelAttributeMap)
 			}
@@ -61061,6 +61405,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					cdnLoadbalancerSchemaPathMatcherTypeModel.PathMatchChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cdnLoadbalancerSchemaPathMatcherTypeModel.PathMatchChoice = types.ObjectNull(CdnLoadbalancerDataGuardRulesPathPathMatchModelAttributeMap)
 				}
 
@@ -61073,11 +61418,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerSimpleDataGuardRuleModel.Path = cdnLoadbalancerSchemaPathMatcherTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleDataGuardRuleModel.Path = types.ObjectNull(CdnLoadbalancerDataGuardRulesPathModelAttributeMap)
 			}
@@ -61159,11 +61503,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerDDoSMitigationRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerDDoSMitigationRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMetadataModelAttributeMap)
 			}
@@ -61203,6 +61546,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerDDoSMitigationRuleModel.MitigationActionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerDDoSMitigationRuleModel.MitigationActionChoice = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationActionModelAttributeMap)
 			}
 
@@ -61259,11 +61603,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							ddosClientSourceAttributeMap["asn_list"] = cdnLoadbalancerAsnMatchListModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							ddosClientSourceAttributeMap["asn_list"] = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceDdosClientSourceAsnListModelAttributeMap)
 						}
@@ -61319,11 +61662,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							ddosClientSourceAttributeMap["ja4_tls_fingerprint_matcher"] = cdnLoadbalancerJA4TlsFingerprintMatcherTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							ddosClientSourceAttributeMap["ja4_tls_fingerprint_matcher"] = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceDdosClientSourceJa4TlsFingerprintMatcherModelAttributeMap)
 						}
@@ -61393,11 +61735,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							ddosClientSourceAttributeMap["tls_fingerprint_matcher"] = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							ddosClientSourceAttributeMap["tls_fingerprint_matcher"] = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceDdosClientSourceTlsFingerprintMatcherModelAttributeMap)
 						}
@@ -61436,9 +61777,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								}
 								// Semantic List Reconciliation: reconcile backend list order against client representation.
 								var priorValIpPrefixes types.List
-								response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+								if priorDiagsIpPrefixes.HasError() {
+									priorValIpPrefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 								response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -61449,9 +61790,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							} else {
 								// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 								var priorValIpPrefixes types.List
-								response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+								if priorDiagsIpPrefixes.HasError() {
+									priorValIpPrefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 								response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -61472,9 +61813,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								}
 								// Semantic List Reconciliation: reconcile backend list order against client representation.
 								var priorValIpv6Prefixes types.List
-								response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+								if priorDiagsIpv6Prefixes.HasError() {
+									priorValIpv6Prefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 								response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -61485,9 +61826,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							} else {
 								// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 								var priorValIpv6Prefixes types.List
-								response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-								if response.Diagnostics.HasError() {
-									return
+								priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("ddos_mitigation_rules").AtListIndex(i).AtName("mitigation_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+								if priorDiagsIpv6Prefixes.HasError() {
+									priorValIpv6Prefixes = types.ListNull(types.StringType)
 								}
 								reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 								response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -61525,6 +61866,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerDDoSMitigationRuleModel.MitigationChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerDDoSMitigationRuleModel.MitigationChoice = types.ObjectNull(CdnLoadbalancerDdosMitigationRulesMitigationChoiceModelAttributeMap)
 			}
 
@@ -61619,6 +61961,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerDefaultCacheActionModel.CacheActionsChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerDefaultCacheActionModel.CacheActionsChoice = types.ObjectNull(CdnLoadbalancerDefaultCacheActionCacheActionsModelAttributeMap)
 		}
 
@@ -61768,6 +62111,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerGraphQLRuleModel.DomainChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerGraphQLRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerGraphqlRulesDomainChoiceModelAttributeMap)
 			}
 
@@ -61831,6 +62175,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					cdnLoadbalancerGraphQLSettingsTypeModel.AllowIntrospectionQueriesChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cdnLoadbalancerGraphQLSettingsTypeModel.AllowIntrospectionQueriesChoice = types.ObjectNull(CdnLoadbalancerGraphqlRulesGraphqlSettingsAllowIntrospectionQueriesChoiceModelAttributeMap)
 				}
 
@@ -61852,11 +62197,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerGraphQLRuleModel.GraphqlSettings = cdnLoadbalancerGraphQLSettingsTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerGraphQLRuleModel.GraphqlSettings = types.ObjectNull(CdnLoadbalancerGraphqlRulesGraphqlSettingsModelAttributeMap)
 			}
@@ -61894,11 +62238,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerGraphQLRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerGraphQLRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerGraphqlRulesMetadataModelAttributeMap)
 			}
@@ -61947,6 +62290,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerGraphQLRuleModel.MethodChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerGraphQLRuleModel.MethodChoice = types.ObjectNull(CdnLoadbalancerGraphqlRulesMethodChoiceModelAttributeMap)
 			}
 
@@ -62064,6 +62408,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.IpReputationChoice = types.ObjectNull(CdnLoadbalancerIpReputationChoiceModelAttributeMap)
 	}
 
@@ -62115,6 +62460,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerActionModel.ActionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerActionModel.ActionChoice = types.ObjectNull(CdnLoadbalancerJwtValidationActionActionChoiceModelAttributeMap)
 			}
 
@@ -62127,11 +62473,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerJWTValModel.Action = cdnLoadbalancerActionModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerJWTValModel.Action = types.ObjectNull(CdnLoadbalancerJwtValidationActionModelAttributeMap)
 		}
@@ -62229,11 +62574,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					jwksConfigElement := jwksConfigOptionsWrapper.JwksConfig
 
 					// resource specToModelNested StringField --> Cleartext
-					if jwksConfigElement.GetCleartext() != "" {
-						jwksConfigAttributeMap["cleartext"] = types.StringValue(jwksConfigElement.GetCleartext())
-					} else {
-						// Empty string, set to null
-						jwksConfigAttributeMap["cleartext"] = types.StringNull()
+					// State Healing: preserve prior value when API returns empty or redacted for this field.
+					{
+						apiValCleartext := jwksConfigElement.GetCleartext()
+						isRedactedCleartext := false
+						isRedactedCleartext = strings.EqualFold(apiValCleartext, "Redacted") || strings.EqualFold(apiValCleartext, "[redacted]") || (len(apiValCleartext) >= 4 && strings.Trim(apiValCleartext, "*") == "")
+
+						if apiValCleartext != "" && !isRedactedCleartext {
+							jwksConfigAttributeMap["cleartext"] = types.StringValue(apiValCleartext)
+						} else {
+							var priorValCleartext types.String
+							priorDiagsCleartext := request.Plan.GetAttribute(ctx, path.Root("jwt_validation").AtName("jwks_configuration_choice").AtName("jwks_config").AtName("cleartext"), &priorValCleartext)
+							if !priorDiagsCleartext.HasError() && !priorValCleartext.IsNull() && !utils.ValueContainsUnknown(priorValCleartext) {
+								jwksConfigAttributeMap["cleartext"] = priorValCleartext
+							} else {
+								jwksConfigAttributeMap["cleartext"] = types.StringNull()
+							}
+						}
 					}
 
 					jwksConfigObj, jwksConfigObjDiags := types.ObjectValue(CdnLoadbalancerJwtValidationJwksConfigurationJwksConfigModelAttributeMap, jwksConfigAttributeMap)
@@ -62263,6 +62620,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerJWTValModel.JwksConfigurationChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerJWTValModel.JwksConfigurationChoice = types.ObjectNull(CdnLoadbalancerJwtValidationJwksConfigurationModelAttributeMap)
 		}
 
@@ -62336,6 +62694,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerTargetModel.TargetChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerTargetModel.TargetChoice = types.ObjectNull(CdnLoadbalancerJwtValidationTargetTargetModelAttributeMap)
 			}
 
@@ -62348,11 +62707,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerJWTValModel.Target = cdnLoadbalancerTargetModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerJWTValModel.Target = types.ObjectNull(CdnLoadbalancerJwtValidationTargetModelAttributeMap)
 		}
@@ -62400,6 +62758,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerTokenLocationModel.TokenLocationChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerTokenLocationModel.TokenLocationChoice = types.ObjectNull(CdnLoadbalancerJwtValidationTokenLocationTokenLocationModelAttributeMap)
 			}
 
@@ -62412,11 +62771,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerJWTValModel.TokenLocation = cdnLoadbalancerTokenLocationModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerJWTValModel.TokenLocation = types.ObjectNull(CdnLoadbalancerJwtValidationTokenLocationModelAttributeMap)
 		}
@@ -62518,6 +62876,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.L7DdosAutoMitigationActionChoice = types.ObjectNull(CdnLoadbalancerL7DdosAutoMitigationActionModelAttributeMap)
 	}
 
@@ -62781,6 +63140,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerTlsConfigModel.Choice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerTlsConfigModel.Choice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsCertParamsTlsConfigChoiceModelAttributeMap)
 									}
 
@@ -62793,11 +63153,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									tlsCertParamsAttributeMap["tls_config"] = cdnLoadbalancerTlsConfigModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									tlsCertParamsAttributeMap["tls_config"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsCertParamsTlsConfigModelAttributeMap)
 								}
@@ -62933,6 +63292,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											cdnLoadbalancerTlsCertTypeModel.OcspStaplingChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerTlsCertTypeModel.OcspStaplingChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesOcspStaplingChoiceModelAttributeMap)
 										}
 
@@ -62974,12 +63334,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -63019,11 +63375,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("loadbalancer_type_choice").AtName("https").AtName("tls_cert_options").AtName("tls_certificates_choice").AtName("tls_inline_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -63062,7 +63430,19 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 												cdnLoadbalancerSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												cdnLoadbalancerSecretTypeModel.SecretInfoChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("loadbalancer_type_choice").AtName("https").AtName("tls_cert_options").AtName("tls_certificates_choice").AtName("tls_inline_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														cdnLoadbalancerSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														cdnLoadbalancerSecretTypeModel.SecretInfoChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -63074,13 +63454,21 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											cdnLoadbalancerTlsCertTypeModel.PrivateKey = cdnLoadbalancerSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											cdnLoadbalancerTlsCertTypeModel.PrivateKey = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeyModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("loadbalancer_type_choice").AtName("https").AtName("tls_cert_options").AtName("tls_certificates_choice").AtName("tls_inline_params").AtName("tls_certificates").AtListIndex(i).AtName("private_key")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													cdnLoadbalancerTlsCertTypeModel.PrivateKey = savedPointerObject
+												} else {
+													cdnLoadbalancerTlsCertTypeModel.PrivateKey = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsCertificatesPrivateKeyModelAttributeMap)
+												}
+											}
 										}
 
 										tlsCertificatesElements = append(tlsCertificatesElements, cdnLoadbalancerTlsCertTypeModel)
@@ -63230,6 +63618,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerTlsConfigModel.Choice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerTlsConfigModel.Choice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsConfigChoiceModelAttributeMap)
 									}
 
@@ -63242,11 +63631,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									tlsInlineParamsAttributeMap["tls_config"] = cdnLoadbalancerTlsConfigModelObj
 
 								} else {
-									// The source field is nil (e.g. redacted by the API).
-									// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-									// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-									// because the API may always return a non-nil struct (with REDACTED values) for this field,
-									// making this else-branch unreachable. The child OneOf handles the actual healing.
+									// The source field is nil (e.g. omitted or stripped by the API).
+									// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+									// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+									// to heal inside specToModelNested.
 									// The target is a types.Object, so we use types.ObjectNull.
 									tlsInlineParamsAttributeMap["tls_config"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceTlsInlineParamsTlsConfigModelAttributeMap)
 								}
@@ -63278,6 +63666,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 						cdnLoadbalancerTlsCertOptionsModel.TlsCertificatesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerTlsCertOptionsModel.TlsCertificatesChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsTlsCertificatesChoiceModelAttributeMap)
 					}
 
@@ -63290,11 +63679,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					httpsAttributeMap["tls_cert_options"] = cdnLoadbalancerTlsCertOptionsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpsAttributeMap["tls_cert_options"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsTlsCertOptionsModelAttributeMap)
 				}
@@ -63378,6 +63766,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 						cdnLoadbalancerCDNTLSConfigModel.Choice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerCDNTLSConfigModel.Choice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsAutoCertTlsConfigChoiceModelAttributeMap)
 					}
 
@@ -63390,11 +63779,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					httpsAutoCertAttributeMap["tls_config"] = cdnLoadbalancerCDNTLSConfigModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpsAutoCertAttributeMap["tls_config"] = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeHttpsAutoCertTlsConfigModelAttributeMap)
 				}
@@ -63429,6 +63817,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.LoadbalancerTypeChoice = types.ObjectNull(CdnLoadbalancerLoadbalancerTypeModelAttributeMap)
 	}
 
@@ -63480,6 +63869,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.MaliciousUserDetectionChoice = types.ObjectNull(CdnLoadbalancerMaliciousUserDetectionChoiceModelAttributeMap)
 	}
 
@@ -63511,11 +63901,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerCdnOriginPoolTypeModel.MoreOriginOptions = cdnLoadbalancerOriginAdvancedCfgModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerCdnOriginPoolTypeModel.MoreOriginOptions = types.ObjectNull(CdnLoadbalancerOriginPoolMoreOriginOptionsModelAttributeMap)
 		}
@@ -63594,6 +63983,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								publicIpAttributeMap["public_ip_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								publicIpAttributeMap["public_ip_choice"] = types.ObjectNull(CdnLoadbalancerOriginPoolOriginServersChoicePublicIpPublicIpChoiceModelAttributeMap)
 							}
 
@@ -63656,6 +64046,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					cdnLoadbalancerCDNOriginServerTypeModel.Choice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					cdnLoadbalancerCDNOriginServerTypeModel.Choice = types.ObjectNull(CdnLoadbalancerOriginPoolOriginServersChoiceModelAttributeMap)
 				}
 
@@ -63708,11 +64099,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerCdnOriginPoolTypeModel.PublicName = cdnLoadbalancerOriginServerPublicNameModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerCdnOriginPoolTypeModel.PublicName = types.ObjectNull(CdnLoadbalancerOriginPoolPublicNameModelAttributeMap)
 		}
@@ -63761,6 +64151,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerCdnOriginPoolTypeModel.TlsChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerCdnOriginPoolTypeModel.TlsChoice = types.ObjectNull(CdnLoadbalancerOriginPoolTlsChoiceModelAttributeMap)
 		}
 
@@ -63862,12 +64253,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -63907,11 +64294,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -63950,17 +64349,53 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -63990,7 +64425,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsRequestHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("other_settings").AtName("header_options").AtName("request_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					requestHeadersToAddElements = append(requestHeadersToAddElements, cdnLoadbalancerHeaderManipulationOptionTypeModel)
@@ -64094,12 +64545,8 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -64139,11 +64586,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -64182,17 +64641,53 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -64222,7 +64717,23 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsResponseHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("other_settings").AtName("header_options").AtName("response_headers_to_add").AtListIndex(i).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										cdnLoadbalancerHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					responseHeadersToAddElements = append(responseHeadersToAddElements, cdnLoadbalancerHeaderManipulationOptionTypeModel)
@@ -64267,11 +64778,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerOtherSettingsModel.HeaderOptions = cdnLoadbalancerHeaderControlTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerOtherSettingsModel.HeaderOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsHeaderOptionsModelAttributeMap)
 		}
@@ -64315,11 +64825,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerLoggingOptionsTypeModel.ClientLogOptions = cdnLoadbalancerLogHeaderOptionsModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerLoggingOptionsTypeModel.ClientLogOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsLoggingOptionsClientLogOptionsModelAttributeMap)
 			}
@@ -64355,11 +64864,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerLoggingOptionsTypeModel.OriginLogOptions = cdnLoadbalancerLogHeaderOptionsModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerLoggingOptionsTypeModel.OriginLogOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsLoggingOptionsOriginLogOptionsModelAttributeMap)
 			}
@@ -64373,11 +64881,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerOtherSettingsModel.LoggingOptions = cdnLoadbalancerLoggingOptionsTypeModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			cdnLoadbalancerOtherSettingsModel.LoggingOptions = types.ObjectNull(CdnLoadbalancerOtherSettingsLoggingOptionsModelAttributeMap)
 		}
@@ -64446,6 +64953,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerCookieManipulationOptionTypeModel.CookieTamperingChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.CookieTamperingChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesCookieTamperingModelAttributeMap)
 			}
 
@@ -64493,6 +65001,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerCookieManipulationOptionTypeModel.HttponlyChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.HttponlyChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesHttponlyModelAttributeMap)
 			}
 
@@ -64566,6 +65075,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SamesiteChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SamesiteChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesSamesiteModelAttributeMap)
 			}
 
@@ -64613,6 +65123,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SecureChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerCookieManipulationOptionTypeModel.SecureChoice = types.ObjectNull(CdnLoadbalancerProtectedCookiesSecureModelAttributeMap)
 			}
 
@@ -64718,11 +65229,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							cdnLoadbalancerApiEndpointRuleModel.ApiEndpointMethod = cdnLoadbalancerHttpMethodMatcherTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerApiEndpointRuleModel.ApiEndpointMethod = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesApiEndpointMethodModelAttributeMap)
 						}
@@ -64854,6 +65364,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.ClientChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerClientMatcherModel.ClientChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesClientMatcherClientChoiceModelAttributeMap)
 							}
 
@@ -65080,9 +65591,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -65093,9 +65604,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -65116,9 +65627,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -65129,9 +65640,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("api_endpoint_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -65169,6 +65680,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.IpAsnChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerClientMatcherModel.IpAsnChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesClientMatcherIpAsnChoiceModelAttributeMap)
 							}
 
@@ -65237,11 +65749,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesClientMatcherTlsFingerprintMatcherModelAttributeMap)
 							}
@@ -65255,11 +65766,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							cdnLoadbalancerApiEndpointRuleModel.ClientMatcher = cdnLoadbalancerClientMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerApiEndpointRuleModel.ClientMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesClientMatcherModelAttributeMap)
 						}
@@ -65309,6 +65819,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							cdnLoadbalancerApiEndpointRuleModel.DomainChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							cdnLoadbalancerApiEndpointRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesDomainChoiceModelAttributeMap)
 						}
 
@@ -65413,6 +65924,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										inlineRateLimiterAttributeMap["count_by_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										inlineRateLimiterAttributeMap["count_by_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRateLimiterChoiceInlineRateLimiterCountByChoiceModelAttributeMap)
 									}
 
@@ -65507,6 +66019,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							cdnLoadbalancerApiEndpointRuleModel.RateLimiterChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							cdnLoadbalancerApiEndpointRuleModel.RateLimiterChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRateLimiterChoiceModelAttributeMap)
 						}
 
@@ -65602,6 +66115,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherCookieMatchersMatchModelAttributeMap)
 									}
 
@@ -65736,6 +66250,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherHeadersMatchModelAttributeMap)
 									}
 
@@ -65870,6 +66385,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherJwtClaimsMatchModelAttributeMap)
 									}
 
@@ -66012,6 +66528,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherQueryParamsMatchModelAttributeMap)
 									}
 
@@ -66042,11 +66559,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							cdnLoadbalancerApiEndpointRuleModel.RequestMatcher = cdnLoadbalancerReqMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerApiEndpointRuleModel.RequestMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitApiEndpointRulesRequestMatcherModelAttributeMap)
 						}
@@ -66218,6 +66734,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											cdnLoadbalancerClientMatcherModel.ClientChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerClientMatcherModel.ClientChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesClientMatcherClientChoiceModelAttributeMap)
 										}
 
@@ -66444,9 +66961,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 															}
 															// Semantic List Reconciliation: reconcile backend list order against client representation.
 															var priorValIpPrefixes types.List
-															response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+															if priorDiagsIpPrefixes.HasError() {
+																priorValIpPrefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 															response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -66457,9 +66974,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 														} else {
 															// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 															var priorValIpPrefixes types.List
-															response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+															if priorDiagsIpPrefixes.HasError() {
+																priorValIpPrefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 															response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -66480,9 +66997,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 															}
 															// Semantic List Reconciliation: reconcile backend list order against client representation.
 															var priorValIpv6Prefixes types.List
-															response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+															if priorDiagsIpv6Prefixes.HasError() {
+																priorValIpv6Prefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 															response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -66493,9 +67010,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 														} else {
 															// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 															var priorValIpv6Prefixes types.List
-															response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-															if response.Diagnostics.HasError() {
-																return
+															priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("ip_allowed_list_choice").AtName("bypass_rate_limiting_rules").AtName("bypass_rate_limiting_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+															if priorDiagsIpv6Prefixes.HasError() {
+																priorValIpv6Prefixes = types.ListNull(types.StringType)
 															}
 															reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 															response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -66533,6 +67050,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											cdnLoadbalancerClientMatcherModel.IpAsnChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											cdnLoadbalancerClientMatcherModel.IpAsnChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesClientMatcherIpAsnChoiceModelAttributeMap)
 										}
 
@@ -66601,11 +67119,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesClientMatcherTlsFingerprintMatcherModelAttributeMap)
 										}
@@ -66619,11 +67136,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerBypassRateLimitingRuleModel.ClientMatcher = cdnLoadbalancerClientMatcherModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										cdnLoadbalancerBypassRateLimitingRuleModel.ClientMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesClientMatcherModelAttributeMap)
 									}
@@ -66756,6 +67272,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerBypassRateLimitingRuleModel.DestinationTypeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerBypassRateLimitingRuleModel.DestinationTypeChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesDestinationTypeModelAttributeMap)
 									}
 
@@ -66804,6 +67321,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerBypassRateLimitingRuleModel.DomainChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerBypassRateLimitingRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesDomainChoiceModelAttributeMap)
 									}
 
@@ -66899,6 +67417,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 													cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherCookieMatchersMatchModelAttributeMap)
 												}
 
@@ -67033,6 +67552,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 													cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherHeadersMatchModelAttributeMap)
 												}
 
@@ -67167,6 +67687,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 													cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherJwtClaimsMatchModelAttributeMap)
 												}
 
@@ -67309,6 +67830,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 													cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherQueryParamsMatchModelAttributeMap)
 												}
 
@@ -67339,11 +67861,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerBypassRateLimitingRuleModel.RequestMatcher = cdnLoadbalancerReqMatcherModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										cdnLoadbalancerBypassRateLimitingRuleModel.RequestMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceBypassRateLimitingRulesBypassRateLimitingRulesRequestMatcherModelAttributeMap)
 									}
@@ -67523,6 +68044,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					apiRateLimitAttributeMap["ip_allowed_list_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					apiRateLimitAttributeMap["ip_allowed_list_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitIpAllowedListChoiceModelAttributeMap)
 				}
 
@@ -67670,6 +68192,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.ClientChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerClientMatcherModel.ClientChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesClientMatcherClientChoiceModelAttributeMap)
 							}
 
@@ -67896,9 +68419,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -67909,9 +68432,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpPrefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+												if priorDiagsIpPrefixes.HasError() {
+													priorValIpPrefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -67932,9 +68455,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 												}
 												// Semantic List Reconciliation: reconcile backend list order against client representation.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -67945,9 +68468,9 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 											} else {
 												// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 												var priorValIpv6Prefixes types.List
-												response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-												if response.Diagnostics.HasError() {
-													return
+												priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rate_limit_choice").AtName("api_rate_limit").AtName("server_url_rules").AtListIndex(i).AtName("client_matcher").AtName("ip_asn_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+												if priorDiagsIpv6Prefixes.HasError() {
+													priorValIpv6Prefixes = types.ListNull(types.StringType)
 												}
 												reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 												response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -67985,6 +68508,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.IpAsnChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerClientMatcherModel.IpAsnChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesClientMatcherIpAsnChoiceModelAttributeMap)
 							}
 
@@ -68053,11 +68577,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = cdnLoadbalancerTlsFingerprintMatcherTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerClientMatcherModel.TlsFingerprintMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesClientMatcherTlsFingerprintMatcherModelAttributeMap)
 							}
@@ -68071,11 +68594,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							cdnLoadbalancerServerUrlRuleModel.ClientMatcher = cdnLoadbalancerClientMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerServerUrlRuleModel.ClientMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesClientMatcherModelAttributeMap)
 						}
@@ -68125,6 +68647,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							cdnLoadbalancerServerUrlRuleModel.DomainChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							cdnLoadbalancerServerUrlRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesDomainChoiceModelAttributeMap)
 						}
 
@@ -68229,6 +68752,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										inlineRateLimiterAttributeMap["count_by_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										inlineRateLimiterAttributeMap["count_by_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRateLimiterChoiceInlineRateLimiterCountByChoiceModelAttributeMap)
 									}
 
@@ -68323,6 +68847,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							cdnLoadbalancerServerUrlRuleModel.RateLimiterChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							cdnLoadbalancerServerUrlRuleModel.RateLimiterChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRateLimiterChoiceModelAttributeMap)
 						}
 
@@ -68418,6 +68943,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerCookieMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherCookieMatchersMatchModelAttributeMap)
 									}
 
@@ -68552,6 +69078,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherHeadersMatchModelAttributeMap)
 									}
 
@@ -68686,6 +69213,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerJWTClaimMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherJwtClaimsMatchModelAttributeMap)
 									}
 
@@ -68828,6 +69356,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										cdnLoadbalancerQueryParamMatcherTypeModel.MatchChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherQueryParamsMatchModelAttributeMap)
 									}
 
@@ -68858,11 +69387,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 							cdnLoadbalancerServerUrlRuleModel.RequestMatcher = cdnLoadbalancerReqMatcherModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							cdnLoadbalancerServerUrlRuleModel.RequestMatcher = types.ObjectNull(CdnLoadbalancerRateLimitChoiceApiRateLimitServerUrlRulesRequestMatcherModelAttributeMap)
 						}
@@ -69071,6 +69599,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					rateLimitAttributeMap["ip_allowed_list_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimitAttributeMap["ip_allowed_list_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitIpAllowedListChoiceModelAttributeMap)
 				}
 
@@ -69180,6 +69709,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					rateLimitAttributeMap["policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimitAttributeMap["policy_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitPolicyChoiceModelAttributeMap)
 				}
 
@@ -69309,6 +69839,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									actionBlockAttributeMap["block_duration_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									actionBlockAttributeMap["block_duration_choice"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitRateLimiterActionChoiceActionBlockBlockDurationChoiceModelAttributeMap)
 								}
 
@@ -69348,6 +69879,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 						cdnLoadbalancerRateLimitValueModel.ActionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						cdnLoadbalancerRateLimitValueModel.ActionChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitRateLimiterActionChoiceModelAttributeMap)
 					}
 
@@ -69385,11 +69917,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					rateLimitAttributeMap["rate_limiter"] = cdnLoadbalancerRateLimitValueModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimitAttributeMap["rate_limiter"] = types.ObjectNull(CdnLoadbalancerRateLimitChoiceRateLimitRateLimiterModelAttributeMap)
 				}
@@ -69422,6 +69953,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.RateLimitChoice = types.ObjectNull(CdnLoadbalancerRateLimitChoiceModelAttributeMap)
 	}
 
@@ -69596,6 +70128,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.ServicePolicyChoice = types.ObjectNull(CdnLoadbalancerServicePolicyChoiceModelAttributeMap)
 	}
 
@@ -69671,6 +70204,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 					slowDdosMitigationAttributeMap["request_timeout_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					slowDdosMitigationAttributeMap["request_timeout_choice"] = types.ObjectNull(CdnLoadbalancerSlowDdosMitigationChoiceSlowDdosMitigationRequestTimeoutChoiceModelAttributeMap)
 				}
 
@@ -69711,6 +70245,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.SlowDdosMitigationChoice = types.ObjectNull(CdnLoadbalancerSlowDdosMitigationChoiceModelAttributeMap)
 	}
 
@@ -69845,6 +70380,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									cdnLoadbalancerHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(CdnLoadbalancerTrustedClientsClientSourceChoiceHttpHeaderHeadersValueMatchModelAttributeMap)
 								}
 
@@ -69923,6 +70459,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				cdnLoadbalancerSimpleClientSrcRuleModel.ClientSourceChoice = types.ObjectNull(CdnLoadbalancerTrustedClientsClientSourceChoiceModelAttributeMap)
 			}
 
@@ -69966,11 +70503,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				cdnLoadbalancerSimpleClientSrcRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerTrustedClientsMetadataModelAttributeMap)
 			}
@@ -70089,6 +70625,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.UserIdChoice = types.ObjectNull(CdnLoadbalancerUserIdChoiceModelAttributeMap)
 	}
 
@@ -70176,6 +70713,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.WafChoice = types.ObjectNull(CdnLoadbalancerWafChoiceModelAttributeMap)
 	}
 
@@ -70267,6 +70805,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerSimpleWafExclusionRuleModel.DomainChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerSimpleWafExclusionRuleModel.DomainChoice = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceWafExclusionInlineRulesRulesDomainChoiceModelAttributeMap)
 							}
 
@@ -70310,11 +70849,10 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerSimpleWafExclusionRuleModel.Metadata = cdnLoadbalancerMessageMetaTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								cdnLoadbalancerSimpleWafExclusionRuleModel.Metadata = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceWafExclusionInlineRulesRulesMetadataModelAttributeMap)
 							}
@@ -70394,6 +70932,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerSimpleWafExclusionRuleModel.PathChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerSimpleWafExclusionRuleModel.PathChoice = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceWafExclusionInlineRulesRulesPathChoiceModelAttributeMap)
 							}
 
@@ -70672,6 +71211,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 								cdnLoadbalancerSimpleWafExclusionRuleModel.WafAdvancedConfigurationChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								cdnLoadbalancerSimpleWafExclusionRuleModel.WafAdvancedConfigurationChoice = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceWafExclusionInlineRulesRulesWafAdvancedConfigurationModelAttributeMap)
 							}
 
@@ -70720,6 +71260,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 			cdnLoadbalancerWafExclusionModel.WafExclusionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			cdnLoadbalancerWafExclusionModel.WafExclusionChoice = types.ObjectNull(CdnLoadbalancerWafExclusionWafExclusionChoiceModelAttributeMap)
 		}
 
@@ -70762,15 +71303,6 @@ func (r *ResourceF5XCCdnLoadbalancer) Update(ctx context.Context, request resour
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for JwtValidation. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.JwtValidation = utils.ResolveUnknowns(planJwtValidation, data.JwtValidation)
-	// Restore plan value for LoadbalancerTypeChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.LoadbalancerTypeChoice = utils.ResolveUnknowns(planLoadbalancerTypeChoice, data.LoadbalancerTypeChoice)
-	// Restore plan value for OtherSettings. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.OtherSettings = utils.ResolveUnknowns(planOtherSettings, data.OtherSettings)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -70812,7 +71344,7 @@ func (r *ResourceF5XCCdnLoadbalancer) Delete(ctx context.Context, request resour
 	err = r.client.DeleteObject(ctx, ves_io_schema_views_cdn_loadbalancer.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -247,12 +248,8 @@ func TestRemoveOriginPoolFromSpec_BothLocations(t *testing.T) {
 		t.Fatalf("expected only pool2 in default_route_pools, got %v", drp)
 	}
 
-	routes := spec["routes"].([]any)
-	simpleRoute := routes[0].(map[string]any)["simple_route"].(map[string]any)
-	got := poolNamesInList(t, simpleRoute["origin_pools"])
-	if len(got) != 0 {
-		t.Fatalf("expected route origin_pools to be emptied, got %v", got)
-	}
+	_, hasRoutes := spec["routes"]
+	assert.False(t, hasRoutes, "expected routes key to be deleted when its only route lost its last origin pool")
 }
 
 func TestRemoveOriginPoolFromSpec_NoMatchReturnsFalse(t *testing.T) {
@@ -278,7 +275,7 @@ func TestRemoveOriginPoolFromSpec_NoMatchReturnsFalse(t *testing.T) {
 }
 
 func TestOriginPoolUnbindReferencingObjects_NilClient(t *testing.T) {
-	err := OriginPoolUnbindReferencingObjects(context.Background(), nil, "default", "pool1", "some error")
+	_, err := OriginPoolUnbindReferencingObjects(context.Background(), nil, "default", "pool1", "some error")
 	if err == nil {
 		t.Fatalf("expected an error when apiClient is nil")
 	}
@@ -396,15 +393,33 @@ func lbWithPools(names ...string) map[string]any {
 		pools = append(pools, poolEntry(testPoolNS, n, 1))
 	}
 	return map[string]any{
-		"metadata": map[string]any{"name": testLBName, "namespace": testPoolNS},
+		"metadata": unbindMetadata(testLBName, OriginPoolUnbindLabelValue),
 		"spec":     map[string]any{"default_route_pools": pools},
 	}
+}
+
+// unbindMetadata returns metadata with OriginPoolUnbindLabelKey set to value, or no
+// labels when value is empty.
+func unbindMetadata(name, value string) map[string]any {
+	metadata := map[string]any{"name": name, "namespace": testPoolNS}
+	if value != "" {
+		metadata["labels"] = map[string]any{OriginPoolUnbindLabelKey: value}
+	}
+	return metadata
+}
+
+// servePool registers the test pool, labeled with value, on the /config path.
+func servePool(t *testing.T, f *fakeConfigServer, value string) {
+	t.Helper()
+	pool := map[string]any{"metadata": unbindMetadata(testPoolName, value), "spec": map[string]any{}}
+	f.on(http.MethodGet, objectPath("config", testPoolNS, "origin_pools", testPoolName), http.StatusOK, mustJSON(t, pool))
 }
 
 func callOriginPoolUnbind(t *testing.T, f *fakeConfigServer, errText string) error {
 	t.Helper()
 	c := startFakeConfigServer(t, f)
-	return OriginPoolUnbindReferencingObjects(context.Background(), c, testPoolNS, testPoolName, errText)
+	_, err := OriginPoolUnbindReferencingObjects(context.Background(), c, testPoolNS, testPoolName, errText)
+	return err
 }
 
 // An error text without referrers makes no API calls.
@@ -419,6 +434,7 @@ func TestOriginPoolUnbind_NoReferrers(t *testing.T) {
 // to the /config path that served the GET.
 func TestOriginPoolUnbind_RemovesPoolAndKeepsOthers(t *testing.T) {
 	f := newFakeConfigServer()
+	servePool(t, f, OriginPoolUnbindLabelValue)
 	cfgPath := lbPath("config", testPoolNS, testLBName)
 	f.on(http.MethodGet, cfgPath, http.StatusOK, mustJSON(t, lbWithPools(testPoolName, "pool2")))
 	f.on(http.MethodPut, cfgPath, http.StatusOK, `{}`)
@@ -434,6 +450,7 @@ func TestOriginPoolUnbind_RemovesPoolAndKeepsOthers(t *testing.T) {
 // referrer without a namespace uses the pool namespace.
 func TestOriginPoolUnbind_PublicFallbackAndDefaultNamespace(t *testing.T) {
 	f := newFakeConfigServer()
+	servePool(t, f, OriginPoolUnbindLabelValue)
 	pubPath := lbPath("public", testPoolNS, testLBName)
 	f.on(http.MethodGet, pubPath, http.StatusOK, mustJSON(t, lbWithPools(testPoolName)))
 	f.on(http.MethodPut, pubPath, http.StatusOK, `{}`)
@@ -453,6 +470,7 @@ func TestOriginPoolUnbind_PublicFallbackAndDefaultNamespace(t *testing.T) {
 // not reference the pool are skipped without a PUT.
 func TestOriginPoolUnbind_SkipsWithoutPut(t *testing.T) {
 	f := newFakeConfigServer()
+	servePool(t, f, OriginPoolUnbindLabelValue)
 	f.on(http.MethodGet, lbPath("config", testPoolNS, "nospec"), http.StatusOK, `{"metadata":{}}`)
 	f.on(http.MethodGet, lbPath("config", testPoolNS, "other"), http.StatusOK, mustJSON(t, lbWithPools("pool9")))
 
@@ -475,15 +493,18 @@ func TestOriginPoolUnbind_Errors(t *testing.T) {
 
 	t.Run("fetch", func(t *testing.T) {
 		f := newFakeConfigServer()
+		servePool(t, f, OriginPoolUnbindLabelValue)
 		require.ErrorContains(t, callOriginPoolUnbind(t, f, ref), "failed to fetch")
 	})
 	t.Run("parse", func(t *testing.T) {
 		f := newFakeConfigServer()
+		servePool(t, f, OriginPoolUnbindLabelValue)
 		f.on(http.MethodGet, cfgPath, http.StatusOK, `not-json`)
 		require.ErrorContains(t, callOriginPoolUnbind(t, f, ref), "JSON")
 	})
 	t.Run("update", func(t *testing.T) {
 		f := newFakeConfigServer()
+		servePool(t, f, OriginPoolUnbindLabelValue)
 		f.on(http.MethodGet, cfgPath, http.StatusOK, mustJSON(t, lbWithPools(testPoolName)))
 		f.on(http.MethodPut, cfgPath, http.StatusInternalServerError, `{"error":"x"}`)
 		require.ErrorContains(t, callOriginPoolUnbind(t, f, ref), "failed to update")
@@ -504,4 +525,262 @@ func TestRemoveOriginPoolFromSpec_SkipsMalformedEntries(t *testing.T) {
 		},
 	}
 	assert.False(t, removeOriginPoolFromSpec(context.Background(), spec, "http_loadbalancers", testPoolNS, testLBName, testPoolName, testPoolNS))
+}
+
+func TestRemoveOriginPoolFromSpec_RouteDroppedWhenLastPoolRemoved(t *testing.T) {
+	spec := map[string]any{
+		"routes": []any{
+			map[string]any{
+				"simple_route": map[string]any{
+					"origin_pools": []any{
+						poolEntry("sanjeet-ns", "xc14163-op-route", 1),
+					},
+				},
+			},
+		},
+	}
+
+	changed := removeOriginPoolFromSpec(context.Background(), spec, "http_loadbalancers", "sanjeet-ns", "xc14163-lb", "xc14163-op-route", "sanjeet-ns")
+	require.True(t, changed)
+	_, hasRoutes := spec["routes"]
+	assert.False(t, hasRoutes, "routes key must be deleted when the only route had its last origin pool removed")
+}
+
+func TestRemoveOriginPoolFromSpec_RouteDroppedKeepsOtherRoutes(t *testing.T) {
+	spec := map[string]any{
+		"routes": []any{
+			map[string]any{
+				"simple_route": map[string]any{
+					"origin_pools": []any{
+						poolEntry("default", "pool1", 1),
+					},
+				},
+			},
+			map[string]any{
+				"simple_route": map[string]any{
+					"origin_pools": []any{
+						poolEntry("default", "pool2", 1),
+					},
+				},
+			},
+			map[string]any{
+				"redirect_route": map[string]any{},
+			},
+		},
+	}
+
+	changed := removeOriginPoolFromSpec(context.Background(), spec, "http_loadbalancers", "default", "lb1", "pool1", "default")
+	require.True(t, changed)
+
+	routes, ok := spec["routes"].([]any)
+	require.True(t, ok)
+	require.Len(t, routes, 2)
+	secondSimple := routes[0].(map[string]any)["simple_route"].(map[string]any)
+	assert.Equal(t, []string{"pool2"}, poolNamesInList(t, secondSimple["origin_pools"]))
+	_, isRedirect := routes[1].(map[string]any)["redirect_route"]
+	assert.True(t, isRedirect)
+}
+
+func TestRemoveOriginPoolFromSpec_RouteNamespaceMismatchPreserved(t *testing.T) {
+	spec := map[string]any{
+		"routes": []any{
+			map[string]any{
+				"simple_route": map[string]any{
+					"origin_pools": []any{
+						poolEntry("other-ns", "pool1", 1),
+					},
+				},
+			},
+		},
+	}
+
+	changed := removeOriginPoolFromSpec(context.Background(), spec, "http_loadbalancers", "default", "lb1", "pool1", "default")
+	assert.False(t, changed)
+	routes, ok := spec["routes"].([]any)
+	require.True(t, ok)
+	require.Len(t, routes, 1)
+}
+
+func TestOriginPoolUnbind_RouteLastPoolDropsRoutesInPut(t *testing.T) {
+	f := newFakeConfigServer()
+	servePool(t, f, OriginPoolUnbindLabelValue)
+	cfgPath := lbPath("config", testPoolNS, testLBName)
+	lbBody := map[string]any{
+		"metadata": unbindMetadata(testLBName, OriginPoolUnbindLabelValue),
+		"spec": map[string]any{
+			"routes": []any{
+				map[string]any{
+					"simple_route": map[string]any{
+						"origin_pools": []any{
+							poolEntry(testPoolNS, testPoolName, 1),
+						},
+					},
+				},
+			},
+		},
+	}
+	f.on(http.MethodGet, cfgPath, http.StatusOK, mustJSON(t, lbBody))
+	f.on(http.MethodPut, cfgPath, http.StatusOK, `{}`)
+
+	require.NoError(t, callOriginPoolUnbind(t, f, lbConflictText(schemaRef("views.http_loadbalancer", testPoolNS, testLBName))))
+
+	_, bodies := f.snapshot()
+	spec := decodePutSpec(t, bodies, cfgPath)
+	_, hasRoutes := spec["routes"]
+	assert.False(t, hasRoutes, "PUT spec must omit routes when the only route is dropped")
+}
+
+// TestOriginPoolUnbind_LabelPermission verifies that a load balancer is changed only
+// when the pool and the load balancer both carry the unbind label with value "true".
+func TestOriginPoolUnbind_LabelPermission(t *testing.T) {
+	ref := lbConflictText(schemaRef("views.http_loadbalancer", testPoolNS, testLBName))
+	cfgPath := lbPath("config", testPoolNS, testLBName)
+
+	tests := []struct {
+		name      string
+		poolValue string
+		lbValue   string
+		allowed   bool
+	}{
+		{name: "both-true", poolValue: "true", lbValue: "true", allowed: true},
+		{name: "lb-without-label", poolValue: "true"},
+		{name: "pool-without-label", lbValue: "true"},
+		{name: "no-labels"},
+		{name: "lb-value-no", poolValue: "true", lbValue: "no"},
+		{name: "both-false", poolValue: "false", lbValue: "false"},
+		{name: "both-yes", poolValue: "yes", lbValue: "yes"},
+		{name: "both-True", poolValue: "True", lbValue: "True"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFakeConfigServer()
+			servePool(t, f, tc.poolValue)
+			lb := lbWithPools(testPoolName, "pool2")
+			lb["metadata"] = unbindMetadata(testLBName, tc.lbValue)
+			f.on(http.MethodGet, cfgPath, http.StatusOK, mustJSON(t, lb))
+			f.on(http.MethodPut, cfgPath, http.StatusOK, `{}`)
+
+			err := callOriginPoolUnbind(t, f, ref)
+
+			_, bodies := f.snapshot()
+			if tc.allowed {
+				require.NoError(t, err)
+				assert.Equal(t, []string{"pool2"}, poolNamesInList(t, decodePutSpec(t, bodies, cfgPath)["default_route_pools"]))
+				return
+			}
+			// Without the exact label on both objects the load balancer stays unchanged.
+			require.ErrorIs(t, err, ErrOriginPoolUnbindNotAllowed)
+			assert.True(t, IsOriginPoolUnbindNotAllowed(err))
+			assert.True(t, strings.HasPrefix(err.Error(), "origin pool default/pool1 is still used by"), err.Error())
+			assert.Contains(t, err.Error(), "http_loadbalancers default/lb1")
+			assert.Contains(t, err.Error(), OriginPoolUnbindLabelHint)
+			assert.Empty(t, bodies)
+		})
+	}
+}
+
+// TestOriginPoolUnbind_MixedReferrersChangeNothing verifies that one load balancer
+// without the label blocks the PUT to every load balancer.
+func TestOriginPoolUnbind_MixedReferrersChangeNothing(t *testing.T) {
+	f := newFakeConfigServer()
+	servePool(t, f, OriginPoolUnbindLabelValue)
+	console := lbWithPools(testPoolName)
+	console["metadata"] = unbindMetadata("console-lb", "")
+	f.on(http.MethodGet, lbPath("config", testPoolNS, testLBName), http.StatusOK, mustJSON(t, lbWithPools(testPoolName)))
+	f.on(http.MethodGet, lbPath("config", testPoolNS, "console-lb"), http.StatusOK, mustJSON(t, console))
+	f.on(http.MethodPut, lbPath("config", testPoolNS, testLBName), http.StatusOK, `{}`)
+
+	err := callOriginPoolUnbind(t, f, lbConflictText(
+		schemaRef("views.http_loadbalancer", testPoolNS, testLBName),
+		schemaRef("views.http_loadbalancer", testPoolNS, "console-lb"),
+	))
+
+	require.ErrorIs(t, err, ErrOriginPoolUnbindNotAllowed)
+	assert.Contains(t, err.Error(), "http_loadbalancers default/console-lb")
+	assert.NotContains(t, err.Error(), "default/lb1")
+	_, bodies := f.snapshot()
+	assert.Empty(t, bodies)
+}
+
+// TestOriginPoolUnbind_DuplicateReferrerUpdatedOnce verifies that a load balancer named
+// twice in the 409 body is updated once.
+func TestOriginPoolUnbind_DuplicateReferrerUpdatedOnce(t *testing.T) {
+	f := newFakeConfigServer()
+	servePool(t, f, OriginPoolUnbindLabelValue)
+	cfgPath := lbPath("config", testPoolNS, testLBName)
+	f.on(http.MethodGet, cfgPath, http.StatusOK, mustJSON(t, lbWithPools(testPoolName, "pool2")))
+	f.on(http.MethodPut, cfgPath, http.StatusOK, `{}`)
+	ref := schemaRef("views.http_loadbalancer", testPoolNS, testLBName)
+
+	require.NoError(t, callOriginPoolUnbind(t, f, lbConflictText(ref, ref)))
+
+	reqs, _ := f.snapshot()
+	puts := 0
+	for _, r := range reqs {
+		if r == http.MethodPut+" "+cfgPath {
+			puts++
+		}
+	}
+	assert.Equal(t, 1, puts)
+}
+
+// TestOriginPoolUnbind_ReturnsChangedLoadBalancers verifies that the hook reports each
+// load balancer it changed, with the dropped routes, for the apply warning.
+func TestOriginPoolUnbind_ReturnsChangedLoadBalancers(t *testing.T) {
+	f := newFakeConfigServer()
+	servePool(t, f, OriginPoolUnbindLabelValue)
+	cfgPath := lbPath("config", testPoolNS, testLBName)
+	lb := lbWithPools("pool2")
+	lb["spec"].(map[string]any)["routes"] = []any{
+		map[string]any{"simple_route": map[string]any{"origin_pools": []any{poolEntry(testPoolNS, testPoolName, 1)}}},
+	}
+	f.on(http.MethodGet, cfgPath, http.StatusOK, mustJSON(t, lb))
+	f.on(http.MethodPut, cfgPath, http.StatusOK, `{}`)
+	c := startFakeConfigServer(t, f)
+
+	changed, err := OriginPoolUnbindReferencingObjects(context.Background(), c, testPoolNS, testPoolName,
+		lbConflictText(schemaRef("views.http_loadbalancer", testPoolNS, testLBName)))
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{"http_loadbalancers default/lb1 (1 route(s) whose only origin pool was this pool removed)"}, changed)
+}
+
+// TestOriginPoolUnbind_DeniedReturnsNoChanges verifies that a denied unbind reports no
+// changed load balancers, so no apply warning is shown.
+func TestOriginPoolUnbind_DeniedReturnsNoChanges(t *testing.T) {
+	f := newFakeConfigServer()
+	servePool(t, f, "")
+	f.on(http.MethodGet, lbPath("config", testPoolNS, testLBName), http.StatusOK, mustJSON(t, lbWithPools(testPoolName)))
+	c := startFakeConfigServer(t, f)
+
+	changed, err := OriginPoolUnbindReferencingObjects(context.Background(), c, testPoolNS, testPoolName,
+		lbConflictText(schemaRef("views.http_loadbalancer", testPoolNS, testLBName)))
+
+	require.ErrorIs(t, err, ErrOriginPoolUnbindNotAllowed)
+	assert.Empty(t, changed)
+}
+
+func TestOriginPoolUnbindWarning(t *testing.T) {
+	msg := OriginPoolUnbindWarning("ns", "op", []string{"http_loadbalancers ns/lb1", "tcp_loadbalancers ns/lb2"})
+
+	assert.Contains(t, msg, "removed origin pool ns/op from these load balancers")
+	assert.Contains(t, msg, OriginPoolUnbindLabelHint)
+	assert.Contains(t, msg, "\n  - http_loadbalancers ns/lb1\n  - tcp_loadbalancers ns/lb2\n")
+}
+
+// TestOriginPoolUnbind_DetachedLoadBalancerDoesNotBlock verifies that a load balancer
+// without the label that no longer references the pool (Terraform already updated it in
+// the same apply) does not block the delete.
+func TestOriginPoolUnbind_DetachedLoadBalancerDoesNotBlock(t *testing.T) {
+	f := newFakeConfigServer()
+	servePool(t, f, "")
+	lb := lbWithPools("pool2")
+	lb["metadata"] = unbindMetadata(testLBName, "")
+	f.on(http.MethodGet, lbPath("config", testPoolNS, testLBName), http.StatusOK, mustJSON(t, lb))
+
+	err := callOriginPoolUnbind(t, f, lbConflictText(schemaRef("views.http_loadbalancer", testPoolNS, testLBName)))
+
+	require.NoError(t, err)
+	_, bodies := f.snapshot()
+	assert.Empty(t, bodies)
 }

@@ -3462,7 +3462,7 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 															mapvalidator.SizeAtMost(16),
 														},
 														PlanModifiers: []planmodifier.Map{
-															mapplanmodifier.UseStateForUnknown(),
+															mapplanmodifier.UseNonNullStateForUnknown(),
 														},
 													},
 													"priority": schema.Int64Attribute{
@@ -3486,7 +3486,7 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 															int64validator.AtMost(65535),
 														},
 														PlanModifiers: []planmodifier.Int64{
-															int64planmodifier.UseStateForUnknown(),
+															int64planmodifier.UseNonNullStateForUnknown(),
 														},
 													},
 												},
@@ -3504,7 +3504,7 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 												mapvalidator.SizeAtMost(16),
 											},
 											PlanModifiers: []planmodifier.Map{
-												mapplanmodifier.UseStateForUnknown(),
+												mapplanmodifier.UseNonNullStateForUnknown(),
 											},
 										},
 										"hash_policy": schema.ListNestedAttribute{
@@ -3685,10 +3685,11 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 																	},
 																	"ttl": schema.Int64Attribute{
 																		Description:         "ttl If specified, a cookie with the TTL will be generated if the cookie is not present. If the TTL is present and zero, the generated cookie will be a session cookie. TTL value is in milliseconds",
-																		MarkdownDescription: "ttl If specified, a cookie with the TTL will be generated if the cookie is not present. If the TTL is present and zero, the generated cookie will be a session cookie. TTL value is in milliseconds",
+																		MarkdownDescription: "ttl If specified, a cookie with the TTL will be generated if the cookie is not present. If the TTL is present and zero, the generated cookie will be a session cookie. TTL value is in milliseconds<br>**Default:** `0`",
 																		Required:            false,
 																		Optional:            true,
-																		Computed:            false,
+																		Computed:            true,
+																		Default:             int64default.StaticInt64(0),
 																	},
 																},
 															},
@@ -4074,7 +4075,7 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 												int64validator.AtMost(1800000),
 											},
 											PlanModifiers: []planmodifier.Int64{
-												int64planmodifier.UseStateForUnknown(),
+												int64planmodifier.UseNonNullStateForUnknown(),
 											},
 										},
 										"web_socket_config": schema.SingleNestedAttribute{
@@ -4358,7 +4359,7 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 							Optional:            false,
 							Computed:            true,
 							PlanModifiers: []planmodifier.Object{
-								objectplanmodifier.UseStateForUnknown(),
+								objectplanmodifier.UseNonNullStateForUnknown(),
 							},
 							Attributes: map[string]schema.Attribute{
 								"ref_type_choice": schema.SingleNestedAttribute{
@@ -6232,6 +6233,8 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 									// resource modelToSpecNested UintField --> Ttl
 									if !routeCookieModel.Ttl.IsNull() && !routeCookieModel.Ttl.IsUnknown() {
 										cookieOneOfSpec.Cookie.Ttl = uint32(uint32(routeCookieModel.Ttl.ValueInt64()))
+									} else {
+										cookieOneOfSpec.Cookie.Ttl = uint32(0)
 									}
 
 								}
@@ -6786,7 +6789,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -6852,8 +6855,8 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -6901,8 +6904,8 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -7090,6 +7093,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 				routeRouteTypeModel.BotDefenseJavascriptInjectionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				routeRouteTypeModel.BotDefenseJavascriptInjectionChoice = types.ObjectNull(RouteRoutesBotDefenseJavascriptInjectionChoiceModelAttributeMap)
 			}
 
@@ -7178,6 +7182,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 								routeHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								routeHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(RouteRoutesMatchHeadersValueMatchModelAttributeMap)
 							}
 
@@ -7278,6 +7283,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routePortMatcherTypeModel.PortMatchChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routePortMatcherTypeModel.PortMatchChoice = types.ObjectNull(RouteRoutesMatchIncomingPortPortMatchModelAttributeMap)
 						}
 
@@ -7290,11 +7296,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeRouteMatchModel.IncomingPort = routePortMatcherTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						routeRouteMatchModel.IncomingPort = types.ObjectNull(RouteRoutesMatchIncomingPortModelAttributeMap)
 					}
@@ -7364,6 +7369,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routePathMatcherTypeModel.PathMatchChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routePathMatcherTypeModel.PathMatchChoice = types.ObjectNull(RouteRoutesMatchPathPathMatchModelAttributeMap)
 						}
 
@@ -7376,11 +7382,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeRouteMatchModel.Path = routePathMatcherTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						routeRouteMatchModel.Path = types.ObjectNull(RouteRoutesMatchPathModelAttributeMap)
 					}
@@ -7447,6 +7452,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 								routeQueryParamMatcherTypeModel.ValueMatchChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								routeQueryParamMatcherTypeModel.ValueMatchChoice = types.ObjectNull(RouteRoutesMatchQueryParamsValueMatchModelAttributeMap)
 							}
 
@@ -7557,12 +7563,8 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -7602,11 +7604,23 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -7645,17 +7659,53 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+								if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -7685,7 +7735,23 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeCookieValueOptionModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeCookieValueOptionModel.ValueChoice = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeCookieValueOptionModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeCookieValueOptionModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					requestCookiesToAddElements = append(requestCookiesToAddElements, routeCookieValueOptionModel)
@@ -7792,12 +7858,8 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -7837,11 +7899,23 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -7880,17 +7954,53 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -7920,7 +8030,23 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					requestHeadersToAddElements = append(requestHeadersToAddElements, routeHeaderManipulationOptionTypeModel)
@@ -8010,6 +8136,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeSetCookieValueOptionModel.DomainChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.DomainChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddDomainChoiceModelAttributeMap)
 					}
 
@@ -8058,6 +8185,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeSetCookieValueOptionModel.ExpiryChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddExpiryChoiceModelAttributeMap)
 					}
 
@@ -8105,6 +8233,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeSetCookieValueOptionModel.HttponlyChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 					}
 
@@ -8153,6 +8282,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeSetCookieValueOptionModel.MaxAgeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 					}
 
@@ -8211,6 +8341,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeSetCookieValueOptionModel.PartitionedChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 					}
 
@@ -8259,6 +8390,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeSetCookieValueOptionModel.PathChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.PathChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddPathChoiceModelAttributeMap)
 					}
 
@@ -8324,6 +8456,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeSetCookieValueOptionModel.SamesiteChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 					}
 
@@ -8371,6 +8504,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeSetCookieValueOptionModel.SecureChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.SecureChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddSecureChoiceModelAttributeMap)
 					}
 
@@ -8433,12 +8567,8 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -8478,11 +8608,23 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -8521,17 +8663,53 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+								if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -8561,7 +8739,23 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeSetCookieValueOptionModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.ValueChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeSetCookieValueOptionModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeSetCookieValueOptionModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					responseCookiesToAddElements = append(responseCookiesToAddElements, routeSetCookieValueOptionModel)
@@ -8668,12 +8862,8 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -8713,11 +8903,23 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -8756,17 +8958,53 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -8796,7 +9034,23 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 						routeHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					responseHeadersToAddElements = append(responseHeadersToAddElements, routeHeaderManipulationOptionTypeModel)
@@ -8876,11 +9130,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["buffer_policy"] = routeBufferConfigTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["buffer_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationBufferPolicyModelAttributeMap)
 						}
@@ -8929,6 +9182,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["cluster_retract_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeDestinationAttributeMap["cluster_retract_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationClusterRetractChoiceModelAttributeMap)
 						}
 
@@ -9010,11 +9264,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["cors_policy"] = routeCorsPolicyModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["cors_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationCorsPolicyModelAttributeMap)
 						}
@@ -9106,6 +9359,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 								routeCsrfPolicyModel.AllowedDomainsChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								routeCsrfPolicyModel.AllowedDomainsChoice = types.ObjectNull(RouteRoutesRouteActionRouteDestinationCsrfPolicyAllowedDomainsModelAttributeMap)
 							}
 
@@ -9118,11 +9372,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["csrf_policy"] = routeCsrfPolicyModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["csrf_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationCsrfPolicyModelAttributeMap)
 						}
@@ -9326,6 +9579,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 												cookieAttributeMap["httponly_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												cookieAttributeMap["httponly_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierCookieHttponlyModelAttributeMap)
 											}
 
@@ -9407,6 +9661,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 												cookieAttributeMap["samesite_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												cookieAttributeMap["samesite_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierCookieSamesiteModelAttributeMap)
 											}
 
@@ -9454,6 +9709,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 												cookieAttributeMap["secure_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												cookieAttributeMap["secure_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierCookieSecureModelAttributeMap)
 											}
 
@@ -9506,6 +9762,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 									routeHashPolicyTypeModel.PolicySpecifierChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									routeHashPolicyTypeModel.PolicySpecifierChoice = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierModelAttributeMap)
 								}
 
@@ -9576,6 +9833,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["host_rewrite_params_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeDestinationAttributeMap["host_rewrite_params_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHostRewriteParamsModelAttributeMap)
 						}
 
@@ -9673,11 +9931,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 								routeMirrorPolicyTypeModel.Percent = routeFractionalPercentModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								routeMirrorPolicyTypeModel.Percent = types.ObjectNull(RouteRoutesRouteActionRouteDestinationMirrorPolicyPercentModelAttributeMap)
 							}
@@ -9691,11 +9948,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["mirror_policy"] = routeMirrorPolicyTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["mirror_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationMirrorPolicyModelAttributeMap)
 						}
@@ -9778,6 +10034,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 								routeQueryParamsSimpleRouteModel.QueryParamsChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								routeQueryParamsSimpleRouteModel.QueryParamsChoice = types.ObjectNull(RouteRoutesRouteActionRouteDestinationQueryParamsQueryParamsModelAttributeMap)
 							}
 
@@ -9790,11 +10047,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["query_params"] = routeQueryParamsSimpleRouteModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["query_params"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationQueryParamsModelAttributeMap)
 						}
@@ -9830,11 +10086,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 								routeRetryPolicyTypeModel.BackOff = routeRetryBackOffModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								routeRetryPolicyTypeModel.BackOff = types.ObjectNull(RouteRoutesRouteActionRouteDestinationRetryPolicyBackOffModelAttributeMap)
 							}
@@ -9881,11 +10136,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["retry_policy"] = routeRetryPolicyTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["retry_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationRetryPolicyModelAttributeMap)
 						}
@@ -9963,6 +10217,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["route_destination_rewrite_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeDestinationAttributeMap["route_destination_rewrite_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationRouteDestinationRewriteModelAttributeMap)
 						}
 
@@ -9986,11 +10241,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["spdy_config"] = routeSpdyConfigTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["spdy_config"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationSpdyConfigModelAttributeMap)
 						}
@@ -10018,11 +10272,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeDestinationAttributeMap["web_socket_config"] = routeWebsocketConfigTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["web_socket_config"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationWebSocketConfigModelAttributeMap)
 						}
@@ -10150,6 +10403,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeRedirectAttributeMap["query_params_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeRedirectAttributeMap["query_params_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteRedirectQueryParamsModelAttributeMap)
 						}
 
@@ -10199,6 +10453,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 							routeRedirectAttributeMap["redirect_path_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeRedirectAttributeMap["redirect_path_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteRedirectRedirectPathChoiceModelAttributeMap)
 						}
 
@@ -10232,6 +10487,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 				routeRouteTypeModel.RouteActionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				routeRouteTypeModel.RouteActionChoice = types.ObjectNull(RouteRoutesRouteActionModelAttributeMap)
 			}
 
@@ -10278,6 +10534,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 					routeSvcPolicyInfoModel.ServicePolicyChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					routeSvcPolicyInfoModel.ServicePolicyChoice = types.ObjectNull(RouteRoutesServicePolicyServicePolicyChoiceModelAttributeMap)
 				}
 
@@ -10290,11 +10547,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 				routeRouteTypeModel.ServicePolicy = routeSvcPolicyInfoModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				routeRouteTypeModel.ServicePolicy = types.ObjectNull(RouteRoutesServicePolicyModelAttributeMap)
 			}
@@ -10378,6 +10634,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 				routeRouteTypeModel.WafExclusionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				routeRouteTypeModel.WafExclusionChoice = types.ObjectNull(RouteRoutesWafExclusionChoiceModelAttributeMap)
 			}
 
@@ -10504,6 +10761,7 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 					routeWafTypeModel.RefTypeChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					routeWafTypeModel.RefTypeChoice = types.ObjectNull(RouteRoutesWafTypeRefTypeModelAttributeMap)
 				}
 
@@ -10516,11 +10774,10 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 				routeRouteTypeModel.WafType = routeWafTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				routeRouteTypeModel.WafType = types.ObjectNull(RouteRoutesWafTypeModelAttributeMap)
 			}
@@ -10585,7 +10842,6 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorRoutes := data.Routes
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_route.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -10644,20 +10900,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -10871,6 +11114,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 				routeRouteTypeModel.BotDefenseJavascriptInjectionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				routeRouteTypeModel.BotDefenseJavascriptInjectionChoice = types.ObjectNull(RouteRoutesBotDefenseJavascriptInjectionChoiceModelAttributeMap)
 			}
 
@@ -10959,6 +11203,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 								routeHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								routeHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(RouteRoutesMatchHeadersValueMatchModelAttributeMap)
 							}
 
@@ -11059,6 +11304,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routePortMatcherTypeModel.PortMatchChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routePortMatcherTypeModel.PortMatchChoice = types.ObjectNull(RouteRoutesMatchIncomingPortPortMatchModelAttributeMap)
 						}
 
@@ -11071,11 +11317,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeRouteMatchModel.IncomingPort = routePortMatcherTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						routeRouteMatchModel.IncomingPort = types.ObjectNull(RouteRoutesMatchIncomingPortModelAttributeMap)
 					}
@@ -11145,6 +11390,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routePathMatcherTypeModel.PathMatchChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routePathMatcherTypeModel.PathMatchChoice = types.ObjectNull(RouteRoutesMatchPathPathMatchModelAttributeMap)
 						}
 
@@ -11157,11 +11403,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeRouteMatchModel.Path = routePathMatcherTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						routeRouteMatchModel.Path = types.ObjectNull(RouteRoutesMatchPathModelAttributeMap)
 					}
@@ -11228,6 +11473,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 								routeQueryParamMatcherTypeModel.ValueMatchChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								routeQueryParamMatcherTypeModel.ValueMatchChoice = types.ObjectNull(RouteRoutesMatchQueryParamsValueMatchModelAttributeMap)
 							}
 
@@ -11338,12 +11584,8 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -11383,11 +11625,23 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -11426,23 +11680,45 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-							} else {
-								if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-									// State Healing: Restore a redacted OneOf-pointer object from prior state.
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 									{
 										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
 										var savedPointerObject types.Object
 										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
+							} else {
+								if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 										} else {
 											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
@@ -11480,7 +11756,23 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeCookieValueOptionModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeCookieValueOptionModel.ValueChoice = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeCookieValueOptionModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeCookieValueOptionModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					requestCookiesToAddElements = append(requestCookiesToAddElements, routeCookieValueOptionModel)
@@ -11587,12 +11879,8 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -11632,11 +11920,23 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -11675,23 +11975,45 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-							} else {
-								if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-									// State Healing: Restore a redacted OneOf-pointer object from prior state.
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 									{
 										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
 										var savedPointerObject types.Object
 										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
+							} else {
+								if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 										} else {
 											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
@@ -11729,7 +12051,23 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					requestHeadersToAddElements = append(requestHeadersToAddElements, routeHeaderManipulationOptionTypeModel)
@@ -11819,6 +12157,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeSetCookieValueOptionModel.DomainChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.DomainChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddDomainChoiceModelAttributeMap)
 					}
 
@@ -11867,6 +12206,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeSetCookieValueOptionModel.ExpiryChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddExpiryChoiceModelAttributeMap)
 					}
 
@@ -11914,6 +12254,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeSetCookieValueOptionModel.HttponlyChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 					}
 
@@ -11962,6 +12303,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeSetCookieValueOptionModel.MaxAgeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 					}
 
@@ -12020,6 +12362,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeSetCookieValueOptionModel.PartitionedChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 					}
 
@@ -12068,6 +12411,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeSetCookieValueOptionModel.PathChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.PathChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddPathChoiceModelAttributeMap)
 					}
 
@@ -12133,6 +12477,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeSetCookieValueOptionModel.SamesiteChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 					}
 
@@ -12180,6 +12525,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeSetCookieValueOptionModel.SecureChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.SecureChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddSecureChoiceModelAttributeMap)
 					}
 
@@ -12242,12 +12588,8 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -12287,11 +12629,23 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -12330,23 +12684,45 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-							} else {
-								if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-									// State Healing: Restore a redacted OneOf-pointer object from prior state.
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 									{
 										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
 										var savedPointerObject types.Object
 										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
+							} else {
+								if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 										} else {
 											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
@@ -12384,7 +12760,23 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeSetCookieValueOptionModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.ValueChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeSetCookieValueOptionModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeSetCookieValueOptionModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					responseCookiesToAddElements = append(responseCookiesToAddElements, routeSetCookieValueOptionModel)
@@ -12491,12 +12883,8 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -12536,11 +12924,23 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -12579,23 +12979,45 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
-							} else {
-								if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
-									// State Healing: Restore a redacted OneOf-pointer object from prior state.
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 									{
 										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
 										var savedPointerObject types.Object
 										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
-										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !savedPointerObject.IsUnknown() {
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
+							} else {
+								if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
 											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
 										} else {
 											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
@@ -12633,7 +13055,23 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 						routeHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					responseHeadersToAddElements = append(responseHeadersToAddElements, routeHeaderManipulationOptionTypeModel)
@@ -12713,11 +13151,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeDestinationAttributeMap["buffer_policy"] = routeBufferConfigTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["buffer_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationBufferPolicyModelAttributeMap)
 						}
@@ -12766,6 +13203,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeDestinationAttributeMap["cluster_retract_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeDestinationAttributeMap["cluster_retract_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationClusterRetractChoiceModelAttributeMap)
 						}
 
@@ -12847,11 +13285,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeDestinationAttributeMap["cors_policy"] = routeCorsPolicyModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["cors_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationCorsPolicyModelAttributeMap)
 						}
@@ -12959,11 +13396,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeDestinationAttributeMap["csrf_policy"] = routeCsrfPolicyModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["csrf_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationCsrfPolicyModelAttributeMap)
 						}
@@ -13167,6 +13603,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 												cookieAttributeMap["httponly_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												cookieAttributeMap["httponly_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierCookieHttponlyModelAttributeMap)
 											}
 
@@ -13248,6 +13685,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 												cookieAttributeMap["samesite_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												cookieAttributeMap["samesite_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierCookieSamesiteModelAttributeMap)
 											}
 
@@ -13295,6 +13733,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 												cookieAttributeMap["secure_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												cookieAttributeMap["secure_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierCookieSecureModelAttributeMap)
 											}
 
@@ -13347,6 +13786,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 									routeHashPolicyTypeModel.PolicySpecifierChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									routeHashPolicyTypeModel.PolicySpecifierChoice = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierModelAttributeMap)
 								}
 
@@ -13517,11 +13957,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 								routeMirrorPolicyTypeModel.Percent = routeFractionalPercentModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								routeMirrorPolicyTypeModel.Percent = types.ObjectNull(RouteRoutesRouteActionRouteDestinationMirrorPolicyPercentModelAttributeMap)
 							}
@@ -13535,11 +13974,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeDestinationAttributeMap["mirror_policy"] = routeMirrorPolicyTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["mirror_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationMirrorPolicyModelAttributeMap)
 						}
@@ -13638,11 +14076,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeDestinationAttributeMap["query_params"] = routeQueryParamsSimpleRouteModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["query_params"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationQueryParamsModelAttributeMap)
 						}
@@ -13678,11 +14115,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 								routeRetryPolicyTypeModel.BackOff = routeRetryBackOffModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								routeRetryPolicyTypeModel.BackOff = types.ObjectNull(RouteRoutesRouteActionRouteDestinationRetryPolicyBackOffModelAttributeMap)
 							}
@@ -13729,11 +14165,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeDestinationAttributeMap["retry_policy"] = routeRetryPolicyTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["retry_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationRetryPolicyModelAttributeMap)
 						}
@@ -13811,6 +14246,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeDestinationAttributeMap["route_destination_rewrite_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeDestinationAttributeMap["route_destination_rewrite_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationRouteDestinationRewriteModelAttributeMap)
 						}
 
@@ -13834,11 +14270,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeDestinationAttributeMap["spdy_config"] = routeSpdyConfigTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["spdy_config"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationSpdyConfigModelAttributeMap)
 						}
@@ -13866,11 +14301,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeDestinationAttributeMap["web_socket_config"] = routeWebsocketConfigTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["web_socket_config"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationWebSocketConfigModelAttributeMap)
 						}
@@ -14001,6 +14435,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeRedirectAttributeMap["query_params_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeRedirectAttributeMap["query_params_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteRedirectQueryParamsModelAttributeMap)
 						}
 
@@ -14050,6 +14485,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 							routeRedirectAttributeMap["redirect_path_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeRedirectAttributeMap["redirect_path_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteRedirectRedirectPathChoiceModelAttributeMap)
 						}
 
@@ -14083,6 +14519,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 				routeRouteTypeModel.RouteActionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				routeRouteTypeModel.RouteActionChoice = types.ObjectNull(RouteRoutesRouteActionModelAttributeMap)
 			}
 
@@ -14129,6 +14566,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 					routeSvcPolicyInfoModel.ServicePolicyChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					routeSvcPolicyInfoModel.ServicePolicyChoice = types.ObjectNull(RouteRoutesServicePolicyServicePolicyChoiceModelAttributeMap)
 				}
 
@@ -14141,11 +14579,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 				routeRouteTypeModel.ServicePolicy = routeSvcPolicyInfoModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				routeRouteTypeModel.ServicePolicy = types.ObjectNull(RouteRoutesServicePolicyModelAttributeMap)
 			}
@@ -14229,6 +14666,7 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 				routeRouteTypeModel.WafExclusionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				routeRouteTypeModel.WafExclusionChoice = types.ObjectNull(RouteRoutesWafExclusionChoiceModelAttributeMap)
 			}
 
@@ -14371,11 +14809,10 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 				routeRouteTypeModel.WafType = routeWafTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				routeRouteTypeModel.WafType = types.ObjectNull(RouteRoutesWafTypeModelAttributeMap)
 			}
@@ -14396,12 +14833,6 @@ func (r *ResourceF5XCRoute) Read(ctx context.Context, request resource.ReadReque
 		}
 
 		data.Routes = routesList
-	}
-
-	// Restore prior state for Routes. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorRoutes.IsNull() && !priorRoutes.IsUnknown() {
-		data.Routes = priorRoutes
 	}
 
 	if response.Diagnostics.HasError() {
@@ -14428,7 +14859,6 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planRoutes := data.Routes
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -16135,6 +16565,8 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 									// resource modelToSpecNested UintField --> Ttl
 									if !routeCookieModel.Ttl.IsNull() && !routeCookieModel.Ttl.IsUnknown() {
 										cookieOneOfSpec.Cookie.Ttl = uint32(uint32(routeCookieModel.Ttl.ValueInt64()))
+									} else {
+										cookieOneOfSpec.Cookie.Ttl = uint32(0)
 									}
 
 								}
@@ -16689,7 +17121,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -16752,8 +17184,8 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -16801,8 +17233,8 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -16990,6 +17422,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 				routeRouteTypeModel.BotDefenseJavascriptInjectionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				routeRouteTypeModel.BotDefenseJavascriptInjectionChoice = types.ObjectNull(RouteRoutesBotDefenseJavascriptInjectionChoiceModelAttributeMap)
 			}
 
@@ -17078,6 +17511,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 								routeHeaderMatcherTypeModel.ValueMatchChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								routeHeaderMatcherTypeModel.ValueMatchChoice = types.ObjectNull(RouteRoutesMatchHeadersValueMatchModelAttributeMap)
 							}
 
@@ -17178,6 +17612,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routePortMatcherTypeModel.PortMatchChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routePortMatcherTypeModel.PortMatchChoice = types.ObjectNull(RouteRoutesMatchIncomingPortPortMatchModelAttributeMap)
 						}
 
@@ -17190,11 +17625,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeRouteMatchModel.IncomingPort = routePortMatcherTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						routeRouteMatchModel.IncomingPort = types.ObjectNull(RouteRoutesMatchIncomingPortModelAttributeMap)
 					}
@@ -17264,6 +17698,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routePathMatcherTypeModel.PathMatchChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routePathMatcherTypeModel.PathMatchChoice = types.ObjectNull(RouteRoutesMatchPathPathMatchModelAttributeMap)
 						}
 
@@ -17276,11 +17711,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeRouteMatchModel.Path = routePathMatcherTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						routeRouteMatchModel.Path = types.ObjectNull(RouteRoutesMatchPathModelAttributeMap)
 					}
@@ -17347,6 +17781,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 								routeQueryParamMatcherTypeModel.ValueMatchChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								routeQueryParamMatcherTypeModel.ValueMatchChoice = types.ObjectNull(RouteRoutesMatchQueryParamsValueMatchModelAttributeMap)
 							}
 
@@ -17457,12 +17892,8 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -17502,11 +17933,23 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17545,17 +17988,53 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+								if requestCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									requestCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -17585,7 +18064,23 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeCookieValueOptionModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeCookieValueOptionModel.ValueChoice = types.ObjectNull(RouteRoutesRequestCookiesToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("request_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeCookieValueOptionModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeCookieValueOptionModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					requestCookiesToAddElements = append(requestCookiesToAddElements, routeCookieValueOptionModel)
@@ -17692,12 +18187,8 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -17737,11 +18228,23 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17780,17 +18283,53 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								if requestHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									requestHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -17820,7 +18359,23 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(RouteRoutesRequestHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("request_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					requestHeadersToAddElements = append(requestHeadersToAddElements, routeHeaderManipulationOptionTypeModel)
@@ -17910,6 +18465,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeSetCookieValueOptionModel.DomainChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.DomainChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddDomainChoiceModelAttributeMap)
 					}
 
@@ -17958,6 +18514,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeSetCookieValueOptionModel.ExpiryChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.ExpiryChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddExpiryChoiceModelAttributeMap)
 					}
 
@@ -18005,6 +18562,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeSetCookieValueOptionModel.HttponlyChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.HttponlyChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddHttponlyChoiceModelAttributeMap)
 					}
 
@@ -18053,6 +18611,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeSetCookieValueOptionModel.MaxAgeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.MaxAgeChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddMaxAgeChoiceModelAttributeMap)
 					}
 
@@ -18111,6 +18670,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeSetCookieValueOptionModel.PartitionedChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.PartitionedChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddPartitionedChoiceModelAttributeMap)
 					}
 
@@ -18159,6 +18719,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeSetCookieValueOptionModel.PathChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.PathChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddPathChoiceModelAttributeMap)
 					}
 
@@ -18224,6 +18785,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeSetCookieValueOptionModel.SamesiteChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.SamesiteChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddSamesiteChoiceModelAttributeMap)
 					}
 
@@ -18271,6 +18833,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeSetCookieValueOptionModel.SecureChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.SecureChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddSecureChoiceModelAttributeMap)
 					}
 
@@ -18333,12 +18896,8 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -18378,11 +18937,23 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -18421,17 +18992,53 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+								if responseCookiesToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									responseCookiesToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -18461,7 +19068,23 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeSetCookieValueOptionModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeSetCookieValueOptionModel.ValueChoice = types.ObjectNull(RouteRoutesResponseCookiesToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("response_cookies_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeSetCookieValueOptionModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeSetCookieValueOptionModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					responseCookiesToAddElements = append(responseCookiesToAddElements, routeSetCookieValueOptionModel)
@@ -18568,12 +19191,8 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -18613,11 +19232,23 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -18656,17 +19287,53 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 									secretValueAttributeMap["secret_info_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									secretValueAttributeMap["secret_info_choice"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofModelAttributeMap)
 								}
 
-								secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
-								response.Diagnostics.Append(secretValueObjDiags...)
-								if response.Diagnostics.HasError() {
-									return
+								allNullSecretValue := true
+								for _, attrVal := range secretValueAttributeMap {
+									if !attrVal.IsNull() {
+										allNullSecretValue = false
+										break
+									}
 								}
-								responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								if allNullSecretValue {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									secretValueObj, secretValueObjDiags := types.ObjectValue(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap, secretValueAttributeMap)
+									response.Diagnostics.Append(secretValueObjDiags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+									responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = secretValueObj
+								}
 							} else {
-								responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								if responseHeadersToAddvalueChoiceChoices == nil || (isSecretValue && secretValueOptionsWrapper != nil) {
+									// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+									{
+										savedPointerObjectPath := path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value")
+										var savedPointerObject types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+										if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = savedPointerObject
+										} else {
+											responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+										}
+									}
+								} else {
+									responseHeadersToAddvalueChoiceChoicesAttributeMap["secret_value"] = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceSecretValueModelAttributeMap)
+								}
 							}
 						}
 
@@ -18696,7 +19363,23 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 						routeHeaderManipulationOptionTypeModel.ValueChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						routeHeaderManipulationOptionTypeModel.ValueChoice = types.ObjectNull(RouteRoutesResponseHeadersToAddValueChoiceModelAttributeMap)
+						{
+							// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+							// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+							savedOneOfPath := path.Root("routes").AtListIndex(i).AtName("response_headers_to_add").AtListIndex(ii).AtName("value_choice").AtName("secret_value").ParentPath()
+							var savedOneOfObj types.Object
+							oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+							if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+								savedOneOfAttrs := savedOneOfObj.Attributes()
+								if routeHeaderManipulationOptionTypeModel.ValueChoice.IsNull() {
+									if savedChildVal, hasSavedChild := savedOneOfAttrs["secret_value"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+										routeHeaderManipulationOptionTypeModel.ValueChoice = savedOneOfObj
+									}
+								}
+							}
+						}
 					}
 
 					responseHeadersToAddElements = append(responseHeadersToAddElements, routeHeaderManipulationOptionTypeModel)
@@ -18776,11 +19459,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["buffer_policy"] = routeBufferConfigTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["buffer_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationBufferPolicyModelAttributeMap)
 						}
@@ -18829,6 +19511,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["cluster_retract_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeDestinationAttributeMap["cluster_retract_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationClusterRetractChoiceModelAttributeMap)
 						}
 
@@ -18910,11 +19593,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["cors_policy"] = routeCorsPolicyModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["cors_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationCorsPolicyModelAttributeMap)
 						}
@@ -19006,6 +19688,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 								routeCsrfPolicyModel.AllowedDomainsChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								routeCsrfPolicyModel.AllowedDomainsChoice = types.ObjectNull(RouteRoutesRouteActionRouteDestinationCsrfPolicyAllowedDomainsModelAttributeMap)
 							}
 
@@ -19018,11 +19701,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["csrf_policy"] = routeCsrfPolicyModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["csrf_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationCsrfPolicyModelAttributeMap)
 						}
@@ -19226,6 +19908,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 												cookieAttributeMap["httponly_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												cookieAttributeMap["httponly_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierCookieHttponlyModelAttributeMap)
 											}
 
@@ -19307,6 +19990,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 												cookieAttributeMap["samesite_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												cookieAttributeMap["samesite_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierCookieSamesiteModelAttributeMap)
 											}
 
@@ -19354,6 +20038,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 												cookieAttributeMap["secure_choice"] = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												cookieAttributeMap["secure_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierCookieSecureModelAttributeMap)
 											}
 
@@ -19406,6 +20091,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 									routeHashPolicyTypeModel.PolicySpecifierChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									routeHashPolicyTypeModel.PolicySpecifierChoice = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHashPolicyPolicySpecifierModelAttributeMap)
 								}
 
@@ -19476,6 +20162,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["host_rewrite_params_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeDestinationAttributeMap["host_rewrite_params_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationHostRewriteParamsModelAttributeMap)
 						}
 
@@ -19573,11 +20260,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 								routeMirrorPolicyTypeModel.Percent = routeFractionalPercentModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								routeMirrorPolicyTypeModel.Percent = types.ObjectNull(RouteRoutesRouteActionRouteDestinationMirrorPolicyPercentModelAttributeMap)
 							}
@@ -19591,11 +20277,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["mirror_policy"] = routeMirrorPolicyTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["mirror_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationMirrorPolicyModelAttributeMap)
 						}
@@ -19678,6 +20363,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 								routeQueryParamsSimpleRouteModel.QueryParamsChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								routeQueryParamsSimpleRouteModel.QueryParamsChoice = types.ObjectNull(RouteRoutesRouteActionRouteDestinationQueryParamsQueryParamsModelAttributeMap)
 							}
 
@@ -19690,11 +20376,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["query_params"] = routeQueryParamsSimpleRouteModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["query_params"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationQueryParamsModelAttributeMap)
 						}
@@ -19730,11 +20415,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 								routeRetryPolicyTypeModel.BackOff = routeRetryBackOffModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								routeRetryPolicyTypeModel.BackOff = types.ObjectNull(RouteRoutesRouteActionRouteDestinationRetryPolicyBackOffModelAttributeMap)
 							}
@@ -19781,11 +20465,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["retry_policy"] = routeRetryPolicyTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["retry_policy"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationRetryPolicyModelAttributeMap)
 						}
@@ -19863,6 +20546,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["route_destination_rewrite_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeDestinationAttributeMap["route_destination_rewrite_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationRouteDestinationRewriteModelAttributeMap)
 						}
 
@@ -19886,11 +20570,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["spdy_config"] = routeSpdyConfigTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["spdy_config"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationSpdyConfigModelAttributeMap)
 						}
@@ -19918,11 +20601,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeDestinationAttributeMap["web_socket_config"] = routeWebsocketConfigTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							routeDestinationAttributeMap["web_socket_config"] = types.ObjectNull(RouteRoutesRouteActionRouteDestinationWebSocketConfigModelAttributeMap)
 						}
@@ -20050,6 +20732,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeRedirectAttributeMap["query_params_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeRedirectAttributeMap["query_params_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteRedirectQueryParamsModelAttributeMap)
 						}
 
@@ -20099,6 +20782,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 							routeRedirectAttributeMap["redirect_path_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							routeRedirectAttributeMap["redirect_path_choice"] = types.ObjectNull(RouteRoutesRouteActionRouteRedirectRedirectPathChoiceModelAttributeMap)
 						}
 
@@ -20132,6 +20816,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 				routeRouteTypeModel.RouteActionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				routeRouteTypeModel.RouteActionChoice = types.ObjectNull(RouteRoutesRouteActionModelAttributeMap)
 			}
 
@@ -20178,6 +20863,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 					routeSvcPolicyInfoModel.ServicePolicyChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					routeSvcPolicyInfoModel.ServicePolicyChoice = types.ObjectNull(RouteRoutesServicePolicyServicePolicyChoiceModelAttributeMap)
 				}
 
@@ -20190,11 +20876,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 				routeRouteTypeModel.ServicePolicy = routeSvcPolicyInfoModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				routeRouteTypeModel.ServicePolicy = types.ObjectNull(RouteRoutesServicePolicyModelAttributeMap)
 			}
@@ -20278,6 +20963,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 				routeRouteTypeModel.WafExclusionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				routeRouteTypeModel.WafExclusionChoice = types.ObjectNull(RouteRoutesWafExclusionChoiceModelAttributeMap)
 			}
 
@@ -20404,6 +21090,7 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 					routeWafTypeModel.RefTypeChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					routeWafTypeModel.RefTypeChoice = types.ObjectNull(RouteRoutesWafTypeRefTypeModelAttributeMap)
 				}
 
@@ -20416,11 +21103,10 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 				routeRouteTypeModel.WafType = routeWafTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-				// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-				// because the API may always return a non-nil struct (with REDACTED values) for this field,
-				// making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				routeRouteTypeModel.WafType = types.ObjectNull(RouteRoutesWafTypeModelAttributeMap)
 			}
@@ -20468,9 +21154,6 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for Routes. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.Routes = utils.ResolveUnknowns(planRoutes, data.Routes)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -20512,7 +21195,7 @@ func (r *ResourceF5XCRoute) Delete(ctx context.Context, request resource.DeleteR
 	err = r.client.DeleteObject(ctx, ves_io_schema_route.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

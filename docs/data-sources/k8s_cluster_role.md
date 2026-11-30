@@ -14,12 +14,12 @@
 page_title: "f5xc_k8s_cluster_role Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  K8s Cluster Role is K8s ClusterRole object, which represents set of permissions for<br>user, group or service account to which this role is assigned.
+  Use this data source to get information about an existing k8s_cluster_role object.
 ---
 
 # f5xc_k8s_cluster_role (Data Source)
 
-K8s Cluster Role is K8s ClusterRole object, which represents set of permissions for<br>user, group or service account to which this role is assigned.
+Use this data source to get information about an existing k8s_cluster_role object.
 
 ## Example Usage
 

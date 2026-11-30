@@ -544,8 +544,8 @@ func (d *DataSourceF5XCExternalConnector) Metadata(ctx context.Context, request 
 func (r *DataSourceF5XCExternalConnector) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "External Connector configuration mainly includes the following:<br>1. Tunnel connfiguration between F5 CE and external (3rd party) device<br>2. Tunnel specific parameters (IPSec, GRE)",
-		Description:         "External Connector configuration mainly includes the following: 1. Tunnel connfiguration between F5 CE and external (3rd party) device 2. Tunnel specific parameters (IPSec, GRE)",
+		MarkdownDescription: "Use this data source to get information about an existing external_connector object.",
+		Description:         "Use this data source to get information about an existing external_connector object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

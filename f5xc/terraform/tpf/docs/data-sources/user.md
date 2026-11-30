@@ -14,12 +14,12 @@
 page_title: "f5xc_user Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  Represents user for a given tenant
+  Use this data source to get information about an existing user object.
 ---
 
 # f5xc_user (Data Source)
 
-Represents user for a given tenant
+Use this data source to get information about an existing user object.
 
 ## Example Usage
 

@@ -256,8 +256,8 @@ func (d *DataSourceF5XCVirtualNetwork) Metadata(ctx context.Context, request dat
 func (r *DataSourceF5XCVirtualNetwork) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Virtual network is an isolated L3 network. A virtual network can contain<br>one or more IP Subnets. Network elements in a virtual network (interface,<br>host, listener etc...) can talk to each other directly.<br><br>Two virtual networks can have overlapping ip address space. If two networks<br>are connected directly then they will have to guarantee unique ip addressing.<br><br>List of sites where virtual network configuration needs to be present can<br>be configured.",
-		Description:         "Virtual network is an isolated L3 network. A virtual network can contain one or more IP Subnets. Network elements in a virtual network (interface, host, listener etc...) can talk to each other directly. Two virtual networks can have overlapping ip address space. If two networks are connected directly then they will have to guarantee unique ip addressing. List of sites where virtual network configuration needs to be present can be configured.",
+		MarkdownDescription: "Use this data source to get information about an existing virtual_network object.",
+		Description:         "Use this data source to get information about an existing virtual_network object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

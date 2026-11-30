@@ -104,8 +104,8 @@ func (d *DataSourceF5XCApiDefinition) Metadata(ctx context.Context, request data
 func (r *DataSourceF5XCApiDefinition) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "The api_definition construct provides a mechanism to create api_groups based on referred OpenAPI specs.<br>Default api_groups, which are built automatically, include a group containing all the operations specified in swaggers; a group defining all possible requests for the given base urls.<br>In addition, we create default api-groups by a predefined OpenAPI extension, for example  x-volterra-apigroup. http_loadbalancer can refer api_definition object and create access policy rules based on its api-groups.",
-		Description:         "The api_definition construct provides a mechanism to create api_groups based on referred OpenAPI specs. Default api_groups, which are built automatically, include a group containing all the operations specified in swaggers; a group defining all possible requests for the given base urls. In addition, we create default api-groups by a predefined OpenAPI extension, for example  x-volterra-apigroup. http_loadbalancer can refer api_definition object and create access policy rules based on its api-groups.",
+		MarkdownDescription: "Use this data source to get information about an existing api_definition object.",
+		Description:         "Use this data source to get information about an existing api_definition object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

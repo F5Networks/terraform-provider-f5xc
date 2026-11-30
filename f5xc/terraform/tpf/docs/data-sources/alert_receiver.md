@@ -14,12 +14,12 @@
 page_title: "f5xc_alert_receiver Data Source - F5 XC Distributed Cloud"
 subcategory: "Observability & Logging"
 description: |-
-  Alert Receiver is used to specify a receiver (slack, pagerDuty, etc.,) to send the alert notifications.<br>An Alert Receiver may be associated with one or more Alert Policy objects, which defines one or more routes to match<br>the incoming alert.
+  Use this data source to get information about an existing alert_receiver object.
 ---
 
 # f5xc_alert_receiver (Data Source)
 
-Alert Receiver is used to specify a receiver (slack, pagerDuty, etc.,) to send the alert notifications.<br>An Alert Receiver may be associated with one or more Alert Policy objects, which defines one or more routes to match<br>the incoming alert.
+Use this data source to get information about an existing alert_receiver object.
 
 ## Example Usage
 

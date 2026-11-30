@@ -14,12 +14,12 @@
 page_title: "f5xc_bot_allowlist_policy Data Source - F5 XC Distributed Cloud"
 subcategory: "Bot Defense"
 description: |-
-  Configures Bot allowlist Policy
+  Use this data source to get information about an existing bot_allowlist_policy object.
 ---
 
 # f5xc_bot_allowlist_policy (Data Source)
 
-Configures Bot allowlist Policy
+Use this data source to get information about an existing bot_allowlist_policy object.
 
 ## Example Usage
 

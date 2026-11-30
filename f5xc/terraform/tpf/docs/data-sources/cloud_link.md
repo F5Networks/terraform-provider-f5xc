@@ -14,12 +14,12 @@
 page_title: "f5xc_cloud_link Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  CloudLink is used to establish private connectivity from customer network to Cloud Sites or private connectivity from<br>F5 XC Regional Edge(RE) to customer Cloud Sites
+  Use this data source to get information about an existing cloud_link object.
 ---
 
 # f5xc_cloud_link (Data Source)
 
-CloudLink is used to establish private connectivity from customer network to Cloud Sites or private connectivity from<br>F5 XC Regional Edge(RE) to customer Cloud Sites
+Use this data source to get information about an existing cloud_link object.
 
 ## Example Usage
 

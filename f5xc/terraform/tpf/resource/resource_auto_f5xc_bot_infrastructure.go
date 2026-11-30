@@ -26,6 +26,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 
@@ -726,14 +727,17 @@ func (r *ResourceF5XCBotInfrastructure) Schema(ctx context.Context, request reso
 				MarkdownDescription: "Bot Allowlist Policy Metadata",
 				Required:            false,
 				Optional:            true,
-				Computed:            false,
+				Computed:            true,
+				PlanModifiers: []planmodifier.Object{
+					objectplanmodifier.UseNonNullStateForUnknown(),
+				},
 				Attributes: map[string]schema.Attribute{
 					"name": schema.StringAttribute{
 						Description:         "Policy Name Policy Name",
 						MarkdownDescription: "Policy Name Policy Name",
 						Required:            false,
 						Optional:            true,
-						Computed:            false,
+						Computed:            true,
 						Validators: []validator.String{
 							stringvalidator.LengthAtLeast(1),
 						},
@@ -743,7 +747,7 @@ func (r *ResourceF5XCBotInfrastructure) Schema(ctx context.Context, request reso
 						MarkdownDescription: "Policy Version Policy Version",
 						Required:            false,
 						Optional:            true,
-						Computed:            false,
+						Computed:            true,
 						Validators: []validator.String{
 							stringvalidator.LengthAtLeast(1),
 						},
@@ -755,14 +759,17 @@ func (r *ResourceF5XCBotInfrastructure) Schema(ctx context.Context, request reso
 				MarkdownDescription: "Bot Endpoint Policy Metadata",
 				Required:            false,
 				Optional:            true,
-				Computed:            false,
+				Computed:            true,
+				PlanModifiers: []planmodifier.Object{
+					objectplanmodifier.UseNonNullStateForUnknown(),
+				},
 				Attributes: map[string]schema.Attribute{
 					"name": schema.StringAttribute{
 						Description:         "Policy Name Policy Name",
 						MarkdownDescription: "Policy Name Policy Name",
 						Required:            false,
 						Optional:            true,
-						Computed:            false,
+						Computed:            true,
 						Validators: []validator.String{
 							stringvalidator.LengthAtLeast(1),
 						},
@@ -772,7 +779,7 @@ func (r *ResourceF5XCBotInfrastructure) Schema(ctx context.Context, request reso
 						MarkdownDescription: "Policy Version Policy Version",
 						Required:            false,
 						Optional:            true,
-						Computed:            false,
+						Computed:            true,
 						Validators: []validator.String{
 							stringvalidator.LengthAtLeast(1),
 						},
@@ -1358,14 +1365,17 @@ func (r *ResourceF5XCBotInfrastructure) Schema(ctx context.Context, request reso
 				MarkdownDescription: "Bot Network Policy Metadata",
 				Required:            false,
 				Optional:            true,
-				Computed:            false,
+				Computed:            true,
+				PlanModifiers: []planmodifier.Object{
+					objectplanmodifier.UseNonNullStateForUnknown(),
+				},
 				Attributes: map[string]schema.Attribute{
 					"name": schema.StringAttribute{
 						Description:         "Policy Name Policy Name",
 						MarkdownDescription: "Policy Name Policy Name",
 						Required:            false,
 						Optional:            true,
-						Computed:            false,
+						Computed:            true,
 						Validators: []validator.String{
 							stringvalidator.LengthAtLeast(1),
 						},
@@ -1375,7 +1385,7 @@ func (r *ResourceF5XCBotInfrastructure) Schema(ctx context.Context, request reso
 						MarkdownDescription: "Policy Version Policy Version",
 						Required:            false,
 						Optional:            true,
-						Computed:            false,
+						Computed:            true,
 						Validators: []validator.String{
 							stringvalidator.LengthAtLeast(1),
 						},
@@ -2215,8 +2225,8 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -2264,8 +2274,8 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -2572,6 +2582,7 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 							botInfraIngressModel.TypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							botInfraIngressModel.TypeChoice = types.ObjectNull(BotInfrastructureBotInfraChoiceCloudHostedIngressTypeChoiceModelAttributeMap)
 						}
 
@@ -2615,9 +2626,31 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 						if response.Diagnostics.HasError() {
 							return
 						}
-						cloudHostedAttributeMap["passive_regions"] = listValue
+						// Semantic List Reconciliation: reconcile backend list order against client representation.
+						var priorValPassiveRegions types.List
+						priorDiagsPassiveRegions := request.Plan.GetAttribute(ctx, path.Root("bot_infra_choice").AtName("cloud_hosted").AtName("passive_regions"), &priorValPassiveRegions)
+						if priorDiagsPassiveRegions.HasError() {
+							priorValPassiveRegions = types.ListNull(types.StringType)
+						}
+						reconciledListPassiveRegions, reconcileDiagsPassiveRegions := utils.ReconcileListForApply(ctx, priorValPassiveRegions, listValue)
+						response.Diagnostics.Append(reconcileDiagsPassiveRegions...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						cloudHostedAttributeMap["passive_regions"] = reconciledListPassiveRegions
 					} else {
-						cloudHostedAttributeMap["passive_regions"] = types.ListNull(types.StringType)
+						// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
+						var priorValPassiveRegions types.List
+						priorDiagsPassiveRegions := request.Plan.GetAttribute(ctx, path.Root("bot_infra_choice").AtName("cloud_hosted").AtName("passive_regions"), &priorValPassiveRegions)
+						if priorDiagsPassiveRegions.HasError() {
+							priorValPassiveRegions = types.ListNull(types.StringType)
+						}
+						reconciledListPassiveRegions, reconcileDiagsPassiveRegions := utils.ReconcileListForApply(ctx, priorValPassiveRegions, types.ListNull(types.StringType))
+						response.Diagnostics.Append(reconcileDiagsPassiveRegions...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						cloudHostedAttributeMap["passive_regions"] = reconciledListPassiveRegions
 					}
 				}
 
@@ -2699,11 +2732,10 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 							botInfraK8sClusterModel.DeployedAllowlistPolicyMetadata = botInfraPolicyMetadataModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraK8sClusterModel.DeployedAllowlistPolicyMetadata = types.ObjectNull(BotInfrastructureBotInfraChoiceKubernetesKubernetesClusterDeployedAllowlistPolicyMetadataModelAttributeMap)
 						}
@@ -2749,11 +2781,10 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 							botInfraK8sClusterModel.DeployedEndpointPolicyMetadata = botInfraPolicyMetadataModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraK8sClusterModel.DeployedEndpointPolicyMetadata = types.ObjectNull(BotInfrastructureBotInfraChoiceKubernetesKubernetesClusterDeployedEndpointPolicyMetadataModelAttributeMap)
 						}
@@ -2791,11 +2822,10 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 							botInfraK8sClusterModel.DeployedNetworkPolicyMetadata = botInfraPolicyMetadataModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraK8sClusterModel.DeployedNetworkPolicyMetadata = types.ObjectNull(BotInfrastructureBotInfraChoiceKubernetesKubernetesClusterDeployedNetworkPolicyMetadataModelAttributeMap)
 						}
@@ -2944,11 +2974,10 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 							botInfraDeviceModel.IpInfo = botInfraIPInfoModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraDeviceModel.IpInfo = types.ObjectNull(BotInfrastructureBotInfraChoiceOnPremDevicesIpInfoModelAttributeMap)
 						}
@@ -3081,11 +3110,10 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 							botInfraDeviceModel.IpInfo = botInfraIPInfoModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraDeviceModel.IpInfo = types.ObjectNull(BotInfrastructureBotInfraChoicePhysicalHostedDevicesIpInfoModelAttributeMap)
 						}
@@ -3154,6 +3182,7 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.BotInfraChoice = types.ObjectNull(BotInfrastructureBotInfraChoiceModelAttributeMap)
 	}
 
@@ -3290,11 +3319,10 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 					createCloudHostedAttributeMap["host_name_list"] = botInfraHostNameListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					createCloudHostedAttributeMap["host_name_list"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedHostNameListModelAttributeMap)
 				}
@@ -3330,11 +3358,10 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 					createCloudHostedAttributeMap["ip_address_list"] = botInfraIPAddrListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					createCloudHostedAttributeMap["ip_address_list"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedIpAddressListModelAttributeMap)
 				}
@@ -3485,6 +3512,7 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 								productionV2AttributeMap["type_choice_production_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								productionV2AttributeMap["type_choice_production_choice"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedTypeChoiceProductionV2TypeChoiceProductionModelAttributeMap)
 							}
 
@@ -3562,6 +3590,7 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 								testingV2AttributeMap["type_choice_testing_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								testingV2AttributeMap["type_choice_testing_choice"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedTypeChoiceTestingV2TypeChoiceTestingModelAttributeMap)
 							}
 
@@ -3592,17 +3621,53 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 					createCloudHostedAttributeMap["type_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					createCloudHostedAttributeMap["type_choice"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedTypeChoiceModelAttributeMap)
 				}
 
-				createCloudHostedObj, createCloudHostedObjDiags := types.ObjectValue(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap, createCloudHostedAttributeMap)
-				response.Diagnostics.Append(createCloudHostedObjDiags...)
-				if response.Diagnostics.HasError() {
-					return
+				allNullCreateCloudHosted := true
+				for _, attrVal := range createCloudHostedAttributeMap {
+					if !attrVal.IsNull() {
+						allNullCreateCloudHosted = false
+						break
+					}
 				}
-				createBotInfraChoiceChoicesModel.CreateCloudHosted = createCloudHostedObj
+				if allNullCreateCloudHosted {
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("create_bot_infra_choice").AtName("create_cloud_hosted")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = savedPointerObject
+						} else {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+						}
+					}
+				} else {
+					createCloudHostedObj, createCloudHostedObjDiags := types.ObjectValue(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap, createCloudHostedAttributeMap)
+					response.Diagnostics.Append(createCloudHostedObjDiags...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+					createBotInfraChoiceChoicesModel.CreateCloudHosted = createCloudHostedObj
+				}
 			} else {
-				createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+				if createBotInfraChoiceChoices == nil || (isCreateCloudHosted && createCloudHostedOptionsWrapper != nil) {
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("create_bot_infra_choice").AtName("create_cloud_hosted")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = savedPointerObject
+						} else {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+						}
+					}
+				} else {
+					createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+				}
 			}
 		}
 
@@ -3623,7 +3688,23 @@ func (r *ResourceF5XCBotInfrastructure) Create(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.CreateBotInfraChoice = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceModelAttributeMap)
+		{
+			// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+			// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+			savedOneOfPath := path.Root("create_bot_infra_choice").AtName("create_cloud_hosted").ParentPath()
+			var savedOneOfObj types.Object
+			oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+			if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+				savedOneOfAttrs := savedOneOfObj.Attributes()
+				if data.CreateBotInfraChoice.IsNull() {
+					if savedChildVal, hasSavedChild := savedOneOfAttrs["create_cloud_hosted"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+						data.CreateBotInfraChoice = savedOneOfObj
+					}
+				}
+			}
+		}
 	}
 
 	// resource SpecToModelRoot EnumField --> DeploymentMode
@@ -3777,20 +3858,7 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -3871,7 +3939,24 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 		if response.Diagnostics.HasError() {
 			return
 		}
-		data.BotAllowlistPolicyMetadata = botAllowlistPolicyMetadataObj
+		// Provider-side workaround (StateHealing pattern): The API returned a non-nil but fully-empty
+		// proto struct for BotAllowlistPolicyMetadata (all children are null/zero). This happens when the field was
+		// not configured by the user but the backend still returns an empty object instead of nil.
+		// Treat the entire object as absent so Terraform does not detect a false plan-time drift.
+		{
+			allNullBotAllowlistPolicyMetadata := true
+			for _, v := range botAllowlistPolicyMetadataObj.Attributes() {
+				if !v.IsNull() {
+					allNullBotAllowlistPolicyMetadata = false
+					break
+				}
+			}
+			if allNullBotAllowlistPolicyMetadata {
+				data.BotAllowlistPolicyMetadata = types.ObjectNull(BotInfrastructureBotAllowlistPolicyMetadataModelAttributeMap)
+			} else {
+				data.BotAllowlistPolicyMetadata = botAllowlistPolicyMetadataObj
+			}
+		}
 	} else {
 		data.BotAllowlistPolicyMetadata = types.ObjectNull(BotInfrastructureBotAllowlistPolicyMetadataModelAttributeMap)
 	}
@@ -3906,7 +3991,24 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 		if response.Diagnostics.HasError() {
 			return
 		}
-		data.BotEndpointPolicyMetadata = botEndpointPolicyMetadataObj
+		// Provider-side workaround (StateHealing pattern): The API returned a non-nil but fully-empty
+		// proto struct for BotEndpointPolicyMetadata (all children are null/zero). This happens when the field was
+		// not configured by the user but the backend still returns an empty object instead of nil.
+		// Treat the entire object as absent so Terraform does not detect a false plan-time drift.
+		{
+			allNullBotEndpointPolicyMetadata := true
+			for _, v := range botEndpointPolicyMetadataObj.Attributes() {
+				if !v.IsNull() {
+					allNullBotEndpointPolicyMetadata = false
+					break
+				}
+			}
+			if allNullBotEndpointPolicyMetadata {
+				data.BotEndpointPolicyMetadata = types.ObjectNull(BotInfrastructureBotEndpointPolicyMetadataModelAttributeMap)
+			} else {
+				data.BotEndpointPolicyMetadata = botEndpointPolicyMetadataObj
+			}
+		}
 	} else {
 		data.BotEndpointPolicyMetadata = types.ObjectNull(BotInfrastructureBotEndpointPolicyMetadataModelAttributeMap)
 	}
@@ -4123,6 +4225,7 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 							botInfraIngressModel.TypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							botInfraIngressModel.TypeChoice = types.ObjectNull(BotInfrastructureBotInfraChoiceCloudHostedIngressTypeChoiceModelAttributeMap)
 						}
 
@@ -4166,9 +4269,31 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 						if response.Diagnostics.HasError() {
 							return
 						}
-						cloudHostedAttributeMap["passive_regions"] = listValue
+						// Semantic List Reconciliation: reconcile backend list order against client representation.
+						var priorValPassiveRegions types.List
+						priorDiagsPassiveRegions := request.State.GetAttribute(ctx, path.Root("bot_infra_choice").AtName("cloud_hosted").AtName("passive_regions"), &priorValPassiveRegions)
+						if priorDiagsPassiveRegions.HasError() {
+							priorValPassiveRegions = types.ListNull(types.StringType)
+						}
+						reconciledListPassiveRegions, reconcileDiagsPassiveRegions := utils.ReconcileListForRead(ctx, priorValPassiveRegions, listValue)
+						response.Diagnostics.Append(reconcileDiagsPassiveRegions...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						cloudHostedAttributeMap["passive_regions"] = reconciledListPassiveRegions
 					} else {
-						cloudHostedAttributeMap["passive_regions"] = types.ListNull(types.StringType)
+						// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
+						var priorValPassiveRegions types.List
+						priorDiagsPassiveRegions := request.State.GetAttribute(ctx, path.Root("bot_infra_choice").AtName("cloud_hosted").AtName("passive_regions"), &priorValPassiveRegions)
+						if priorDiagsPassiveRegions.HasError() {
+							priorValPassiveRegions = types.ListNull(types.StringType)
+						}
+						reconciledListPassiveRegions, reconcileDiagsPassiveRegions := utils.ReconcileListForRead(ctx, priorValPassiveRegions, types.ListNull(types.StringType))
+						response.Diagnostics.Append(reconcileDiagsPassiveRegions...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						cloudHostedAttributeMap["passive_regions"] = reconciledListPassiveRegions
 					}
 				}
 
@@ -4250,11 +4375,10 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 							botInfraK8sClusterModel.DeployedAllowlistPolicyMetadata = botInfraPolicyMetadataModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraK8sClusterModel.DeployedAllowlistPolicyMetadata = types.ObjectNull(BotInfrastructureBotInfraChoiceKubernetesKubernetesClusterDeployedAllowlistPolicyMetadataModelAttributeMap)
 						}
@@ -4300,11 +4424,10 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 							botInfraK8sClusterModel.DeployedEndpointPolicyMetadata = botInfraPolicyMetadataModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraK8sClusterModel.DeployedEndpointPolicyMetadata = types.ObjectNull(BotInfrastructureBotInfraChoiceKubernetesKubernetesClusterDeployedEndpointPolicyMetadataModelAttributeMap)
 						}
@@ -4342,11 +4465,10 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 							botInfraK8sClusterModel.DeployedNetworkPolicyMetadata = botInfraPolicyMetadataModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraK8sClusterModel.DeployedNetworkPolicyMetadata = types.ObjectNull(BotInfrastructureBotInfraChoiceKubernetesKubernetesClusterDeployedNetworkPolicyMetadataModelAttributeMap)
 						}
@@ -4495,11 +4617,10 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 							botInfraDeviceModel.IpInfo = botInfraIPInfoModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraDeviceModel.IpInfo = types.ObjectNull(BotInfrastructureBotInfraChoiceOnPremDevicesIpInfoModelAttributeMap)
 						}
@@ -4632,11 +4753,10 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 							botInfraDeviceModel.IpInfo = botInfraIPInfoModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraDeviceModel.IpInfo = types.ObjectNull(BotInfrastructureBotInfraChoicePhysicalHostedDevicesIpInfoModelAttributeMap)
 						}
@@ -4705,6 +4825,7 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.BotInfraChoice = types.ObjectNull(BotInfrastructureBotInfraChoiceModelAttributeMap)
 	}
 
@@ -4738,7 +4859,24 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 		if response.Diagnostics.HasError() {
 			return
 		}
-		data.BotNetworkPolicyMetadata = botNetworkPolicyMetadataObj
+		// Provider-side workaround (StateHealing pattern): The API returned a non-nil but fully-empty
+		// proto struct for BotNetworkPolicyMetadata (all children are null/zero). This happens when the field was
+		// not configured by the user but the backend still returns an empty object instead of nil.
+		// Treat the entire object as absent so Terraform does not detect a false plan-time drift.
+		{
+			allNullBotNetworkPolicyMetadata := true
+			for _, v := range botNetworkPolicyMetadataObj.Attributes() {
+				if !v.IsNull() {
+					allNullBotNetworkPolicyMetadata = false
+					break
+				}
+			}
+			if allNullBotNetworkPolicyMetadata {
+				data.BotNetworkPolicyMetadata = types.ObjectNull(BotInfrastructureBotNetworkPolicyMetadataModelAttributeMap)
+			} else {
+				data.BotNetworkPolicyMetadata = botNetworkPolicyMetadataObj
+			}
+		}
 	} else {
 		data.BotNetworkPolicyMetadata = types.ObjectNull(BotInfrastructureBotNetworkPolicyMetadataModelAttributeMap)
 	}
@@ -4841,11 +4979,10 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 					createCloudHostedAttributeMap["host_name_list"] = botInfraHostNameListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					createCloudHostedAttributeMap["host_name_list"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedHostNameListModelAttributeMap)
 				}
@@ -4881,11 +5018,10 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 					createCloudHostedAttributeMap["ip_address_list"] = botInfraIPAddrListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					createCloudHostedAttributeMap["ip_address_list"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedIpAddressListModelAttributeMap)
 				}
@@ -5036,6 +5172,7 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 								productionV2AttributeMap["type_choice_production_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								productionV2AttributeMap["type_choice_production_choice"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedTypeChoiceProductionV2TypeChoiceProductionModelAttributeMap)
 							}
 
@@ -5113,6 +5250,7 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 								testingV2AttributeMap["type_choice_testing_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								testingV2AttributeMap["type_choice_testing_choice"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedTypeChoiceTestingV2TypeChoiceTestingModelAttributeMap)
 							}
 
@@ -5143,17 +5281,53 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 					createCloudHostedAttributeMap["type_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					createCloudHostedAttributeMap["type_choice"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedTypeChoiceModelAttributeMap)
 				}
 
-				createCloudHostedObj, createCloudHostedObjDiags := types.ObjectValue(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap, createCloudHostedAttributeMap)
-				response.Diagnostics.Append(createCloudHostedObjDiags...)
-				if response.Diagnostics.HasError() {
-					return
+				allNullCreateCloudHosted := true
+				for _, attrVal := range createCloudHostedAttributeMap {
+					if !attrVal.IsNull() {
+						allNullCreateCloudHosted = false
+						break
+					}
 				}
-				createBotInfraChoiceChoicesModel.CreateCloudHosted = createCloudHostedObj
+				if allNullCreateCloudHosted {
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("create_bot_infra_choice").AtName("create_cloud_hosted")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = savedPointerObject
+						} else {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+						}
+					}
+				} else {
+					createCloudHostedObj, createCloudHostedObjDiags := types.ObjectValue(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap, createCloudHostedAttributeMap)
+					response.Diagnostics.Append(createCloudHostedObjDiags...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+					createBotInfraChoiceChoicesModel.CreateCloudHosted = createCloudHostedObj
+				}
 			} else {
-				createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+				if createBotInfraChoiceChoices == nil || (isCreateCloudHosted && createCloudHostedOptionsWrapper != nil) {
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("create_bot_infra_choice").AtName("create_cloud_hosted")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = savedPointerObject
+						} else {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+						}
+					}
+				} else {
+					createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+				}
 			}
 		}
 
@@ -5174,7 +5348,23 @@ func (r *ResourceF5XCBotInfrastructure) Read(ctx context.Context, request resour
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.CreateBotInfraChoice = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceModelAttributeMap)
+		{
+			// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+			// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+			savedOneOfPath := path.Root("create_bot_infra_choice").AtName("create_cloud_hosted").ParentPath()
+			var savedOneOfObj types.Object
+			oneOfHealDiags := request.State.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+			if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+				savedOneOfAttrs := savedOneOfObj.Attributes()
+				if data.CreateBotInfraChoice.IsNull() {
+					if savedChildVal, hasSavedChild := savedOneOfAttrs["create_cloud_hosted"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+						data.CreateBotInfraChoice = savedOneOfObj
+					}
+				}
+			}
+		}
 	}
 
 	// resource SpecToModelRoot EnumField --> DeploymentMode
@@ -6024,8 +6214,8 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -6073,8 +6263,8 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -6381,6 +6571,7 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 							botInfraIngressModel.TypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							botInfraIngressModel.TypeChoice = types.ObjectNull(BotInfrastructureBotInfraChoiceCloudHostedIngressTypeChoiceModelAttributeMap)
 						}
 
@@ -6424,9 +6615,31 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 						if response.Diagnostics.HasError() {
 							return
 						}
-						cloudHostedAttributeMap["passive_regions"] = listValue
+						// Semantic List Reconciliation: reconcile backend list order against client representation.
+						var priorValPassiveRegions types.List
+						priorDiagsPassiveRegions := request.Plan.GetAttribute(ctx, path.Root("bot_infra_choice").AtName("cloud_hosted").AtName("passive_regions"), &priorValPassiveRegions)
+						if priorDiagsPassiveRegions.HasError() {
+							priorValPassiveRegions = types.ListNull(types.StringType)
+						}
+						reconciledListPassiveRegions, reconcileDiagsPassiveRegions := utils.ReconcileListForApply(ctx, priorValPassiveRegions, listValue)
+						response.Diagnostics.Append(reconcileDiagsPassiveRegions...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						cloudHostedAttributeMap["passive_regions"] = reconciledListPassiveRegions
 					} else {
-						cloudHostedAttributeMap["passive_regions"] = types.ListNull(types.StringType)
+						// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
+						var priorValPassiveRegions types.List
+						priorDiagsPassiveRegions := request.Plan.GetAttribute(ctx, path.Root("bot_infra_choice").AtName("cloud_hosted").AtName("passive_regions"), &priorValPassiveRegions)
+						if priorDiagsPassiveRegions.HasError() {
+							priorValPassiveRegions = types.ListNull(types.StringType)
+						}
+						reconciledListPassiveRegions, reconcileDiagsPassiveRegions := utils.ReconcileListForApply(ctx, priorValPassiveRegions, types.ListNull(types.StringType))
+						response.Diagnostics.Append(reconcileDiagsPassiveRegions...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						cloudHostedAttributeMap["passive_regions"] = reconciledListPassiveRegions
 					}
 				}
 
@@ -6508,11 +6721,10 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 							botInfraK8sClusterModel.DeployedAllowlistPolicyMetadata = botInfraPolicyMetadataModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraK8sClusterModel.DeployedAllowlistPolicyMetadata = types.ObjectNull(BotInfrastructureBotInfraChoiceKubernetesKubernetesClusterDeployedAllowlistPolicyMetadataModelAttributeMap)
 						}
@@ -6558,11 +6770,10 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 							botInfraK8sClusterModel.DeployedEndpointPolicyMetadata = botInfraPolicyMetadataModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraK8sClusterModel.DeployedEndpointPolicyMetadata = types.ObjectNull(BotInfrastructureBotInfraChoiceKubernetesKubernetesClusterDeployedEndpointPolicyMetadataModelAttributeMap)
 						}
@@ -6600,11 +6811,10 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 							botInfraK8sClusterModel.DeployedNetworkPolicyMetadata = botInfraPolicyMetadataModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraK8sClusterModel.DeployedNetworkPolicyMetadata = types.ObjectNull(BotInfrastructureBotInfraChoiceKubernetesKubernetesClusterDeployedNetworkPolicyMetadataModelAttributeMap)
 						}
@@ -6753,11 +6963,10 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 							botInfraDeviceModel.IpInfo = botInfraIPInfoModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraDeviceModel.IpInfo = types.ObjectNull(BotInfrastructureBotInfraChoiceOnPremDevicesIpInfoModelAttributeMap)
 						}
@@ -6890,11 +7099,10 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 							botInfraDeviceModel.IpInfo = botInfraIPInfoModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							botInfraDeviceModel.IpInfo = types.ObjectNull(BotInfrastructureBotInfraChoicePhysicalHostedDevicesIpInfoModelAttributeMap)
 						}
@@ -6963,6 +7171,7 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.BotInfraChoice = types.ObjectNull(BotInfrastructureBotInfraChoiceModelAttributeMap)
 	}
 
@@ -7099,11 +7308,10 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 					createCloudHostedAttributeMap["host_name_list"] = botInfraHostNameListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					createCloudHostedAttributeMap["host_name_list"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedHostNameListModelAttributeMap)
 				}
@@ -7139,11 +7347,10 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 					createCloudHostedAttributeMap["ip_address_list"] = botInfraIPAddrListModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					createCloudHostedAttributeMap["ip_address_list"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedIpAddressListModelAttributeMap)
 				}
@@ -7294,6 +7501,7 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 								productionV2AttributeMap["type_choice_production_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								productionV2AttributeMap["type_choice_production_choice"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedTypeChoiceProductionV2TypeChoiceProductionModelAttributeMap)
 							}
 
@@ -7371,6 +7579,7 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 								testingV2AttributeMap["type_choice_testing_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								testingV2AttributeMap["type_choice_testing_choice"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedTypeChoiceTestingV2TypeChoiceTestingModelAttributeMap)
 							}
 
@@ -7401,17 +7610,53 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 					createCloudHostedAttributeMap["type_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					createCloudHostedAttributeMap["type_choice"] = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedTypeChoiceModelAttributeMap)
 				}
 
-				createCloudHostedObj, createCloudHostedObjDiags := types.ObjectValue(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap, createCloudHostedAttributeMap)
-				response.Diagnostics.Append(createCloudHostedObjDiags...)
-				if response.Diagnostics.HasError() {
-					return
+				allNullCreateCloudHosted := true
+				for _, attrVal := range createCloudHostedAttributeMap {
+					if !attrVal.IsNull() {
+						allNullCreateCloudHosted = false
+						break
+					}
 				}
-				createBotInfraChoiceChoicesModel.CreateCloudHosted = createCloudHostedObj
+				if allNullCreateCloudHosted {
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("create_bot_infra_choice").AtName("create_cloud_hosted")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = savedPointerObject
+						} else {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+						}
+					}
+				} else {
+					createCloudHostedObj, createCloudHostedObjDiags := types.ObjectValue(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap, createCloudHostedAttributeMap)
+					response.Diagnostics.Append(createCloudHostedObjDiags...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+					createBotInfraChoiceChoicesModel.CreateCloudHosted = createCloudHostedObj
+				}
 			} else {
-				createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+				if createBotInfraChoiceChoices == nil || (isCreateCloudHosted && createCloudHostedOptionsWrapper != nil) {
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("create_bot_infra_choice").AtName("create_cloud_hosted")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = savedPointerObject
+						} else {
+							createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+						}
+					}
+				} else {
+					createBotInfraChoiceChoicesModel.CreateCloudHosted = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceCreateCloudHostedModelAttributeMap)
+				}
 			}
 		}
 
@@ -7432,7 +7677,23 @@ func (r *ResourceF5XCBotInfrastructure) Update(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.CreateBotInfraChoice = types.ObjectNull(BotInfrastructureCreateBotInfraChoiceModelAttributeMap)
+		{
+			// State Healing: API omitted the OneOf wrapper. Restore the enclosing OneOf object with
+			// a single GetAttribute lookup if prior State/Plan held a NeedsStateHealing branch.
+			savedOneOfPath := path.Root("create_bot_infra_choice").AtName("create_cloud_hosted").ParentPath()
+			var savedOneOfObj types.Object
+			oneOfHealDiags := request.Plan.GetAttribute(ctx, savedOneOfPath, &savedOneOfObj)
+			if !oneOfHealDiags.HasError() && !savedOneOfObj.IsNull() && !utils.ValueContainsUnknown(savedOneOfObj) {
+				savedOneOfAttrs := savedOneOfObj.Attributes()
+				if data.CreateBotInfraChoice.IsNull() {
+					if savedChildVal, hasSavedChild := savedOneOfAttrs["create_cloud_hosted"]; hasSavedChild && !savedChildVal.IsNull() && !utils.ValueContainsUnknown(savedChildVal) {
+						data.CreateBotInfraChoice = savedOneOfObj
+					}
+				}
+			}
+		}
 	}
 
 	// resource SpecToModelRoot EnumField --> DeploymentMode
@@ -7552,7 +7813,7 @@ func (r *ResourceF5XCBotInfrastructure) Delete(ctx context.Context, request reso
 	err = r.client.DeleteObject(ctx, ves_io_schema_shape_bot_defense_bot_infrastructure.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

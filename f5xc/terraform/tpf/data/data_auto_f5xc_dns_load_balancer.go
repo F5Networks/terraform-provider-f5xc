@@ -313,8 +313,8 @@ func (d *DataSourceF5XCDnsLoadBalancer) Metadata(ctx context.Context, request da
 func (r *DataSourceF5XCDnsLoadBalancer) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DNS Load Balancer Record is used for configuring DNS Load Balancer for a record.",
-		Description:         "DNS Load Balancer Record is used for configuring DNS Load Balancer for a record.",
+		MarkdownDescription: "Use this data source to get information about an existing dns_load_balancer object.",
+		Description:         "Use this data source to get information about an existing dns_load_balancer object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

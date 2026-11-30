@@ -14,12 +14,12 @@
 page_title: "f5xc_public_ip Data Source - F5 XC Distributed Cloud"
 subcategory: "General"
 description: |-
-  public_ip object represents a public IP address that is available on a set of virtual sites
+  Use this data source to get information about an existing public_ip object.
 ---
 
 # f5xc_public_ip (Data Source)
 
-public_ip object represents a public IP address that is available on a set of virtual sites
+Use this data source to get information about an existing public_ip object.
 
 ## Example Usage
 

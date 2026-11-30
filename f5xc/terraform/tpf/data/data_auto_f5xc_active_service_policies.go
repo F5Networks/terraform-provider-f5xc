@@ -59,8 +59,8 @@ func (d *DataSourceF5XCActiveServicePolicies) Metadata(ctx context.Context, requ
 func (r *DataSourceF5XCActiveServicePolicies) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "namespace creates logical independent workspace within a tenant. Within a namespace contained objects should have unique names.<br><br>Object within a namespace can only refer to objects within the same namespace or shared namespace or ves-io/shared namespace<br><br>All monitoring is scoped by namespace<br><br>List within namespace lists objects within same namespace or shared namespace or ves-io/shared namespace<br><br>User roles can be scoped by namespace<br><br>The 'namespace' value of a namespace object itself is empty string",
-		Description:         "namespace creates logical independent workspace within a tenant. Within a namespace contained objects should have unique names. Object within a namespace can only refer to objects within the same namespace or shared namespace or ves-io/shared namespace All monitoring is scoped by namespace List within namespace lists objects within same namespace or shared namespace or ves-io/shared namespace User roles can be scoped by namespace The 'namespace' value of a namespace object itself is empty string",
+		MarkdownDescription: "Use this data source to get information about an existing active_service_policies object.",
+		Description:         "Use this data source to get information about an existing active_service_policies object.",
 
 		Attributes: map[string]schema.Attribute{
 			"namespace": schema.StringAttribute{

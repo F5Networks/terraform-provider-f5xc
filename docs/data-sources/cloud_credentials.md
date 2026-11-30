@@ -14,12 +14,12 @@
 page_title: "f5xc_cloud_credentials Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  Cloud Credentials object is used to give user cloud credentials to public cloud like<br>AWS, Azure and GCP. These credentials can then be used by different features in volterra<br>to perform cloud API(s) on users behalf.
+  Use this data source to get information about an existing cloud_credentials object.
 ---
 
 # f5xc_cloud_credentials (Data Source)
 
-Cloud Credentials object is used to give user cloud credentials to public cloud like<br>AWS, Azure and GCP. These credentials can then be used by different features in volterra<br>to perform cloud API(s) on users behalf.
+Use this data source to get information about an existing cloud_credentials object.
 
 ## Example Usage
 

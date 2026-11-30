@@ -719,8 +719,8 @@ func (d *DataSourceF5XCBgp) Metadata(ctx context.Context, request datasource.Met
 func (r *DataSourceF5XCBgp) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "BGP object represents configuration of bgp protocol on given network interface on customer edge site.<br>It is template configuration that can be applied on a set of sites represented by list of sites or virtual sites.<br>BGP can be primarily used to advertise a common Virtual IP (VIP) for all nodes in a cluster for given site.<br>It can be used on outside interface or inside interface.<br>BGP peer address for this object can be a template and values are provided per site object.",
-		Description:         "BGP object represents configuration of bgp protocol on given network interface on customer edge site. It is template configuration that can be applied on a set of sites represented by list of sites or virtual sites. BGP can be primarily used to advertise a common Virtual IP (VIP) for all nodes in a cluster for given site. It can be used on outside interface or inside interface. BGP peer address for this object can be a template and values are provided per site object.",
+		MarkdownDescription: "Use this data source to get information about an existing bgp object.",
+		Description:         "Use this data source to get information about an existing bgp object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

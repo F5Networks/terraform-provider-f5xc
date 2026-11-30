@@ -14,12 +14,12 @@
 page_title: "f5xc_shape_bot_defense_instance Data Source - F5 XC Distributed Cloud"
 subcategory: "General"
 description: |-
-  Shape Bot Defense Instance is the main configuration for a Shape Integration.<br>It defines various configuration parameters needed to use Shape SSEs.
+  Use this data source to get information about an existing shape_bot_defense_instance object.
 ---
 
 # f5xc_shape_bot_defense_instance (Data Source)
 
-Shape Bot Defense Instance is the main configuration for a Shape Integration.<br>It defines various configuration parameters needed to use Shape SSEs.
+Use this data source to get information about an existing shape_bot_defense_instance object.
 
 ## Example Usage
 

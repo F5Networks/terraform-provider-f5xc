@@ -14,12 +14,12 @@
 page_title: "f5xc_app_firewall Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  WAF Configuration
+  Use this data source to get information about an existing app_firewall object.
 ---
 
 # f5xc_app_firewall (Data Source)
 
-WAF Configuration
+Use this data source to get information about an existing app_firewall object.
 
 ## Example Usage
 

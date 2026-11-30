@@ -14,12 +14,12 @@
 page_title: "f5xc_bgp Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  BGP object represents configuration of bgp protocol on given network interface on customer edge site.<br>It is template configuration that can be applied on a set of sites represented by list of sites or virtual sites.<br>BGP can be primarily used to advertise a common Virtual IP (VIP) for all nodes in a cluster for given site.<br>It can be used on outside interface or inside interface.<br>BGP peer address for this object can be a template and values are provided per site object.
+  Use this data source to get information about an existing bgp object.
 ---
 
 # f5xc_bgp (Data Source)
 
-BGP object represents configuration of bgp protocol on given network interface on customer edge site.<br>It is template configuration that can be applied on a set of sites represented by list of sites or virtual sites.<br>BGP can be primarily used to advertise a common Virtual IP (VIP) for all nodes in a cluster for given site.<br>It can be used on outside interface or inside interface.<br>BGP peer address for this object can be a template and values are provided per site object.
+Use this data source to get information about an existing bgp object.
 
 ## Example Usage
 

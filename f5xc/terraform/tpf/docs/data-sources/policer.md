@@ -14,12 +14,12 @@
 page_title: "f5xc_policer Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  * Policer objects enforces traffic rate limits<br>* network_policy_rule and fast_acl_rule can refer to a policer. Packets<br>matching those rules will be subjected to the traffic contract specified in<br>the policer
+  Use this data source to get information about an existing policer object.
 ---
 
 # f5xc_policer (Data Source)
 
-* Policer objects enforces traffic rate limits<br>* network_policy_rule and fast_acl_rule can refer to a policer. Packets<br>matching those rules will be subjected to the traffic contract specified in<br>the policer
+Use this data source to get information about an existing policer object.
 
 ## Example Usage
 

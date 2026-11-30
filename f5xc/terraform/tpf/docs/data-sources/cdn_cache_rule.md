@@ -14,12 +14,12 @@
 page_title: "f5xc_cdn_cache_rule Data Source - F5 XC Distributed Cloud"
 subcategory: "DNS & Edge Services"
 description: |-
-  CDN cache rule view defines a required parameters that can be used in CRUD, to create and manage CDN cache rule.<br>It can be used to create CDN cache rule.
+  Use this data source to get information about an existing cdn_cache_rule object.
 ---
 
 # f5xc_cdn_cache_rule (Data Source)
 
-CDN cache rule view defines a required parameters that can be used in CRUD, to create and manage CDN cache rule.<br>It can be used to create CDN cache rule.
+Use this data source to get information about an existing cdn_cache_rule object.
 
 ## Example Usage
 

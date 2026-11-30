@@ -14,12 +14,12 @@
 page_title: "f5xc_discovery_download_certificates Data Source - F5 XC Distributed Cloud"
 subcategory: "General"
 description: |-
-  Service discovery in F5XC performs following<br><br>Dynamic service discovery: Resolving the load balancer endpoints for a ADC cluster<br>Dynamic VIP discovery: Publishing virtual IP to attract traffic from clients
+  Use this data source to get information about an existing discovery_download_certificates object.
 ---
 
 # f5xc_discovery_download_certificates (Data Source)
 
-Service discovery in F5XC performs following<br><br>Dynamic service discovery: Resolving the load balancer endpoints for a ADC cluster<br>Dynamic VIP discovery: Publishing virtual IP to attract traffic from clients
+Use this data source to get information about an existing discovery_download_certificates object.
 
 ## Example Usage
 

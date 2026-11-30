@@ -14,12 +14,12 @@
 page_title: "f5xc_protected_application Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  Configures application protected by Bot Defense
+  Use this data source to get information about an existing protected_application object.
 ---
 
 # f5xc_protected_application (Data Source)
 
-Configures application protected by Bot Defense
+Use this data source to get information about an existing protected_application object.
 
 ## Example Usage
 

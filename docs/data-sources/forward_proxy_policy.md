@@ -14,12 +14,12 @@
 page_title: "f5xc_forward_proxy_policy Data Source - F5 XC Distributed Cloud"
 subcategory: "Network Security & Firewalls"
 description: |-
-  Forward Proxy policy defines access control rules for connections going via forward<br>Proxy. It is view type of config object that uses service policy mechanism to achieve<br>Required functionality.<br><br>View will create following child objects.<br><br>* Service Policy<br>* Service Policy Rule
+  Use this data source to get information about an existing forward_proxy_policy object.
 ---
 
 # f5xc_forward_proxy_policy (Data Source)
 
-Forward Proxy policy defines access control rules for connections going via forward<br>Proxy. It is view type of config object that uses service policy mechanism to achieve<br>Required functionality.<br><br>View will create following child objects.<br><br>* Service Policy<br>* Service Policy Rule
+Use this data source to get information about an existing forward_proxy_policy object.
 
 ## Example Usage
 

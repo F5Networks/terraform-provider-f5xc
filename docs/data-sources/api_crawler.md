@@ -14,12 +14,12 @@
 page_title: "f5xc_api_crawler Data Source - F5 XC Distributed Cloud"
 subcategory: "API Security & Management"
 description: |-
-  This is the api crawler type
+  Use this data source to get information about an existing api_crawler object.
 ---
 
 # f5xc_api_crawler (Data Source)
 
-This is the api crawler type
+Use this data source to get information about an existing api_crawler object.
 
 ## Example Usage
 

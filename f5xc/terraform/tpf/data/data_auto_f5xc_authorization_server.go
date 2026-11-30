@@ -72,8 +72,8 @@ func (d *DataSourceF5XCAuthorizationServer) Metadata(ctx context.Context, reques
 func (r *DataSourceF5XCAuthorizationServer) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Authorization Server Configuration",
-		Description:         "Authorization Server Configuration",
+		MarkdownDescription: "Use this data source to get information about an existing authorization_server object.",
+		Description:         "Use this data source to get information about an existing authorization_server object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

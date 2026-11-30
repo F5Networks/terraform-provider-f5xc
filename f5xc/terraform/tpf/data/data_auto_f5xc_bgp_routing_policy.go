@@ -211,8 +211,8 @@ func (d *DataSourceF5XCBgpRoutingPolicy) Metadata(ctx context.Context, request d
 func (r *DataSourceF5XCBgpRoutingPolicy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "BGP Routing Policy is a list of rules, which contains match criteria and<br>action to be taken upon match. This helps in filtering routes which are<br>exported or imported by BGP peers",
-		Description:         "BGP Routing Policy is a list of rules, which contains match criteria and action to be taken upon match. This helps in filtering routes which are exported or imported by BGP peers",
+		MarkdownDescription: "Use this data source to get information about an existing bgp_routing_policy object.",
+		Description:         "Use this data source to get information about an existing bgp_routing_policy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

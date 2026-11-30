@@ -14,12 +14,12 @@
 page_title: "f5xc_data_type Data Source - F5 XC Distributed Cloud"
 subcategory: "API Security & Management"
 description: |-
-  A data_type is defined by a set of rules. these rules include the patterns for which that data type will be detected.<br>A data type also includes information like it's related compliances weather is sensitive data and is it also pii.<br>A data type is either predefined - defined in system. or custom - defined by the user.
+  Use this data source to get information about an existing data_type object.
 ---
 
 # f5xc_data_type (Data Source)
 
-A data_type is defined by a set of rules. these rules include the patterns for which that data type will be detected.<br>A data type also includes information like it's related compliances weather is sensitive data and is it also pii.<br>A data type is either predefined - defined in system. or custom - defined by the user.
+Use this data source to get information about an existing data_type object.
 
 ## Example Usage
 

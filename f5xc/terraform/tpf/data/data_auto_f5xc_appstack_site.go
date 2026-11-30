@@ -4320,8 +4320,8 @@ func (d *DataSourceF5XCAppstackSite) Metadata(ctx context.Context, request datas
 func (r *DataSourceF5XCAppstackSite) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "App Stack site defines a required parameters that can be used in CRUD, to create and manage an App Stack site.",
-		Description:         "App Stack site defines a required parameters that can be used in CRUD, to create and manage an App Stack site.",
+		MarkdownDescription: "Use this data source to get information about an existing appstack_site object.",
+		Description:         "Use this data source to get information about an existing appstack_site object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -15490,12 +15490,8 @@ func (d *DataSourceF5XCAppstackSite) Read(ctx context.Context, request datasourc
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -15658,12 +15654,8 @@ func (d *DataSourceF5XCAppstackSite) Read(ctx context.Context, request datasourc
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -15954,12 +15946,8 @@ func (d *DataSourceF5XCAppstackSite) Read(ctx context.Context, request datasourc
 																			}
 
 																			// data specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
-																			}
+																			// State Healing: preserve empty string — do not convert "" to null for this field.
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																			response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -16257,12 +16245,8 @@ func (d *DataSourceF5XCAppstackSite) Read(ctx context.Context, request datasourc
 																			}
 
 																			// data specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
-																			}
+																			// State Healing: preserve empty string — do not convert "" to null for this field.
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																			response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -16860,12 +16844,8 @@ func (d *DataSourceF5XCAppstackSite) Read(ctx context.Context, request datasourc
 																						}
 
 																						// data specToModelNested RequiredStringField --> Url
-																						if clearSecretInfoElement.GetUrl() != "" {
-																							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																						} else {
-																							// Empty string, set to null
-																							clearSecretInfoAttributeMap["url"] = types.StringNull()
-																						}
+																						// State Healing: preserve empty string — do not convert "" to null for this field.
+																						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																						response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -17020,12 +17000,8 @@ func (d *DataSourceF5XCAppstackSite) Read(ctx context.Context, request datasourc
 																						}
 
 																						// data specToModelNested RequiredStringField --> Url
-																						if clearSecretInfoElement.GetUrl() != "" {
-																							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																						} else {
-																							// Empty string, set to null
-																							clearSecretInfoAttributeMap["url"] = types.StringNull()
-																						}
+																						// State Healing: preserve empty string — do not convert "" to null for this field.
+																						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																						response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -17234,12 +17210,8 @@ func (d *DataSourceF5XCAppstackSite) Read(ctx context.Context, request datasourc
 																			}
 
 																			// data specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
-																			}
+																			// State Healing: preserve empty string — do not convert "" to null for this field.
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																			response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -17527,12 +17499,8 @@ func (d *DataSourceF5XCAppstackSite) Read(ctx context.Context, request datasourc
 																			}
 
 																			// data specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
-																			}
+																			// State Healing: preserve empty string — do not convert "" to null for this field.
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																			response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -18185,12 +18153,8 @@ func (d *DataSourceF5XCAppstackSite) Read(ctx context.Context, request datasourc
 																				}
 
 																				// data specToModelNested RequiredStringField --> Url
-																				if clearSecretInfoElement.GetUrl() != "" {
-																					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																				} else {
-																					// Empty string, set to null
-																					clearSecretInfoAttributeMap["url"] = types.StringNull()
-																				}
+																				// State Healing: preserve empty string — do not convert "" to null for this field.
+																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																				clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																				response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -18488,12 +18452,8 @@ func (d *DataSourceF5XCAppstackSite) Read(ctx context.Context, request datasourc
 																				}
 
 																				// data specToModelNested RequiredStringField --> Url
-																				if clearSecretInfoElement.GetUrl() != "" {
-																					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																				} else {
-																					// Empty string, set to null
-																					clearSecretInfoAttributeMap["url"] = types.StringNull()
-																				}
+																				// State Healing: preserve empty string — do not convert "" to null for this field.
+																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																				clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AppstackSiteStorageCfgChoiceCustomStorageConfigStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																				response.Diagnostics.Append(clearSecretInfoObjDiags...)

@@ -1174,8 +1174,8 @@ func (d *DataSourceF5XCServicePolicyRule) Metadata(ctx context.Context, request 
 func (r *DataSourceF5XCServicePolicyRule) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "A service_policy_rule object consists of an unordered list of predicates and an action. The predicates are evaluated against a set of input fields that are<br>extracted from or derived from an L7 request API. A request API is considered to match a rule if all predicates in the rule evaluate to true for that request.<br>Any predicates that are not specified in a rule are implicitly considered to be true. If a request API matches a rule, the action specified for the rule is<br>enforced for that request.<br><br>A service_policy_rule can be part of exactly one service_policy and must belong to the same namespace as the service policy.",
-		Description:         "A service_policy_rule object consists of an unordered list of predicates and an action. The predicates are evaluated against a set of input fields that are extracted from or derived from an L7 request API. A request API is considered to match a rule if all predicates in the rule evaluate to true for that request. Any predicates that are not specified in a rule are implicitly considered to be true. If a request API matches a rule, the action specified for the rule is enforced for that request. A service_policy_rule can be part of exactly one service_policy and must belong to the same namespace as the service policy.",
+		MarkdownDescription: "Use this data source to get information about an existing service_policy_rule object.",
+		Description:         "Use this data source to get information about an existing service_policy_rule object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

@@ -14,12 +14,12 @@
 page_title: "f5xc_malicious_user_mitigation Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  A malicious_user_mitigation object consists of settings that specify the actions to be taken when<br>malicious users are determined to be at different threat levels. User's activity is monitored and<br>continuously analyzed for malicious behavior. From this analysis, a threat level is assigned to each user.<br>The settings defined in malicious user mitigation specify what mitigation actions to take for users<br>determined to be at different threat levels.
+  Use this data source to get information about an existing malicious_user_mitigation object.
 ---
 
 # f5xc_malicious_user_mitigation (Data Source)
 
-A malicious_user_mitigation object consists of settings that specify the actions to be taken when<br>malicious users are determined to be at different threat levels. User's activity is monitored and<br>continuously analyzed for malicious behavior. From this analysis, a threat level is assigned to each user.<br>The settings defined in malicious user mitigation specify what mitigation actions to take for users<br>determined to be at different threat levels.
+Use this data source to get information about an existing malicious_user_mitigation object.
 
 ## Example Usage
 

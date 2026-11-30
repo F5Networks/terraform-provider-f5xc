@@ -14,12 +14,12 @@
 page_title: "f5xc_nginx_service_discovery Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  NGINX Service discovery in F5XC
+  Use this data source to get information about an existing nginx_service_discovery object.
 ---
 
 # f5xc_nginx_service_discovery (Data Source)
 
-NGINX Service discovery in F5XC
+Use this data source to get information about an existing nginx_service_discovery object.
 
 ## Example Usage
 

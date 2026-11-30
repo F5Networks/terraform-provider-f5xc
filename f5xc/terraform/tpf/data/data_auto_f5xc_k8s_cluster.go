@@ -484,8 +484,8 @@ func (d *DataSourceF5XCK8SCluster) Metadata(ctx context.Context, request datasou
 func (r *DataSourceF5XCK8SCluster) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "K8s cluster represents the real physical K8s cluster on the site. It can be used to configure various aspect of of the K8s cluster<br>e.g. Pod security, k8s_cluster roles, k8s_cluster role binding, User access to the K8s cluster etc.",
-		Description:         "K8s cluster represents the real physical K8s cluster on the site. It can be used to configure various aspect of of the K8s cluster e.g. Pod security, k8s_cluster roles, k8s_cluster role binding, User access to the K8s cluster etc.",
+		MarkdownDescription: "Use this data source to get information about an existing k8s_cluster object.",
+		Description:         "Use this data source to get information about an existing k8s_cluster object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -1294,12 +1294,8 @@ func (d *DataSourceF5XCK8SCluster) Read(ctx context.Context, request datasource.
 														}
 
 														// data specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
-														}
+														// State Healing: preserve empty string — do not convert "" to null for this field.
+														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(K8sClusterAppsChoiceClusterWideAppListClusterWideAppsAppChoiceArgoCdLocalDomainPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 														response.Diagnostics.Append(clearSecretInfoObjDiags...)

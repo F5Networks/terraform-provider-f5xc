@@ -567,8 +567,8 @@ func (d *DataSourceF5XCRateLimiterPolicy) Metadata(ctx context.Context, request 
 func (r *DataSourceF5XCRateLimiterPolicy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Rate limiter policy defines parameters that can be used for fine-grained control over requests for a http load balancer that are subjected to rate limiting.<br><br>It will create the following child objects.<br><br>* service_policy<br>* service_policy_rule",
-		Description:         "Rate limiter policy defines parameters that can be used for fine-grained control over requests for a http load balancer that are subjected to rate limiting. It will create the following child objects. service_policy service_policy_rule",
+		MarkdownDescription: "Use this data source to get information about an existing rate_limiter_policy object.",
+		Description:         "Use this data source to get information about an existing rate_limiter_policy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

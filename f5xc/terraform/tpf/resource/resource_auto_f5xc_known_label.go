@@ -270,16 +270,29 @@ func (r *ResourceF5XCKnownLabel) Create(ctx context.Context, request resource.Cr
 	// (e.g. ListUserRoleResponseItem) that includes all fields such as group_names.
 	// This avoids having to transform the Create response (which may use a different
 	// proto type than the Read response) into the TPF model manually.
-	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
-	if response.Diagnostics.HasError() {
-		return
-	}
 	{
-		readReq := resource.ReadRequest{State: response.State}
-		readResp := &resource.ReadResponse{State: response.State}
+		// Populate a temporary state copy for Read(). If Read() fails after the backend
+		// create succeeded, sanitize Unknown and WriteOnly values to null so Terraform
+		// tracks the remote object as tainted without raising an invalid-result error.
+		tempState := response.State
+		response.Diagnostics.Append(tempState.Set(ctx, &data)...)
+		if response.Diagnostics.HasError() {
+			return
+		}
+		readReq := resource.ReadRequest{State: tempState}
+		readResp := &resource.ReadResponse{State: tempState}
 		r.Read(ctx, readReq, readResp)
 		response.Diagnostics.Append(readResp.Diagnostics...)
 		if response.Diagnostics.HasError() {
+			response.State = utils.SanitizeTaintedCreateState(ctx, &tempState)
+			return
+		}
+		if readResp.State.Raw.IsNull() {
+			response.Diagnostics.AddError(
+				"Read After Create Error",
+				fmt.Sprintf("Resource %s was not found immediately after create", "known_label"),
+			)
+			response.State = utils.SanitizeTaintedCreateState(ctx, &tempState)
 			return
 		}
 		response.State = readResp.State
@@ -428,21 +441,37 @@ func (r *ResourceF5XCKnownLabel) Delete(ctx context.Context, request resource.De
 		)
 		return
 	}
-	_, err = r.client.CustomAPI(ctx, "POST", customDeleteURI, customDeleteRPCFQN, string(deleteReqBodyBytes))
-	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") {
-			response.Diagnostics.AddError(
-				"Client Error", utils.SanitizeAPIError(ctx, "delete", "known_label", err),
-			)
-			return
+	deleteFn := func() error {
+		_, deleteErr := r.client.CustomAPI(ctx, "POST", customDeleteURI, customDeleteRPCFQN, string(deleteReqBodyBytes))
+		if utils.IsServerError(deleteErr) {
+			customReadCheckRPCFQN := "ves.io.schema.known_label.CustomAPI.Get"
+			customReadCheckURI := fmt.Sprintf("/public/namespaces/%s/known_labels", data.Namespace.ValueString())
+			if getMsg, getErr := r.client.CustomAPI(ctx, "GET", customReadCheckURI, customReadCheckRPCFQN, ""); getErr != nil {
+				if utils.IsNotFoundError(getErr) {
+					return nil
+				}
+			} else if listResp, ok := getMsg.(*ves_io_schema_known_label.GetResponse); ok {
+				found := false
+				for _, item := range listResp.GetLabel() {
+					if item.GetKey() == data.Key.ValueString() && item.GetValue() == data.Value.ValueString() {
+						found = true
+						break
+					}
+				}
+				if !found {
+					return nil
+				}
+			}
 		}
+		return deleteErr
 	}
+	err = deleteFn()
 
 	// needed for eywa to sync with akar
 	time.Sleep(5 * time.Millisecond)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

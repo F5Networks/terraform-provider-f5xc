@@ -14,12 +14,12 @@
 page_title: "f5xc_infraprotect_firewall_rule_group Data Source - F5 XC Distributed Cloud"
 subcategory: "Network Security & Firewalls"
 description: |-
-  DDoS transit Firewall Rule Group
+  Use this data source to get information about an existing infraprotect_firewall_rule_group object.
 ---
 
 # f5xc_infraprotect_firewall_rule_group (Data Source)
 
-DDoS transit Firewall Rule Group
+Use this data source to get information about an existing infraprotect_firewall_rule_group object.
 
 ## Example Usage
 

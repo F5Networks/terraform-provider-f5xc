@@ -14,12 +14,12 @@
 page_title: "f5xc_user_group Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  Represents group for a given tenant
+  Use this data source to get information about an existing user_group object.
 ---
 
 # f5xc_user_group (Data Source)
 
-Represents group for a given tenant
+Use this data source to get information about an existing user_group object.
 
 ## Example Usage
 

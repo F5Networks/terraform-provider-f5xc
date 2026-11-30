@@ -14,12 +14,12 @@
 page_title: "f5xc_app_setting Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  'App Setting' controls advanced monitoring of applications defined by 'App type'. This configuration is per namespace.<br>There is only one App Setting per namespace. It has list of references to 'App type' objects for which various<br>anomaly detection algorithms can be enabled.
+  Use this data source to get information about an existing app_setting object.
 ---
 
 # f5xc_app_setting (Data Source)
 
-'App Setting' controls advanced monitoring of applications defined by 'App type'. This configuration is per namespace.<br>There is only one App Setting per namespace. It has list of references to 'App type' objects for which various<br>anomaly detection algorithms can be enabled.
+Use this data source to get information about an existing app_setting object.
 
 ## Example Usage
 

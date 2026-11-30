@@ -14,12 +14,12 @@
 page_title: "f5xc_authorization_server Data Source - F5 XC Distributed Cloud"
 subcategory: "API Security & Management"
 description: |-
-  Authorization Server Configuration
+  Use this data source to get information about an existing authorization_server object.
 ---
 
 # f5xc_authorization_server (Data Source)
 
-Authorization Server Configuration
+Use this data source to get information about an existing authorization_server object.
 
 ## Example Usage
 

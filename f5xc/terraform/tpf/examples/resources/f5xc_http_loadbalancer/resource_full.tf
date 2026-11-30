@@ -1,7 +1,7 @@
 # Example: Http Loadbalancer - Full
 
 resource "f5xc_origin_pool" "example" {
-  name                   = "example-http-op-n602nzk4"
+  name                   = "example-http-op-n602nz-149000"
   namespace              = "default"
   description            = "Acceptance test origin pool for HTTP load balancer"
   loadbalancer_algorithm = ["ROUND_ROBIN"]
@@ -33,13 +33,13 @@ resource "f5xc_origin_pool" "example" {
 }
 
 resource "f5xc_http_loadbalancer" "example" {
-  name      = "example-http-lb-n602nzk4"
+  name      = "example-http-lb-n602nz-149000"
   namespace = "default"
 
   description = "Acceptance test HTTP load balancer updated"
-  labels      = { env = "staging", tier = "edge" }
+  labels = { env = "staging", tier = "edge" }
 
-  domains = ["example-http-lb-n602nzk4.example.com"]
+  domains = ["example-http-lb-n602nz-149000.example.com"]
 
   loadbalancer_type_choice = {
     http = {
@@ -128,7 +128,7 @@ resource "f5xc_http_loadbalancer" "example" {
     disable_malware_protection = true
   }
 
-
-
-
+  
+  
+  
 }

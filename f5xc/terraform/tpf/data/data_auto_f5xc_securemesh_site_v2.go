@@ -10642,8 +10642,8 @@ func (d *DataSourceF5XCSecuremeshSiteV2) Metadata(ctx context.Context, request d
 func (r *DataSourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Secure Mesh site defines a required parameters that can be used in CRUD, to create and manage an Secure Mesh site.",
-		Description:         "Secure Mesh site defines a required parameters that can be used in CRUD, to create and manage an Secure Mesh site.",
+		MarkdownDescription: "Use this data source to get information about an existing securemesh_site_v2 object.",
+		Description:         "Use this data source to get information about an existing securemesh_site_v2 object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -23787,12 +23787,8 @@ func (d *DataSourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request datas
 						}
 
 						// data specToModelNested RequiredStringField --> Url
-						if clearSecretInfoElement.GetUrl() != "" {
-							clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-						} else {
-							// Empty string, set to null
-							clearSecretInfoAttributeMap["url"] = types.StringNull()
-						}
+						// State Healing: preserve empty string — do not convert "" to null for this field.
+						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 						clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(SecuremeshSiteV2AdminUserCredentialsAdminPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 						response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -24355,12 +24351,8 @@ func (d *DataSourceF5XCSecuremeshSiteV2) Read(ctx context.Context, request datas
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(SecuremeshSiteV2EnterpriseProxyChoiceCustomProxyPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)

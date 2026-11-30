@@ -80,8 +80,8 @@ func (d *DataSourceF5XCUser) Metadata(ctx context.Context, request datasource.Me
 func (r *DataSourceF5XCUser) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Represents user for a given tenant",
-		Description:         "Represents user for a given tenant",
+		MarkdownDescription: "Use this data source to get information about an existing user object.",
+		Description:         "Use this data source to get information about an existing user object.",
 
 		Attributes: map[string]schema.Attribute{
 			"creation_timestamp": schema.StringAttribute{

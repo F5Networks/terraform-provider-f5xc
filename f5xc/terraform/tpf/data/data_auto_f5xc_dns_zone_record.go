@@ -892,8 +892,8 @@ func (d *DataSourceF5XCDnsZoneRecord) Metadata(ctx context.Context, request data
 func (r *DataSourceF5XCDnsZoneRecord) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "F5XC DNS Management RRSet API APIs to create, update or delete individual records of a DNS zone without having to send the whole DNS zone information.",
-		Description:         "F5XC DNS Management RRSet API APIs to create, update or delete individual records of a DNS zone without having to send the whole DNS zone information.",
+		MarkdownDescription: "Use this data source to get information about an existing dns_zone_record object.",
+		Description:         "Use this data source to get information about an existing dns_zone_record object.",
 
 		Attributes: map[string]schema.Attribute{
 			"dns_zone_name": schema.StringAttribute{

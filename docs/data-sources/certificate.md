@@ -14,12 +14,12 @@
 page_title: "f5xc_certificate Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  Certificate represents a client or server certificate.
+  Use this data source to get information about an existing certificate object.
 ---
 
 # f5xc_certificate (Data Source)
 
-Certificate represents a client or server certificate.
+Use this data source to get information about an existing certificate object.
 
 ## Example Usage
 

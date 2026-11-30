@@ -213,8 +213,8 @@ func (d *DataSourceF5XCFastAclRule) Metadata(ctx context.Context, request dataso
 func (r *DataSourceF5XCFastAclRule) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Fast ACL rule<br>Rule consists of following:<br>1. Protocol to match from packet<br>2. List of source IP prefixes or a reference to IP prefix set, to which<br>source IP in packet should belong to.<br>3. Action to be applied if above fields match<br>`fast_acl` object would refer to `fast_acl_rule`, both objects together provides a<br>five tuple {destination ip, destination port, source ip, source port, protocol} to match<br>and an action to be applied. In five tuple rule provides source IP, source port and action<br><br>Supported actions are:<br>- Allow<br>- Deny<br>- Policer - Rate limit using policer defined<br>- Protocol Policer - Rate limit for various protocol type. Supported protocols are tcp, udp, icmp, dns",
-		Description:         "Fast ACL rule Rule consists of following: 1. Protocol to match from packet 2. List of source IP prefixes or a reference to IP prefix set, to which source IP in packet should belong to. 3. Action to be applied if above fields match `fast_acl` object would refer to `fast_acl_rule`, both objects together provides a five tuple {destination ip, destination port, source ip, source port, protocol} to match and an action to be applied. In five tuple rule provides source IP, source port and action Supported actions are: - Allow - Deny - Policer - Rate limit using policer defined - Protocol Policer - Rate limit for various protocol type. Supported protocols are tcp, udp, icmp, dns",
+		MarkdownDescription: "Use this data source to get information about an existing fast_acl_rule object.",
+		Description:         "Use this data source to get information about an existing fast_acl_rule object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

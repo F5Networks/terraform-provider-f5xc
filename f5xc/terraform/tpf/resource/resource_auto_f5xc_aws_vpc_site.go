@@ -9700,9 +9700,6 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
-										delete(mapOfString, "ves.io/provider")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -10161,9 +10158,6 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
-										delete(mapOfString, "ves.io/provider")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -11437,9 +11431,6 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
-										delete(mapOfString, "ves.io/provider")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -11999,7 +11990,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -12065,8 +12056,8 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -12114,8 +12105,8 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -12179,12 +12170,8 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					}
 
 					// resource specToModelNested RequiredStringField --> Location
-					if blindfoldSecretInfoElement.GetLocation() != "" {
-						blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-					} else {
-						// Empty string, set to null
-						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-					}
+					// Write-only attribute must remain null in Terraform state.
+					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 					// resource specToModelNested StringField --> StoreProvider
 					if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -12224,11 +12211,23 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					}
 
 					// resource specToModelNested RequiredStringField --> Url
-					if clearSecretInfoElement.GetUrl() != "" {
-						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-					} else {
-						// Empty string, set to null
-						clearSecretInfoAttributeMap["url"] = types.StringNull()
+					// State Healing: preserve prior value when API returns empty or redacted for this field.
+					{
+						apiValUrl := clearSecretInfoElement.GetUrl()
+						isRedactedUrl := false
+						isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+						if apiValUrl != "" && !isRedactedUrl {
+							clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+						} else {
+							var priorValUrl types.String
+							priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("admin_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+							if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+								clearSecretInfoAttributeMap["url"] = priorValUrl
+							} else {
+								clearSecretInfoAttributeMap["url"] = types.StringNull()
+							}
+						}
 					}
 
 					clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AwsVpcSiteAdminPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -12267,7 +12266,19 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 			awsVpcSiteSecretTypeModel.SecretInfoChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
-			awsVpcSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AwsVpcSiteAdminPasswordSecretInfoOneofModelAttributeMap)
+			// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+			// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+			// user originally configured and Terraform does not detect a false drift.
+			{
+				savedSecretInfoChoicePath := path.Root("admin_password").AtName("secret_info_choice")
+				var savedSecretInfoChoice types.Object
+				stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+				if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+					awsVpcSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+				} else {
+					awsVpcSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AwsVpcSiteAdminPasswordSecretInfoOneofModelAttributeMap)
+				}
+			}
 		}
 
 		adminPasswordObj, adminPasswordDiags := utils.GoStructToObjectValue(
@@ -12281,7 +12292,17 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		}
 		data.AdminPassword = adminPasswordObj
 	} else {
-		data.AdminPassword = types.ObjectNull(AwsVpcSiteAdminPasswordModelAttributeMap)
+		// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+		{
+			savedPointerObjectPath := path.Root("admin_password")
+			var savedPointerObject types.Object
+			stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+			if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+				data.AdminPassword = savedPointerObject
+			} else {
+				data.AdminPassword = types.ObjectNull(AwsVpcSiteAdminPasswordModelAttributeMap)
+			}
+		}
 	}
 
 	// resource SpecToModelRoot RequiredStringField --> AwsRegion
@@ -12376,6 +12397,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 							awsVpcSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							awsVpcSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(AwsVpcSiteBlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -12450,6 +12472,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BlockedServicesChoice = types.ObjectNull(AwsVpcSiteBlockedServicesChoiceModelAttributeMap)
 	}
 
@@ -12543,11 +12566,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					awsVpcSiteAWSSubnetIdsTypeModel.InsideSubnet = awsVpcSiteAWSSubnetInfoTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsVpcSiteAWSSubnetIdsTypeModel.InsideSubnet = types.ObjectNull(AwsVpcSiteCloudSiteInfoSubnetIdsInsideSubnetModelAttributeMap)
 				}
@@ -12601,11 +12623,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					awsVpcSiteAWSSubnetIdsTypeModel.OutsideSubnet = awsVpcSiteAWSSubnetInfoTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsVpcSiteAWSSubnetIdsTypeModel.OutsideSubnet = types.ObjectNull(AwsVpcSiteCloudSiteInfoSubnetIdsOutsideSubnetModelAttributeMap)
 				}
@@ -12659,11 +12680,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					awsVpcSiteAWSSubnetIdsTypeModel.WorkloadSubnet = awsVpcSiteAWSSubnetInfoTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsVpcSiteAWSSubnetIdsTypeModel.WorkloadSubnet = types.ObjectNull(AwsVpcSiteCloudSiteInfoSubnetIdsWorkloadSubnetModelAttributeMap)
 				}
@@ -12887,6 +12907,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.DeploymentChoice = types.ObjectNull(AwsVpcSiteDeploymentModelAttributeMap)
 	}
 
@@ -12967,6 +12988,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					directConnectEnabledAttributeMap["asn_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					directConnectEnabledAttributeMap["asn_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoiceDirectConnectEnabledAsnChoiceModelAttributeMap)
 				}
 
@@ -13055,6 +13077,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 								hostedVifsAttributeMap["connectivity_options_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								hostedVifsAttributeMap["connectivity_options_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoiceDirectConnectEnabledVifChoiceHostedVifsConnectivityOptionsModelAttributeMap)
 							}
 
@@ -13119,6 +13142,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 										awsVpcSiteVifRegionConfigModel.VifRegionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteVifRegionConfigModel.VifRegionChoice = types.ObjectNull(AwsVpcSiteDirectConnectChoiceDirectConnectEnabledVifChoiceHostedVifsVifListVifRegionChoiceModelAttributeMap)
 									}
 
@@ -13176,6 +13200,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					directConnectEnabledAttributeMap["vif_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					directConnectEnabledAttributeMap["vif_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoiceDirectConnectEnabledVifChoiceModelAttributeMap)
 				}
 
@@ -13241,11 +13266,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					privateConnectivityAttributeMap["cloud_link"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					privateConnectivityAttributeMap["cloud_link"] = types.ObjectNull(AwsVpcSiteDirectConnectChoicePrivateConnectivityCloudLinkModelAttributeMap)
 				}
@@ -13294,6 +13318,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					privateConnectivityAttributeMap["network_options_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					privateConnectivityAttributeMap["network_options_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoicePrivateConnectivityNetworkOptionsModelAttributeMap)
 				}
 
@@ -13325,6 +13350,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.DirectConnectChoice = types.ObjectNull(AwsVpcSiteDirectConnectChoiceModelAttributeMap)
 	}
 
@@ -13443,6 +13469,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					egressNatGwAttributeMap["choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					egressNatGwAttributeMap["choice"] = types.ObjectNull(AwsVpcSiteEgressGatewayChoiceEgressNatGwChoiceModelAttributeMap)
 				}
 
@@ -13504,6 +13531,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					egressVirtualPrivateGatewayAttributeMap["choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					egressVirtualPrivateGatewayAttributeMap["choice"] = types.ObjectNull(AwsVpcSiteEgressGatewayChoiceEgressVirtualPrivateGatewayChoiceModelAttributeMap)
 				}
 
@@ -13535,6 +13563,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EgressGatewayChoice = types.ObjectNull(AwsVpcSiteEgressGatewayChoiceModelAttributeMap)
 	}
 
@@ -13606,6 +13635,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EncryptionChoice = types.ObjectNull(AwsVpcSiteEncryptionChoiceModelAttributeMap)
 	}
 
@@ -13669,6 +13699,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.InternetVipChoice = types.ObjectNull(AwsVpcSiteInternetVipChoiceModelAttributeMap)
 	}
 
@@ -13744,6 +13775,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = types.ObjectNull(AwsVpcSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceEnableUpgradeDrainDrainMaxUnavailableChoiceModelAttributeMap)
 					}
 
@@ -13777,6 +13809,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 			awsVpcSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(AwsVpcSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -13878,6 +13911,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogsReceiverChoice = types.ObjectNull(AwsVpcSiteLogsReceiverChoiceModelAttributeMap)
 	}
 
@@ -13930,6 +13964,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 			awsVpcSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = types.ObjectNull(AwsVpcSiteOfflineSurvivabilityModeOfflineSurvivabilityModeChoiceModelAttributeMap)
 		}
 
@@ -13997,6 +14032,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 			awsVpcSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = types.ObjectNull(AwsVpcSiteOsOperatingSystemVersionChoiceModelAttributeMap)
 		}
 
@@ -14062,6 +14098,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.RoutingTypeChoice = types.ObjectNull(AwsVpcSiteRoutingTypeModelAttributeMap)
 	}
 
@@ -14141,6 +14178,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.SecurityGroupChoice = types.ObjectNull(AwsVpcSiteSecurityGroupChoiceModelAttributeMap)
 	}
 
@@ -14266,6 +14304,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortPortChoiceModelAttributeMap)
 					}
 
@@ -14278,11 +14317,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressEgressGwAttributeMap["allowed_vip_port"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressEgressGwAttributeMap["allowed_vip_port"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortModelAttributeMap)
 				}
@@ -14386,6 +14424,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortSliPortChoiceModelAttributeMap)
 					}
 
@@ -14398,11 +14437,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressEgressGwAttributeMap["allowed_vip_port_sli"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressEgressGwAttributeMap["allowed_vip_port_sli"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortSliModelAttributeMap)
 				}
@@ -14517,6 +14555,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 										insideSubnetAttributeMap["choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										insideSubnetAttributeMap["choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesChoiceInsideSubnetChoiceModelAttributeMap)
 									}
 
@@ -14556,6 +14595,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.Choice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesChoiceModelAttributeMap)
 						}
 
@@ -14633,6 +14673,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesOutsideSubnetChoiceModelAttributeMap)
 							}
 
@@ -14645,11 +14686,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.OutsideSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.OutsideSubnet = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesOutsideSubnetModelAttributeMap)
 						}
@@ -14728,6 +14768,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesWorkloadSubnetChoiceModelAttributeMap)
 							}
 
@@ -14740,11 +14781,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.WorkloadSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.WorkloadSubnet = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesWorkloadSubnetModelAttributeMap)
 						}
@@ -14892,6 +14932,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressEgressGwAttributeMap["dc_cluster_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["dc_cluster_group_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwDcClusterGroupChoiceModelAttributeMap)
 				}
 
@@ -15010,6 +15051,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressEgressGwAttributeMap["forward_proxy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["forward_proxy_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwForwardProxyChoiceModelAttributeMap)
 				}
 
@@ -15103,11 +15145,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -15174,11 +15215,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -15210,6 +15250,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -15267,6 +15308,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressEgressGwAttributeMap["global_network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["global_network_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceModelAttributeMap)
 				}
 
@@ -15348,9 +15390,6 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -15478,11 +15517,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 																		dualStackAttributeMap["ipv4"] = awsVpcSiteIpv4AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv4"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 																	}
@@ -15512,11 +15550,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 																		dualStackAttributeMap["ipv6"] = awsVpcSiteIpv6AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv6"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 																	}
@@ -15577,6 +15614,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 															awsVpcSiteIpAddrTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpAddrTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerModelAttributeMap)
 														}
 
@@ -15589,11 +15627,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 														awsVpcSiteNextHopTypeModel.NexthopAddress = awsVpcSiteIpAddrTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														awsVpcSiteNextHopTypeModel.NexthopAddress = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressModelAttributeMap)
 													}
@@ -15623,11 +15660,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 													customStaticRouteAttributeMap["nexthop"] = awsVpcSiteNextHopTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													customStaticRouteAttributeMap["nexthop"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopModelAttributeMap)
 												}
@@ -15699,6 +15735,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 															awsVpcSiteIpSubnetTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpSubnetTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteSubnetsVerModelAttributeMap)
 														}
 
@@ -15757,6 +15794,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceModelAttributeMap)
 									}
 
@@ -15814,6 +15852,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressEgressGwAttributeMap["inside_static_route_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["inside_static_route_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceModelAttributeMap)
 				}
 
@@ -15994,6 +16033,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressEgressGwAttributeMap["network_policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["network_policy_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwNetworkPolicyChoiceModelAttributeMap)
 				}
 
@@ -16084,9 +16124,6 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -16214,11 +16251,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 																		dualStackAttributeMap["ipv4"] = awsVpcSiteIpv4AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv4"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 																	}
@@ -16248,11 +16284,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 																		dualStackAttributeMap["ipv6"] = awsVpcSiteIpv6AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv6"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 																	}
@@ -16313,6 +16348,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 															awsVpcSiteIpAddrTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpAddrTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerModelAttributeMap)
 														}
 
@@ -16325,11 +16361,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 														awsVpcSiteNextHopTypeModel.NexthopAddress = awsVpcSiteIpAddrTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														awsVpcSiteNextHopTypeModel.NexthopAddress = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressModelAttributeMap)
 													}
@@ -16359,11 +16394,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 													customStaticRouteAttributeMap["nexthop"] = awsVpcSiteNextHopTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													customStaticRouteAttributeMap["nexthop"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopModelAttributeMap)
 												}
@@ -16435,6 +16469,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 															awsVpcSiteIpSubnetTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpSubnetTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteSubnetsVerModelAttributeMap)
 														}
 
@@ -16493,6 +16528,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceModelAttributeMap)
 									}
 
@@ -16541,6 +16577,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressEgressGwAttributeMap["outside_static_route_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["outside_static_route_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceModelAttributeMap)
 				}
 
@@ -16616,6 +16653,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 									perfModeL3EnhancedAttributeMap["perf_mode_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									perfModeL3EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwPerformanceEnhancementModePerfModeChoicePerfModeL3EnhancedPerfModeChoiceModelAttributeMap)
 								}
 
@@ -16655,6 +16693,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 						awsVpcSitePerformanceEnhancementModeTypeModel.PerfModeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSitePerformanceEnhancementModeTypeModel.PerfModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwPerformanceEnhancementModePerfModeChoiceModelAttributeMap)
 					}
 
@@ -16667,11 +16706,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressEgressGwAttributeMap["performance_enhancement_mode"] = awsVpcSitePerformanceEnhancementModeTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressEgressGwAttributeMap["performance_enhancement_mode"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwPerformanceEnhancementModeModelAttributeMap)
 				}
@@ -16720,6 +16758,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressEgressGwAttributeMap["site_mesh_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["site_mesh_group_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwSiteMeshGroupChoiceModelAttributeMap)
 				}
 
@@ -16843,6 +16882,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAllowedVipPortPortChoiceModelAttributeMap)
 					}
 
@@ -16855,11 +16895,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressGwAttributeMap["allowed_vip_port"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressGwAttributeMap["allowed_vip_port"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAllowedVipPortModelAttributeMap)
 				}
@@ -16962,6 +17001,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAzNodesLocalSubnetChoiceModelAttributeMap)
 							}
 
@@ -16974,11 +17014,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAzNodesLocalSubnetModelAttributeMap)
 						}
@@ -17073,6 +17112,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 									perfModeL3EnhancedAttributeMap["perf_mode_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									perfModeL3EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwPerformanceEnhancementModePerfModeChoicePerfModeL3EnhancedPerfModeChoiceModelAttributeMap)
 								}
 
@@ -17112,6 +17152,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 						awsVpcSitePerformanceEnhancementModeTypeModel.PerfModeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSitePerformanceEnhancementModeTypeModel.PerfModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwPerformanceEnhancementModePerfModeChoiceModelAttributeMap)
 					}
 
@@ -17124,11 +17165,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					ingressGwAttributeMap["performance_enhancement_mode"] = awsVpcSitePerformanceEnhancementModeTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressGwAttributeMap["performance_enhancement_mode"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwPerformanceEnhancementModeModelAttributeMap)
 				}
@@ -17253,6 +17293,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAllowedVipPortPortChoiceModelAttributeMap)
 					}
 
@@ -17265,11 +17306,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					voltstackClusterAttributeMap["allowed_vip_port"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					voltstackClusterAttributeMap["allowed_vip_port"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAllowedVipPortModelAttributeMap)
 				}
@@ -17372,6 +17412,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAzNodesLocalSubnetChoiceModelAttributeMap)
 							}
 
@@ -17384,11 +17425,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAzNodesLocalSubnetModelAttributeMap)
 						}
@@ -17491,6 +17531,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					voltstackClusterAttributeMap["dc_cluster_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["dc_cluster_group_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterDcClusterGroupChoiceModelAttributeMap)
 				}
 
@@ -17609,6 +17650,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					voltstackClusterAttributeMap["forward_proxy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["forward_proxy_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterForwardProxyChoiceModelAttributeMap)
 				}
 
@@ -17702,11 +17744,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -17773,11 +17814,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -17809,6 +17849,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -17866,6 +17907,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					voltstackClusterAttributeMap["global_network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["global_network_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceModelAttributeMap)
 				}
 
@@ -17949,6 +17991,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					voltstackClusterAttributeMap["k8s_cluster_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["k8s_cluster_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterK8SClusterChoiceModelAttributeMap)
 				}
 
@@ -18129,6 +18172,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					voltstackClusterAttributeMap["network_policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["network_policy_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterNetworkPolicyChoiceModelAttributeMap)
 				}
 
@@ -18219,9 +18263,6 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -18349,11 +18390,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 																		dualStackAttributeMap["ipv4"] = awsVpcSiteIpv4AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv4"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 																	}
@@ -18383,11 +18423,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 																		dualStackAttributeMap["ipv6"] = awsVpcSiteIpv6AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv6"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 																	}
@@ -18448,6 +18487,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 															awsVpcSiteIpAddrTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpAddrTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerModelAttributeMap)
 														}
 
@@ -18460,11 +18500,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 														awsVpcSiteNextHopTypeModel.NexthopAddress = awsVpcSiteIpAddrTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														awsVpcSiteNextHopTypeModel.NexthopAddress = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressModelAttributeMap)
 													}
@@ -18494,11 +18533,10 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 													customStaticRouteAttributeMap["nexthop"] = awsVpcSiteNextHopTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													customStaticRouteAttributeMap["nexthop"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopModelAttributeMap)
 												}
@@ -18570,6 +18608,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 															awsVpcSiteIpSubnetTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpSubnetTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteSubnetsVerModelAttributeMap)
 														}
 
@@ -18628,6 +18667,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceModelAttributeMap)
 									}
 
@@ -18676,6 +18716,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					voltstackClusterAttributeMap["outside_static_route_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["outside_static_route_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceModelAttributeMap)
 				}
 
@@ -18723,6 +18764,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					voltstackClusterAttributeMap["site_mesh_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["site_mesh_group_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterSiteMeshGroupChoiceModelAttributeMap)
 				}
 
@@ -18819,6 +18861,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 					voltstackClusterAttributeMap["storage_class_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["storage_class_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterStorageClassChoiceModelAttributeMap)
 				}
 
@@ -18852,6 +18895,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.SiteTypeChoice = types.ObjectNull(AwsVpcSiteSiteTypeModelAttributeMap)
 	}
 
@@ -18917,6 +18961,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 			awsVpcSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = types.ObjectNull(AwsVpcSiteSwVolterraSwVersionChoiceModelAttributeMap)
 		}
 
@@ -19042,6 +19087,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 						newVpcAttributeMap["name_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						newVpcAttributeMap["name_choice"] = types.ObjectNull(AwsVpcSiteVpcChoiceNewVpcNameChoiceModelAttributeMap)
 					}
 
@@ -19090,6 +19136,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 			awsVpcSiteAWSVPCchoiceTypeModel.Choice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteAWSVPCchoiceTypeModel.Choice = types.ObjectNull(AwsVpcSiteVpcChoiceModelAttributeMap)
 		}
 
@@ -19156,6 +19203,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 			awsVpcSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = types.ObjectNull(AwsVpcSiteWafSignaturesSignaturesUpdateModeChoiceModelAttributeMap)
 		}
 
@@ -19232,6 +19280,7 @@ func (r *ResourceF5XCAwsVpcSite) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.WorkerNodesChoice = types.ObjectNull(AwsVpcSiteWorkerNodesModelAttributeMap)
 	}
 
@@ -19277,7 +19326,6 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorAdminPassword := data.AdminPassword
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_views_aws_vpc_site.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -19336,20 +19384,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -19439,12 +19474,8 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					}
 
 					// resource specToModelNested RequiredStringField --> Location
-					if blindfoldSecretInfoElement.GetLocation() != "" {
-						blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-					} else {
-						// Empty string, set to null
-						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-					}
+					// Write-only attribute must remain null in Terraform state.
+					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 					// resource specToModelNested StringField --> StoreProvider
 					if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -19484,11 +19515,23 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					}
 
 					// resource specToModelNested RequiredStringField --> Url
-					if clearSecretInfoElement.GetUrl() != "" {
-						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-					} else {
-						// Empty string, set to null
-						clearSecretInfoAttributeMap["url"] = types.StringNull()
+					// State Healing: preserve prior value when API returns empty or redacted for this field.
+					{
+						apiValUrl := clearSecretInfoElement.GetUrl()
+						isRedactedUrl := false
+						isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+						if apiValUrl != "" && !isRedactedUrl {
+							clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+						} else {
+							var priorValUrl types.String
+							priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("admin_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+							if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+								clearSecretInfoAttributeMap["url"] = priorValUrl
+							} else {
+								clearSecretInfoAttributeMap["url"] = types.StringNull()
+							}
+						}
 					}
 
 					clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AwsVpcSiteAdminPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -19528,13 +19571,13 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
 			// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-			// secret_info_choice object from prior Terraform state so that the model reflects what the
+			// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 			// user originally configured and Terraform does not detect a false drift.
 			{
 				savedSecretInfoChoicePath := path.Root("admin_password").AtName("secret_info_choice")
 				var savedSecretInfoChoice types.Object
 				stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-				if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+				if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 					awsVpcSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 				} else {
 					awsVpcSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AwsVpcSiteAdminPasswordSecretInfoOneofModelAttributeMap)
@@ -19553,15 +19596,13 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 		}
 		data.AdminPassword = adminPasswordObj
 	} else {
-		// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-		// secret_info_choice object from prior Terraform state so that the model reflects what the
-		// user originally configured and Terraform does not detect a false drift.
+		// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 		{
-			savedSecretInfoChoicePath := path.Root("admin_password").AtName("secret_info_choice")
-			var savedSecretInfoChoice types.Object
-			stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-			if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
-				data.AdminPassword = savedSecretInfoChoice
+			savedPointerObjectPath := path.Root("admin_password")
+			var savedPointerObject types.Object
+			stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+			if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+				data.AdminPassword = savedPointerObject
 			} else {
 				data.AdminPassword = types.ObjectNull(AwsVpcSiteAdminPasswordModelAttributeMap)
 			}
@@ -19660,6 +19701,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 							awsVpcSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							awsVpcSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(AwsVpcSiteBlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -19834,11 +19876,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					awsVpcSiteAWSSubnetIdsTypeModel.InsideSubnet = awsVpcSiteAWSSubnetInfoTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsVpcSiteAWSSubnetIdsTypeModel.InsideSubnet = types.ObjectNull(AwsVpcSiteCloudSiteInfoSubnetIdsInsideSubnetModelAttributeMap)
 				}
@@ -19892,11 +19933,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					awsVpcSiteAWSSubnetIdsTypeModel.OutsideSubnet = awsVpcSiteAWSSubnetInfoTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsVpcSiteAWSSubnetIdsTypeModel.OutsideSubnet = types.ObjectNull(AwsVpcSiteCloudSiteInfoSubnetIdsOutsideSubnetModelAttributeMap)
 				}
@@ -19950,11 +19990,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					awsVpcSiteAWSSubnetIdsTypeModel.WorkloadSubnet = awsVpcSiteAWSSubnetInfoTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsVpcSiteAWSSubnetIdsTypeModel.WorkloadSubnet = types.ObjectNull(AwsVpcSiteCloudSiteInfoSubnetIdsWorkloadSubnetModelAttributeMap)
 				}
@@ -20212,6 +20251,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.DeploymentChoice = types.ObjectNull(AwsVpcSiteDeploymentModelAttributeMap)
 	}
 
@@ -20383,6 +20423,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 								hostedVifsAttributeMap["connectivity_options_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								hostedVifsAttributeMap["connectivity_options_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoiceDirectConnectEnabledVifChoiceHostedVifsConnectivityOptionsModelAttributeMap)
 							}
 
@@ -20507,6 +20548,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					directConnectEnabledAttributeMap["vif_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					directConnectEnabledAttributeMap["vif_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoiceDirectConnectEnabledVifChoiceModelAttributeMap)
 				}
 
@@ -20572,11 +20614,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					privateConnectivityAttributeMap["cloud_link"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					privateConnectivityAttributeMap["cloud_link"] = types.ObjectNull(AwsVpcSiteDirectConnectChoicePrivateConnectivityCloudLinkModelAttributeMap)
 				}
@@ -20625,6 +20666,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					privateConnectivityAttributeMap["network_options_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					privateConnectivityAttributeMap["network_options_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoicePrivateConnectivityNetworkOptionsModelAttributeMap)
 				}
 
@@ -20781,6 +20823,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					egressNatGwAttributeMap["choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					egressNatGwAttributeMap["choice"] = types.ObjectNull(AwsVpcSiteEgressGatewayChoiceEgressNatGwChoiceModelAttributeMap)
 				}
 
@@ -20842,6 +20885,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					egressVirtualPrivateGatewayAttributeMap["choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					egressVirtualPrivateGatewayAttributeMap["choice"] = types.ObjectNull(AwsVpcSiteEgressGatewayChoiceEgressVirtualPrivateGatewayChoiceModelAttributeMap)
 				}
 
@@ -20951,6 +20995,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EncryptionChoice = types.ObjectNull(AwsVpcSiteEncryptionChoiceModelAttributeMap)
 	}
 
@@ -21130,6 +21175,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 			awsVpcSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(AwsVpcSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -21643,6 +21689,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortPortChoiceModelAttributeMap)
 					}
 
@@ -21655,11 +21702,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					ingressEgressGwAttributeMap["allowed_vip_port"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressEgressGwAttributeMap["allowed_vip_port"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortModelAttributeMap)
 				}
@@ -21763,6 +21809,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortSliPortChoiceModelAttributeMap)
 					}
 
@@ -21775,11 +21822,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					ingressEgressGwAttributeMap["allowed_vip_port_sli"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressEgressGwAttributeMap["allowed_vip_port_sli"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortSliModelAttributeMap)
 				}
@@ -21894,6 +21940,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 										insideSubnetAttributeMap["choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										insideSubnetAttributeMap["choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesChoiceInsideSubnetChoiceModelAttributeMap)
 									}
 
@@ -22013,6 +22060,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesOutsideSubnetChoiceModelAttributeMap)
 							}
 
@@ -22025,11 +22073,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.OutsideSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.OutsideSubnet = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesOutsideSubnetModelAttributeMap)
 						}
@@ -22108,6 +22155,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesWorkloadSubnetChoiceModelAttributeMap)
 							}
 
@@ -22120,11 +22168,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.WorkloadSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.WorkloadSubnet = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesWorkloadSubnetModelAttributeMap)
 						}
@@ -22491,11 +22538,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -22562,11 +22608,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -22598,6 +22643,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -22739,9 +22785,6 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -22869,11 +22912,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 																		dualStackAttributeMap["ipv4"] = awsVpcSiteIpv4AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv4"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 																	}
@@ -22903,11 +22945,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 																		dualStackAttributeMap["ipv6"] = awsVpcSiteIpv6AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv6"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 																	}
@@ -22968,6 +23009,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 															awsVpcSiteIpAddrTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpAddrTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerModelAttributeMap)
 														}
 
@@ -22980,11 +23022,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 														awsVpcSiteNextHopTypeModel.NexthopAddress = awsVpcSiteIpAddrTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														awsVpcSiteNextHopTypeModel.NexthopAddress = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressModelAttributeMap)
 													}
@@ -23014,11 +23055,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 													customStaticRouteAttributeMap["nexthop"] = awsVpcSiteNextHopTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													customStaticRouteAttributeMap["nexthop"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopModelAttributeMap)
 												}
@@ -23090,6 +23130,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 															awsVpcSiteIpSubnetTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpSubnetTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteSubnetsVerModelAttributeMap)
 														}
 
@@ -23148,6 +23189,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceModelAttributeMap)
 									}
 
@@ -23482,9 +23524,6 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -23612,11 +23651,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 																		dualStackAttributeMap["ipv4"] = awsVpcSiteIpv4AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv4"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 																	}
@@ -23646,11 +23684,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 																		dualStackAttributeMap["ipv6"] = awsVpcSiteIpv6AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv6"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 																	}
@@ -23711,6 +23748,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 															awsVpcSiteIpAddrTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpAddrTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerModelAttributeMap)
 														}
 
@@ -23723,11 +23761,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 														awsVpcSiteNextHopTypeModel.NexthopAddress = awsVpcSiteIpAddrTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														awsVpcSiteNextHopTypeModel.NexthopAddress = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressModelAttributeMap)
 													}
@@ -23757,11 +23794,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 													customStaticRouteAttributeMap["nexthop"] = awsVpcSiteNextHopTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													customStaticRouteAttributeMap["nexthop"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopModelAttributeMap)
 												}
@@ -23833,6 +23869,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 															awsVpcSiteIpSubnetTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpSubnetTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteSubnetsVerModelAttributeMap)
 														}
 
@@ -23891,6 +23928,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceModelAttributeMap)
 									}
 
@@ -24074,11 +24112,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					ingressEgressGwAttributeMap["performance_enhancement_mode"] = awsVpcSitePerformanceEnhancementModeTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressEgressGwAttributeMap["performance_enhancement_mode"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwPerformanceEnhancementModeModelAttributeMap)
 				}
@@ -24253,6 +24290,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAllowedVipPortPortChoiceModelAttributeMap)
 					}
 
@@ -24265,11 +24303,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					ingressGwAttributeMap["allowed_vip_port"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressGwAttributeMap["allowed_vip_port"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAllowedVipPortModelAttributeMap)
 				}
@@ -24372,6 +24409,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAzNodesLocalSubnetChoiceModelAttributeMap)
 							}
 
@@ -24384,11 +24422,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAzNodesLocalSubnetModelAttributeMap)
 						}
@@ -24540,11 +24577,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					ingressGwAttributeMap["performance_enhancement_mode"] = awsVpcSitePerformanceEnhancementModeTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressGwAttributeMap["performance_enhancement_mode"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwPerformanceEnhancementModeModelAttributeMap)
 				}
@@ -24669,6 +24705,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAllowedVipPortPortChoiceModelAttributeMap)
 					}
 
@@ -24681,11 +24718,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 					voltstackClusterAttributeMap["allowed_vip_port"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					voltstackClusterAttributeMap["allowed_vip_port"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAllowedVipPortModelAttributeMap)
 				}
@@ -24788,6 +24824,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAzNodesLocalSubnetChoiceModelAttributeMap)
 							}
 
@@ -24800,11 +24837,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAzNodesLocalSubnetModelAttributeMap)
 						}
@@ -25125,11 +25161,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -25196,11 +25231,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -25232,6 +25266,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -25652,9 +25687,6 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -25782,11 +25814,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 																		dualStackAttributeMap["ipv4"] = awsVpcSiteIpv4AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv4"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 																	}
@@ -25816,11 +25847,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 																		dualStackAttributeMap["ipv6"] = awsVpcSiteIpv6AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv6"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 																	}
@@ -25881,6 +25911,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 															awsVpcSiteIpAddrTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpAddrTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerModelAttributeMap)
 														}
 
@@ -25893,11 +25924,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 														awsVpcSiteNextHopTypeModel.NexthopAddress = awsVpcSiteIpAddrTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														awsVpcSiteNextHopTypeModel.NexthopAddress = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressModelAttributeMap)
 													}
@@ -25927,11 +25957,10 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 													customStaticRouteAttributeMap["nexthop"] = awsVpcSiteNextHopTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													customStaticRouteAttributeMap["nexthop"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopModelAttributeMap)
 												}
@@ -26003,6 +26032,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 															awsVpcSiteIpSubnetTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpSubnetTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteSubnetsVerModelAttributeMap)
 														}
 
@@ -26061,6 +26091,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceModelAttributeMap)
 									}
 
@@ -26294,6 +26325,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.SiteTypeChoice = types.ObjectNull(AwsVpcSiteSiteTypeModelAttributeMap)
 	}
 
@@ -26538,6 +26570,7 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 			awsVpcSiteAWSVPCchoiceTypeModel.Choice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteAWSVPCchoiceTypeModel.Choice = types.ObjectNull(AwsVpcSiteVpcChoiceModelAttributeMap)
 		}
 
@@ -26693,12 +26726,6 @@ func (r *ResourceF5XCAwsVpcSite) Read(ctx context.Context, request resource.Read
 		}
 	}
 
-	// Restore prior state for AdminPassword. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorAdminPassword.IsNull() && !priorAdminPassword.IsUnknown() {
-		data.AdminPassword = priorAdminPassword
-	}
-
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -26723,7 +26750,6 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planAdminPassword := data.AdminPassword
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -28330,9 +28356,6 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
-										delete(mapOfString, "ves.io/provider")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -28791,9 +28814,6 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
-										delete(mapOfString, "ves.io/provider")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -30054,9 +30074,6 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
-										delete(mapOfString, "ves.io/provider")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -30492,7 +30509,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -30555,8 +30572,8 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -30604,8 +30621,8 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -30669,12 +30686,8 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					}
 
 					// resource specToModelNested RequiredStringField --> Location
-					if blindfoldSecretInfoElement.GetLocation() != "" {
-						blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-					} else {
-						// Empty string, set to null
-						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-					}
+					// Write-only attribute must remain null in Terraform state.
+					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 					// resource specToModelNested StringField --> StoreProvider
 					if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -30714,11 +30727,23 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					}
 
 					// resource specToModelNested RequiredStringField --> Url
-					if clearSecretInfoElement.GetUrl() != "" {
-						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-					} else {
-						// Empty string, set to null
-						clearSecretInfoAttributeMap["url"] = types.StringNull()
+					// State Healing: preserve prior value when API returns empty or redacted for this field.
+					{
+						apiValUrl := clearSecretInfoElement.GetUrl()
+						isRedactedUrl := false
+						isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+						if apiValUrl != "" && !isRedactedUrl {
+							clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+						} else {
+							var priorValUrl types.String
+							priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("admin_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+							if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+								clearSecretInfoAttributeMap["url"] = priorValUrl
+							} else {
+								clearSecretInfoAttributeMap["url"] = types.StringNull()
+							}
+						}
 					}
 
 					clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AwsVpcSiteAdminPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -30757,7 +30782,19 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 			awsVpcSiteSecretTypeModel.SecretInfoChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
-			awsVpcSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AwsVpcSiteAdminPasswordSecretInfoOneofModelAttributeMap)
+			// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+			// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+			// user originally configured and Terraform does not detect a false drift.
+			{
+				savedSecretInfoChoicePath := path.Root("admin_password").AtName("secret_info_choice")
+				var savedSecretInfoChoice types.Object
+				stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+				if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+					awsVpcSiteSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+				} else {
+					awsVpcSiteSecretTypeModel.SecretInfoChoice = types.ObjectNull(AwsVpcSiteAdminPasswordSecretInfoOneofModelAttributeMap)
+				}
+			}
 		}
 
 		adminPasswordObj, adminPasswordDiags := utils.GoStructToObjectValue(
@@ -30771,7 +30808,17 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 		data.AdminPassword = adminPasswordObj
 	} else {
-		data.AdminPassword = types.ObjectNull(AwsVpcSiteAdminPasswordModelAttributeMap)
+		// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+		{
+			savedPointerObjectPath := path.Root("admin_password")
+			var savedPointerObject types.Object
+			stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+			if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+				data.AdminPassword = savedPointerObject
+			} else {
+				data.AdminPassword = types.ObjectNull(AwsVpcSiteAdminPasswordModelAttributeMap)
+			}
+		}
 	}
 
 	// resource SpecToModelRoot RequiredStringField --> AwsRegion
@@ -30866,6 +30913,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 							awsVpcSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							awsVpcSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(AwsVpcSiteBlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -30940,6 +30988,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BlockedServicesChoice = types.ObjectNull(AwsVpcSiteBlockedServicesChoiceModelAttributeMap)
 	}
 
@@ -31033,11 +31082,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					awsVpcSiteAWSSubnetIdsTypeModel.InsideSubnet = awsVpcSiteAWSSubnetInfoTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsVpcSiteAWSSubnetIdsTypeModel.InsideSubnet = types.ObjectNull(AwsVpcSiteCloudSiteInfoSubnetIdsInsideSubnetModelAttributeMap)
 				}
@@ -31091,11 +31139,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					awsVpcSiteAWSSubnetIdsTypeModel.OutsideSubnet = awsVpcSiteAWSSubnetInfoTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsVpcSiteAWSSubnetIdsTypeModel.OutsideSubnet = types.ObjectNull(AwsVpcSiteCloudSiteInfoSubnetIdsOutsideSubnetModelAttributeMap)
 				}
@@ -31149,11 +31196,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					awsVpcSiteAWSSubnetIdsTypeModel.WorkloadSubnet = awsVpcSiteAWSSubnetInfoTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsVpcSiteAWSSubnetIdsTypeModel.WorkloadSubnet = types.ObjectNull(AwsVpcSiteCloudSiteInfoSubnetIdsWorkloadSubnetModelAttributeMap)
 				}
@@ -31377,6 +31423,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.DeploymentChoice = types.ObjectNull(AwsVpcSiteDeploymentModelAttributeMap)
 	}
 
@@ -31457,6 +31504,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					directConnectEnabledAttributeMap["asn_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					directConnectEnabledAttributeMap["asn_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoiceDirectConnectEnabledAsnChoiceModelAttributeMap)
 				}
 
@@ -31545,6 +31593,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 								hostedVifsAttributeMap["connectivity_options_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								hostedVifsAttributeMap["connectivity_options_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoiceDirectConnectEnabledVifChoiceHostedVifsConnectivityOptionsModelAttributeMap)
 							}
 
@@ -31609,6 +31658,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 										awsVpcSiteVifRegionConfigModel.VifRegionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteVifRegionConfigModel.VifRegionChoice = types.ObjectNull(AwsVpcSiteDirectConnectChoiceDirectConnectEnabledVifChoiceHostedVifsVifListVifRegionChoiceModelAttributeMap)
 									}
 
@@ -31666,6 +31716,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					directConnectEnabledAttributeMap["vif_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					directConnectEnabledAttributeMap["vif_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoiceDirectConnectEnabledVifChoiceModelAttributeMap)
 				}
 
@@ -31731,11 +31782,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					privateConnectivityAttributeMap["cloud_link"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					privateConnectivityAttributeMap["cloud_link"] = types.ObjectNull(AwsVpcSiteDirectConnectChoicePrivateConnectivityCloudLinkModelAttributeMap)
 				}
@@ -31784,6 +31834,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					privateConnectivityAttributeMap["network_options_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					privateConnectivityAttributeMap["network_options_choice"] = types.ObjectNull(AwsVpcSiteDirectConnectChoicePrivateConnectivityNetworkOptionsModelAttributeMap)
 				}
 
@@ -31815,6 +31866,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.DirectConnectChoice = types.ObjectNull(AwsVpcSiteDirectConnectChoiceModelAttributeMap)
 	}
 
@@ -31933,6 +31985,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					egressNatGwAttributeMap["choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					egressNatGwAttributeMap["choice"] = types.ObjectNull(AwsVpcSiteEgressGatewayChoiceEgressNatGwChoiceModelAttributeMap)
 				}
 
@@ -31994,6 +32047,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					egressVirtualPrivateGatewayAttributeMap["choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					egressVirtualPrivateGatewayAttributeMap["choice"] = types.ObjectNull(AwsVpcSiteEgressGatewayChoiceEgressVirtualPrivateGatewayChoiceModelAttributeMap)
 				}
 
@@ -32025,6 +32079,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EgressGatewayChoice = types.ObjectNull(AwsVpcSiteEgressGatewayChoiceModelAttributeMap)
 	}
 
@@ -32096,6 +32151,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.EncryptionChoice = types.ObjectNull(AwsVpcSiteEncryptionChoiceModelAttributeMap)
 	}
 
@@ -32159,6 +32215,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.InternetVipChoice = types.ObjectNull(AwsVpcSiteInternetVipChoiceModelAttributeMap)
 	}
 
@@ -32234,6 +32291,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = types.ObjectNull(AwsVpcSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceEnableUpgradeDrainDrainMaxUnavailableChoiceModelAttributeMap)
 					}
 
@@ -32267,6 +32325,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 			awsVpcSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(AwsVpcSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -32368,6 +32427,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogsReceiverChoice = types.ObjectNull(AwsVpcSiteLogsReceiverChoiceModelAttributeMap)
 	}
 
@@ -32420,6 +32480,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 			awsVpcSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = types.ObjectNull(AwsVpcSiteOfflineSurvivabilityModeOfflineSurvivabilityModeChoiceModelAttributeMap)
 		}
 
@@ -32487,6 +32548,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 			awsVpcSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = types.ObjectNull(AwsVpcSiteOsOperatingSystemVersionChoiceModelAttributeMap)
 		}
 
@@ -32552,6 +32614,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.RoutingTypeChoice = types.ObjectNull(AwsVpcSiteRoutingTypeModelAttributeMap)
 	}
 
@@ -32631,6 +32694,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.SecurityGroupChoice = types.ObjectNull(AwsVpcSiteSecurityGroupChoiceModelAttributeMap)
 	}
 
@@ -32756,6 +32820,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortPortChoiceModelAttributeMap)
 					}
 
@@ -32768,11 +32833,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressEgressGwAttributeMap["allowed_vip_port"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressEgressGwAttributeMap["allowed_vip_port"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortModelAttributeMap)
 				}
@@ -32876,6 +32940,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortSliPortChoiceModelAttributeMap)
 					}
 
@@ -32888,11 +32953,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressEgressGwAttributeMap["allowed_vip_port_sli"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressEgressGwAttributeMap["allowed_vip_port_sli"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAllowedVipPortSliModelAttributeMap)
 				}
@@ -33007,6 +33071,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 										insideSubnetAttributeMap["choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										insideSubnetAttributeMap["choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesChoiceInsideSubnetChoiceModelAttributeMap)
 									}
 
@@ -33046,6 +33111,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.Choice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesChoiceModelAttributeMap)
 						}
 
@@ -33123,6 +33189,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesOutsideSubnetChoiceModelAttributeMap)
 							}
 
@@ -33135,11 +33202,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.OutsideSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.OutsideSubnet = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesOutsideSubnetModelAttributeMap)
 						}
@@ -33218,6 +33284,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesWorkloadSubnetChoiceModelAttributeMap)
 							}
 
@@ -33230,11 +33297,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.WorkloadSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCTwoIfaceNodeTypeModel.WorkloadSubnet = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwAzNodesWorkloadSubnetModelAttributeMap)
 						}
@@ -33382,6 +33448,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressEgressGwAttributeMap["dc_cluster_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["dc_cluster_group_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwDcClusterGroupChoiceModelAttributeMap)
 				}
 
@@ -33500,6 +33567,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressEgressGwAttributeMap["forward_proxy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["forward_proxy_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwForwardProxyChoiceModelAttributeMap)
 				}
 
@@ -33593,11 +33661,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -33664,11 +33731,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -33700,6 +33766,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -33757,6 +33824,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressEgressGwAttributeMap["global_network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["global_network_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwGlobalNetworkChoiceModelAttributeMap)
 				}
 
@@ -33838,9 +33906,6 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -33968,11 +34033,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 																		dualStackAttributeMap["ipv4"] = awsVpcSiteIpv4AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv4"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 																	}
@@ -34002,11 +34066,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 																		dualStackAttributeMap["ipv6"] = awsVpcSiteIpv6AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv6"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 																	}
@@ -34067,6 +34130,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 															awsVpcSiteIpAddrTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpAddrTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerModelAttributeMap)
 														}
 
@@ -34079,11 +34143,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 														awsVpcSiteNextHopTypeModel.NexthopAddress = awsVpcSiteIpAddrTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														awsVpcSiteNextHopTypeModel.NexthopAddress = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressModelAttributeMap)
 													}
@@ -34113,11 +34176,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 													customStaticRouteAttributeMap["nexthop"] = awsVpcSiteNextHopTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													customStaticRouteAttributeMap["nexthop"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopModelAttributeMap)
 												}
@@ -34189,6 +34251,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 															awsVpcSiteIpSubnetTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpSubnetTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteSubnetsVerModelAttributeMap)
 														}
 
@@ -34247,6 +34310,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceInsideStaticRoutesStaticRouteListConfigModeChoiceModelAttributeMap)
 									}
 
@@ -34304,6 +34368,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressEgressGwAttributeMap["inside_static_route_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["inside_static_route_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwInsideStaticRouteChoiceModelAttributeMap)
 				}
 
@@ -34484,6 +34549,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressEgressGwAttributeMap["network_policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["network_policy_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwNetworkPolicyChoiceModelAttributeMap)
 				}
 
@@ -34574,9 +34640,6 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -34704,11 +34767,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 																		dualStackAttributeMap["ipv4"] = awsVpcSiteIpv4AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv4"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 																	}
@@ -34738,11 +34800,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 																		dualStackAttributeMap["ipv6"] = awsVpcSiteIpv6AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv6"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 																	}
@@ -34803,6 +34864,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 															awsVpcSiteIpAddrTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpAddrTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerModelAttributeMap)
 														}
 
@@ -34815,11 +34877,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 														awsVpcSiteNextHopTypeModel.NexthopAddress = awsVpcSiteIpAddrTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														awsVpcSiteNextHopTypeModel.NexthopAddress = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressModelAttributeMap)
 													}
@@ -34849,11 +34910,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 													customStaticRouteAttributeMap["nexthop"] = awsVpcSiteNextHopTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													customStaticRouteAttributeMap["nexthop"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopModelAttributeMap)
 												}
@@ -34925,6 +34985,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 															awsVpcSiteIpSubnetTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpSubnetTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteSubnetsVerModelAttributeMap)
 														}
 
@@ -34983,6 +35044,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceModelAttributeMap)
 									}
 
@@ -35031,6 +35093,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressEgressGwAttributeMap["outside_static_route_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["outside_static_route_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwOutsideStaticRouteChoiceModelAttributeMap)
 				}
 
@@ -35106,6 +35169,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 									perfModeL3EnhancedAttributeMap["perf_mode_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									perfModeL3EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwPerformanceEnhancementModePerfModeChoicePerfModeL3EnhancedPerfModeChoiceModelAttributeMap)
 								}
 
@@ -35145,6 +35209,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 						awsVpcSitePerformanceEnhancementModeTypeModel.PerfModeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSitePerformanceEnhancementModeTypeModel.PerfModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwPerformanceEnhancementModePerfModeChoiceModelAttributeMap)
 					}
 
@@ -35157,11 +35222,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressEgressGwAttributeMap["performance_enhancement_mode"] = awsVpcSitePerformanceEnhancementModeTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressEgressGwAttributeMap["performance_enhancement_mode"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwPerformanceEnhancementModeModelAttributeMap)
 				}
@@ -35210,6 +35274,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressEgressGwAttributeMap["site_mesh_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ingressEgressGwAttributeMap["site_mesh_group_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressEgressGwSiteMeshGroupChoiceModelAttributeMap)
 				}
 
@@ -35333,6 +35398,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAllowedVipPortPortChoiceModelAttributeMap)
 					}
 
@@ -35345,11 +35411,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressGwAttributeMap["allowed_vip_port"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressGwAttributeMap["allowed_vip_port"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAllowedVipPortModelAttributeMap)
 				}
@@ -35452,6 +35517,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAzNodesLocalSubnetChoiceModelAttributeMap)
 							}
 
@@ -35464,11 +35530,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwAzNodesLocalSubnetModelAttributeMap)
 						}
@@ -35563,6 +35628,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 									perfModeL3EnhancedAttributeMap["perf_mode_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									perfModeL3EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwPerformanceEnhancementModePerfModeChoicePerfModeL3EnhancedPerfModeChoiceModelAttributeMap)
 								}
 
@@ -35602,6 +35668,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 						awsVpcSitePerformanceEnhancementModeTypeModel.PerfModeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSitePerformanceEnhancementModeTypeModel.PerfModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwPerformanceEnhancementModePerfModeChoiceModelAttributeMap)
 					}
 
@@ -35614,11 +35681,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					ingressGwAttributeMap["performance_enhancement_mode"] = awsVpcSitePerformanceEnhancementModeTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ingressGwAttributeMap["performance_enhancement_mode"] = types.ObjectNull(AwsVpcSiteSiteTypeIngressGwPerformanceEnhancementModeModelAttributeMap)
 				}
@@ -35743,6 +35809,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						awsVpcSiteAllowedVIPPortsModel.PortChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAllowedVipPortPortChoiceModelAttributeMap)
 					}
 
@@ -35755,11 +35822,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					voltstackClusterAttributeMap["allowed_vip_port"] = awsVpcSiteAllowedVIPPortsModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					voltstackClusterAttributeMap["allowed_vip_port"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAllowedVipPortModelAttributeMap)
 				}
@@ -35862,6 +35928,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 								awsVpcSiteCloudSubnetTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								awsVpcSiteCloudSubnetTypeModel.Choice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAzNodesLocalSubnetChoiceModelAttributeMap)
 							}
 
@@ -35874,11 +35941,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = awsVpcSiteCloudSubnetTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							awsVpcSiteAWSVPCOneIfaceNodeTypeModel.LocalSubnet = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterAzNodesLocalSubnetModelAttributeMap)
 						}
@@ -35981,6 +36047,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					voltstackClusterAttributeMap["dc_cluster_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["dc_cluster_group_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterDcClusterGroupChoiceModelAttributeMap)
 				}
 
@@ -36099,6 +36166,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					voltstackClusterAttributeMap["forward_proxy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["forward_proxy_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterForwardProxyChoiceModelAttributeMap)
 				}
 
@@ -36192,11 +36260,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -36263,11 +36330,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -36299,6 +36365,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -36356,6 +36423,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					voltstackClusterAttributeMap["global_network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["global_network_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterGlobalNetworkChoiceModelAttributeMap)
 				}
 
@@ -36439,6 +36507,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					voltstackClusterAttributeMap["k8s_cluster_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["k8s_cluster_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterK8SClusterChoiceModelAttributeMap)
 				}
 
@@ -36619,6 +36688,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					voltstackClusterAttributeMap["network_policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["network_policy_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterNetworkPolicyChoiceModelAttributeMap)
 				}
 
@@ -36709,9 +36779,6 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -36839,11 +36906,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 																		dualStackAttributeMap["ipv4"] = awsVpcSiteIpv4AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv4"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 																	}
@@ -36873,11 +36939,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 																		dualStackAttributeMap["ipv6"] = awsVpcSiteIpv6AddrTypeModelObj
 
 																	} else {
-																		// The source field is nil (e.g. redacted by the API).
-																		// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																		// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																		// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																		// making this else-branch unreachable. The child OneOf handles the actual healing.
+																		// The source field is nil (e.g. omitted or stripped by the API).
+																		// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																		// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																		// to heal inside specToModelNested.
 																		// The target is a types.Object, so we use types.ObjectNull.
 																		dualStackAttributeMap["ipv6"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 																	}
@@ -36938,6 +37003,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 															awsVpcSiteIpAddrTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpAddrTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressVerModelAttributeMap)
 														}
 
@@ -36950,11 +37016,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 														awsVpcSiteNextHopTypeModel.NexthopAddress = awsVpcSiteIpAddrTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
 														// The target is a types.Object, so we use types.ObjectNull.
 														awsVpcSiteNextHopTypeModel.NexthopAddress = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopNexthopAddressModelAttributeMap)
 													}
@@ -36984,11 +37049,10 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 													customStaticRouteAttributeMap["nexthop"] = awsVpcSiteNextHopTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													customStaticRouteAttributeMap["nexthop"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteNexthopModelAttributeMap)
 												}
@@ -37060,6 +37124,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 															awsVpcSiteIpSubnetTypeModel.VerChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															awsVpcSiteIpSubnetTypeModel.VerChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceCustomStaticRouteSubnetsVerModelAttributeMap)
 														}
 
@@ -37118,6 +37183,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										awsVpcSiteSiteStaticRoutesTypeModel.ConfigModeChoice = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceOutsideStaticRoutesStaticRouteListConfigModeChoiceModelAttributeMap)
 									}
 
@@ -37166,6 +37232,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					voltstackClusterAttributeMap["outside_static_route_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["outside_static_route_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterOutsideStaticRouteChoiceModelAttributeMap)
 				}
 
@@ -37213,6 +37280,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					voltstackClusterAttributeMap["site_mesh_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["site_mesh_group_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterSiteMeshGroupChoiceModelAttributeMap)
 				}
 
@@ -37309,6 +37377,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 					voltstackClusterAttributeMap["storage_class_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					voltstackClusterAttributeMap["storage_class_choice"] = types.ObjectNull(AwsVpcSiteSiteTypeVoltstackClusterStorageClassChoiceModelAttributeMap)
 				}
 
@@ -37342,6 +37411,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.SiteTypeChoice = types.ObjectNull(AwsVpcSiteSiteTypeModelAttributeMap)
 	}
 
@@ -37407,6 +37477,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 			awsVpcSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = types.ObjectNull(AwsVpcSiteSwVolterraSwVersionChoiceModelAttributeMap)
 		}
 
@@ -37532,6 +37603,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 						newVpcAttributeMap["name_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						newVpcAttributeMap["name_choice"] = types.ObjectNull(AwsVpcSiteVpcChoiceNewVpcNameChoiceModelAttributeMap)
 					}
 
@@ -37580,6 +37652,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 			awsVpcSiteAWSVPCchoiceTypeModel.Choice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteAWSVPCchoiceTypeModel.Choice = types.ObjectNull(AwsVpcSiteVpcChoiceModelAttributeMap)
 		}
 
@@ -37646,6 +37719,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 			awsVpcSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			awsVpcSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = types.ObjectNull(AwsVpcSiteWafSignaturesSignaturesUpdateModeChoiceModelAttributeMap)
 		}
 
@@ -37722,6 +37796,7 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.WorkerNodesChoice = types.ObjectNull(AwsVpcSiteWorkerNodesModelAttributeMap)
 	}
 
@@ -37750,9 +37825,6 @@ func (r *ResourceF5XCAwsVpcSite) Update(ctx context.Context, request resource.Up
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for AdminPassword. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.AdminPassword = utils.ResolveUnknowns(planAdminPassword, data.AdminPassword)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -37794,7 +37866,7 @@ func (r *ResourceF5XCAwsVpcSite) Delete(ctx context.Context, request resource.De
 	err = r.client.DeleteObject(ctx, ves_io_schema_views_aws_vpc_site.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

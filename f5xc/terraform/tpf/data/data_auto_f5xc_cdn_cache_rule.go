@@ -545,8 +545,8 @@ func (d *DataSourceF5XCCdnCacheRule) Metadata(ctx context.Context, request datas
 func (r *DataSourceF5XCCdnCacheRule) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "CDN cache rule view defines a required parameters that can be used in CRUD, to create and manage CDN cache rule.<br>It can be used to create CDN cache rule.",
-		Description:         "CDN cache rule view defines a required parameters that can be used in CRUD, to create and manage CDN cache rule. It can be used to create CDN cache rule.",
+		MarkdownDescription: "Use this data source to get information about an existing cdn_cache_rule object.",
+		Description:         "Use this data source to get information about an existing cdn_cache_rule object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

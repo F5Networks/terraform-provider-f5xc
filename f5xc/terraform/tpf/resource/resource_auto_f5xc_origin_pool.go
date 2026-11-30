@@ -4486,7 +4486,7 @@ func (r *ResourceF5XCOriginPool) ModifyPlan(ctx context.Context, req resource.Mo
 	if req.Plan.Raw.IsNull() {
 		resp.Diagnostics.AddWarning(
 			"Resource Destruction",
-			"This will permanently delete the OriginPool from F5 XC.",
+			"This will permanently delete the OriginPool from F5 XC."+hook.OriginPoolDestroyPlanNote,
 		)
 		return
 	}
@@ -6326,9 +6326,6 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 					return
 				}
 				delete(mapOfString, "ves.io/config-propagation-destination")
-				delete(mapOfString, "ves.io/app_type")
-				delete(mapOfString, "ves.io/api-scope")
-				delete(mapOfString, "ves.io/provider")
 				if len(mapOfString) == 0 {
 					mapOfString = nil
 				}
@@ -6945,7 +6942,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -7011,8 +7008,8 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -7060,8 +7057,8 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -7184,6 +7181,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 			originPoolOriginPoolAdvancedOptionsModel.CircuitBreakerChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.CircuitBreakerChoice = types.ObjectNull(OriginPoolAdvancedOptionsCircuitBreakerChoiceModelAttributeMap)
 		}
 
@@ -7292,6 +7290,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							originPoolHeaderTransformationTypeModel.HeaderTransformationChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							originPoolHeaderTransformationTypeModel.HeaderTransformationChoice = types.ObjectNull(OriginPoolAdvancedOptionsHttpProtocolTypeHttp1ConfigHeaderTransformationHeaderTransformationChoiceModelAttributeMap)
 						}
 
@@ -7304,11 +7303,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 						http1ConfigAttributeMap["header_transformation"] = originPoolHeaderTransformationTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						http1ConfigAttributeMap["header_transformation"] = types.ObjectNull(OriginPoolAdvancedOptionsHttpProtocolTypeHttp1ConfigHeaderTransformationModelAttributeMap)
 					}
@@ -7364,6 +7362,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 			originPoolOriginPoolAdvancedOptionsModel.HttpProtocolTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.HttpProtocolTypeChoice = types.ObjectNull(OriginPoolAdvancedOptionsHttpProtocolTypeModelAttributeMap)
 		}
 
@@ -7411,6 +7410,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 			originPoolOriginPoolAdvancedOptionsModel.LbSourceIpPersistanceChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.LbSourceIpPersistanceChoice = types.ObjectNull(OriginPoolAdvancedOptionsLbSourceIpPersistanceChoiceModelAttributeMap)
 		}
 
@@ -7459,6 +7459,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 			originPoolOriginPoolAdvancedOptionsModel.MaxRequestsPerConnectionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.MaxRequestsPerConnectionChoice = types.ObjectNull(OriginPoolAdvancedOptionsMaxRequestsPerConnectionChoiceModelAttributeMap)
 		}
 
@@ -7533,6 +7534,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 			originPoolOriginPoolAdvancedOptionsModel.OutlierDetectionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.OutlierDetectionChoice = types.ObjectNull(OriginPoolAdvancedOptionsOutlierDetectionChoiceModelAttributeMap)
 		}
 
@@ -7581,6 +7583,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 			originPoolOriginPoolAdvancedOptionsModel.PanicThresholdTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.PanicThresholdTypeChoice = types.ObjectNull(OriginPoolAdvancedOptionsPanicThresholdTypeModelAttributeMap)
 		}
 
@@ -7637,6 +7640,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 			originPoolOriginPoolAdvancedOptionsModel.ProxyProtocolChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.ProxyProtocolChoice = types.ObjectNull(OriginPoolAdvancedOptionsProxyProtocolChoiceModelAttributeMap)
 		}
 
@@ -7791,6 +7795,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 						enableSubsetsAttributeMap["fallback_policy_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						enableSubsetsAttributeMap["fallback_policy_choice"] = types.ObjectNull(OriginPoolAdvancedOptionsSubsetChoiceEnableSubsetsFallbackPolicyChoiceModelAttributeMap)
 					}
 
@@ -7821,6 +7826,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 			originPoolOriginPoolAdvancedOptionsModel.SubsetChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.SubsetChoice = types.ObjectNull(OriginPoolAdvancedOptionsSubsetChoiceModelAttributeMap)
 		}
 
@@ -7904,6 +7910,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.HealthCheckPortChoice = types.ObjectNull(OriginPoolHealthCheckPortChoiceModelAttributeMap)
 	}
 
@@ -8084,6 +8091,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							consulServiceAttributeMap["network_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							consulServiceAttributeMap["network_choice"] = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceNetworkChoiceModelAttributeMap)
 						}
 
@@ -8220,6 +8228,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -8232,11 +8241,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							consulServiceAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							consulServiceAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSiteLocatorModelAttributeMap)
 						}
@@ -8333,6 +8341,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -8345,11 +8354,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							consulServiceAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							consulServiceAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSnatPoolModelAttributeMap)
 						}
@@ -8416,11 +8424,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							customEndpointObjectAttributeMap["endpoint"] = objectRefTypeModelModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							customEndpointObjectAttributeMap["endpoint"] = types.ObjectNull(OriginPoolOriginServersChoiceCustomEndpointObjectEndpointModelAttributeMap)
 						}
@@ -8499,6 +8506,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							k8sServiceAttributeMap["network_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8sServiceAttributeMap["network_choice"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceNetworkChoiceModelAttributeMap)
 						}
 
@@ -8555,6 +8563,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							k8sServiceAttributeMap["service_info_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8sServiceAttributeMap["service_info_choice"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceServiceInfoModelAttributeMap)
 						}
 
@@ -8683,6 +8692,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -8695,11 +8705,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							k8sServiceAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							k8sServiceAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSiteLocatorModelAttributeMap)
 						}
@@ -8796,6 +8805,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -8808,11 +8818,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							k8sServiceAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							k8sServiceAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSnatPoolModelAttributeMap)
 						}
@@ -8926,6 +8935,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							privateIpAttributeMap["network_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							privateIpAttributeMap["network_choice"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpNetworkChoiceModelAttributeMap)
 						}
 
@@ -8976,6 +8986,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							privateIpAttributeMap["private_ip_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							privateIpAttributeMap["private_ip_choice"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpPrivateIpChoiceModelAttributeMap)
 						}
 
@@ -9104,6 +9115,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -9116,11 +9128,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							privateIpAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateIpAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSiteLocatorModelAttributeMap)
 						}
@@ -9217,6 +9228,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -9229,11 +9241,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							privateIpAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateIpAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSnatPoolModelAttributeMap)
 						}
@@ -9355,6 +9366,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							privateNameAttributeMap["network_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							privateNameAttributeMap["network_choice"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameNetworkChoiceModelAttributeMap)
 						}
 
@@ -9486,6 +9498,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -9498,11 +9511,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							privateNameAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateNameAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSiteLocatorModelAttributeMap)
 						}
@@ -9599,6 +9611,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -9611,11 +9624,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							privateNameAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateNameAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSnatPoolModelAttributeMap)
 						}
@@ -9678,6 +9690,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							publicIpAttributeMap["public_ip_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							publicIpAttributeMap["public_ip_choice"] = types.ObjectNull(OriginPoolOriginServersChoicePublicIpPublicIpChoiceModelAttributeMap)
 						}
 
@@ -9775,11 +9788,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							vnPrivateIpAttributeMap["virtual_network"] = objectRefTypeModelModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							vnPrivateIpAttributeMap["virtual_network"] = types.ObjectNull(OriginPoolOriginServersChoiceVnPrivateIpVirtualNetworkModelAttributeMap)
 						}
@@ -9831,6 +9843,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							vnPrivateIpAttributeMap["virtual_network_ip_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							vnPrivateIpAttributeMap["virtual_network_ip_choice"] = types.ObjectNull(OriginPoolOriginServersChoiceVnPrivateIpVirtualNetworkIpChoiceModelAttributeMap)
 						}
 
@@ -9904,11 +9917,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 							vnPrivateNameAttributeMap["private_network"] = objectRefTypeModelModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							vnPrivateNameAttributeMap["private_network"] = types.ObjectNull(OriginPoolOriginServersChoiceVnPrivateNamePrivateNetworkModelAttributeMap)
 						}
@@ -9940,6 +9952,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 				originPoolOriginServerTypeModel.Choice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				originPoolOriginServerTypeModel.Choice = types.ObjectNull(OriginPoolOriginServersChoiceModelAttributeMap)
 			}
 
@@ -9952,9 +9965,6 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 					filteredMap[k] = v
 				}
 				delete(filteredMap, "ves.io/config-propagation-destination")
-				delete(filteredMap, "ves.io/app_type")
-				delete(filteredMap, "ves.io/api-scope")
-				delete(filteredMap, "ves.io/provider")
 				if len(filteredMap) > 0 {
 					labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 					response.Diagnostics.Append(labelsDiags...)
@@ -10048,6 +10058,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.PortChoice = types.ObjectNull(OriginPoolPortChoiceModelAttributeMap)
 	}
 
@@ -10137,6 +10148,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 					useTlsAttributeMap["max_session_keys_type_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					useTlsAttributeMap["max_session_keys_type_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsMaxSessionKeysTypeModelAttributeMap)
 				}
 
@@ -10280,6 +10292,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 										originPoolTlsCertTypeModel.OcspStaplingChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										originPoolTlsCertTypeModel.OcspStaplingChoice = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesOcspStaplingChoiceModelAttributeMap)
 									}
 
@@ -10321,12 +10334,8 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -10366,11 +10375,23 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("use_mtls").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -10409,7 +10430,19 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 											originPoolSecretTypeModel.SecretInfoChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
-											originPoolSecretTypeModel.SecretInfoChoice = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+											// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+											// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+											// user originally configured and Terraform does not detect a false drift.
+											{
+												savedSecretInfoChoicePath := path.Root("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("use_mtls").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice")
+												var savedSecretInfoChoice types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+													originPoolSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+												} else {
+													originPoolSecretTypeModel.SecretInfoChoice = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+												}
+											}
 										}
 
 										// This field needs to be converted to a types.ObjectValue before assignment.
@@ -10421,13 +10454,21 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 										originPoolTlsCertTypeModel.PrivateKey = originPoolSecretTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-										// The target is a types.Object, so we use types.ObjectNull.
-										originPoolTlsCertTypeModel.PrivateKey = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeyModelAttributeMap)
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
+										// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+										{
+											savedPointerObjectPath := path.Root("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("use_mtls").AtName("tls_certificates").AtListIndex(i).AtName("private_key")
+											var savedPointerObject types.Object
+											stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+											if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+												originPoolTlsCertTypeModel.PrivateKey = savedPointerObject
+											} else {
+												originPoolTlsCertTypeModel.PrivateKey = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeyModelAttributeMap)
+											}
+										}
 									}
 
 									tlsCertificatesElements = append(tlsCertificatesElements, originPoolTlsCertTypeModel)
@@ -10521,6 +10562,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 					useTlsAttributeMap["mtls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					useTlsAttributeMap["mtls_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 				}
 
@@ -10635,6 +10677,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 								useServerVerificationAttributeMap["trusted_ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useServerVerificationAttributeMap["trusted_ca_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsServerValidationChoiceUseServerVerificationTrustedCaChoiceModelAttributeMap)
 							}
 
@@ -10674,6 +10717,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 					useTlsAttributeMap["server_validation_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					useTlsAttributeMap["server_validation_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsServerValidationChoiceModelAttributeMap)
 				}
 
@@ -10731,6 +10775,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 					useTlsAttributeMap["sni_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					useTlsAttributeMap["sni_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsSniChoiceModelAttributeMap)
 				}
 
@@ -10862,6 +10907,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 						originPoolTlsConfigModel.Choice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						originPoolTlsConfigModel.Choice = types.ObjectNull(OriginPoolTlsChoiceUseTlsTlsConfigChoiceModelAttributeMap)
 					}
 
@@ -10874,11 +10920,10 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 					useTlsAttributeMap["tls_config"] = originPoolTlsConfigModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					useTlsAttributeMap["tls_config"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsTlsConfigModelAttributeMap)
 				}
@@ -10913,6 +10958,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.TlsChoice = types.ObjectNull(OriginPoolTlsChoiceModelAttributeMap)
 	}
 
@@ -10965,6 +11011,7 @@ func (r *ResourceF5XCOriginPool) Create(ctx context.Context, request resource.Cr
 			originPoolUpstreamConnPoolReuseTypeModel.MapDownstreamToUpstreamConnPoolTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolUpstreamConnPoolReuseTypeModel.MapDownstreamToUpstreamConnPoolTypeChoice = types.ObjectNull(OriginPoolUpstreamConnPoolReuseTypeMapDownstreamToUpstreamConnPoolTypeModelAttributeMap)
 		}
 
@@ -11024,7 +11071,6 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorTlsChoice := data.TlsChoice
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_views_origin_pool.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -11083,20 +11129,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -11374,11 +11407,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 						http1ConfigAttributeMap["header_transformation"] = originPoolHeaderTransformationTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						http1ConfigAttributeMap["header_transformation"] = types.ObjectNull(OriginPoolAdvancedOptionsHttpProtocolTypeHttp1ConfigHeaderTransformationModelAttributeMap)
 					}
@@ -11485,6 +11517,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 			originPoolOriginPoolAdvancedOptionsModel.LbSourceIpPersistanceChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.LbSourceIpPersistanceChoice = types.ObjectNull(OriginPoolAdvancedOptionsLbSourceIpPersistanceChoiceModelAttributeMap)
 		}
 
@@ -11720,6 +11753,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 			originPoolOriginPoolAdvancedOptionsModel.ProxyProtocolChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.ProxyProtocolChoice = types.ObjectNull(OriginPoolAdvancedOptionsProxyProtocolChoiceModelAttributeMap)
 		}
 
@@ -11994,6 +12028,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.HealthCheckPortChoice = types.ObjectNull(OriginPoolHealthCheckPortChoiceModelAttributeMap)
 	}
 
@@ -12313,6 +12348,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -12325,11 +12361,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							consulServiceAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							consulServiceAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSiteLocatorModelAttributeMap)
 						}
@@ -12426,6 +12461,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -12438,11 +12474,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							consulServiceAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							consulServiceAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSnatPoolModelAttributeMap)
 						}
@@ -12509,11 +12544,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							customEndpointObjectAttributeMap["endpoint"] = objectRefTypeModelModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							customEndpointObjectAttributeMap["endpoint"] = types.ObjectNull(OriginPoolOriginServersChoiceCustomEndpointObjectEndpointModelAttributeMap)
 						}
@@ -12652,6 +12686,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							k8sServiceAttributeMap["service_info_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8sServiceAttributeMap["service_info_choice"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceServiceInfoModelAttributeMap)
 						}
 
@@ -12780,6 +12815,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -12792,11 +12828,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							k8sServiceAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							k8sServiceAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSiteLocatorModelAttributeMap)
 						}
@@ -12893,6 +12928,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -12905,11 +12941,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							k8sServiceAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							k8sServiceAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSnatPoolModelAttributeMap)
 						}
@@ -13077,6 +13112,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							privateIpAttributeMap["private_ip_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							privateIpAttributeMap["private_ip_choice"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpPrivateIpChoiceModelAttributeMap)
 						}
 
@@ -13205,6 +13241,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -13217,11 +13254,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							privateIpAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateIpAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSiteLocatorModelAttributeMap)
 						}
@@ -13318,6 +13354,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -13330,11 +13367,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							privateIpAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateIpAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSnatPoolModelAttributeMap)
 						}
@@ -13591,6 +13627,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -13603,11 +13640,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							privateNameAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateNameAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSiteLocatorModelAttributeMap)
 						}
@@ -13704,6 +13740,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -13716,11 +13753,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							privateNameAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateNameAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSnatPoolModelAttributeMap)
 						}
@@ -13783,6 +13819,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							publicIpAttributeMap["public_ip_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							publicIpAttributeMap["public_ip_choice"] = types.ObjectNull(OriginPoolOriginServersChoicePublicIpPublicIpChoiceModelAttributeMap)
 						}
 
@@ -13880,11 +13917,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							vnPrivateIpAttributeMap["virtual_network"] = objectRefTypeModelModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							vnPrivateIpAttributeMap["virtual_network"] = types.ObjectNull(OriginPoolOriginServersChoiceVnPrivateIpVirtualNetworkModelAttributeMap)
 						}
@@ -13936,6 +13972,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							vnPrivateIpAttributeMap["virtual_network_ip_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							vnPrivateIpAttributeMap["virtual_network_ip_choice"] = types.ObjectNull(OriginPoolOriginServersChoiceVnPrivateIpVirtualNetworkIpChoiceModelAttributeMap)
 						}
 
@@ -14009,11 +14046,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 							vnPrivateNameAttributeMap["private_network"] = objectRefTypeModelModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							vnPrivateNameAttributeMap["private_network"] = types.ObjectNull(OriginPoolOriginServersChoiceVnPrivateNamePrivateNetworkModelAttributeMap)
 						}
@@ -14045,6 +14081,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 				originPoolOriginServerTypeModel.Choice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				originPoolOriginServerTypeModel.Choice = types.ObjectNull(OriginPoolOriginServersChoiceModelAttributeMap)
 			}
 
@@ -14057,9 +14094,6 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 					filteredMap[k] = v
 				}
 				delete(filteredMap, "ves.io/config-propagation-destination")
-				delete(filteredMap, "ves.io/app_type")
-				delete(filteredMap, "ves.io/api-scope")
-				delete(filteredMap, "ves.io/provider")
 				if len(filteredMap) > 0 {
 					labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 					response.Diagnostics.Append(labelsDiags...)
@@ -14396,6 +14430,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 										originPoolTlsCertTypeModel.OcspStaplingChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										originPoolTlsCertTypeModel.OcspStaplingChoice = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesOcspStaplingChoiceModelAttributeMap)
 									}
 
@@ -14437,12 +14472,8 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -14482,11 +14513,23 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("use_mtls").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -14526,13 +14569,13 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
 											// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-											// secret_info_choice object from prior Terraform state so that the model reflects what the
+											// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 											// user originally configured and Terraform does not detect a false drift.
 											{
 												savedSecretInfoChoicePath := path.Root("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("use_mtls").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice")
 												var savedSecretInfoChoice types.Object
 												stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 													originPoolSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 												} else {
 													originPoolSecretTypeModel.SecretInfoChoice = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
@@ -14549,13 +14592,21 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 										originPoolTlsCertTypeModel.PrivateKey = originPoolSecretTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-										// The target is a types.Object, so we use types.ObjectNull.
-										originPoolTlsCertTypeModel.PrivateKey = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeyModelAttributeMap)
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
+										// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+										{
+											savedPointerObjectPath := path.Root("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("use_mtls").AtName("tls_certificates").AtListIndex(i).AtName("private_key")
+											var savedPointerObject types.Object
+											stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+											if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+												originPoolTlsCertTypeModel.PrivateKey = savedPointerObject
+											} else {
+												originPoolTlsCertTypeModel.PrivateKey = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeyModelAttributeMap)
+											}
+										}
 									}
 
 									tlsCertificatesElements = append(tlsCertificatesElements, originPoolTlsCertTypeModel)
@@ -14767,6 +14818,7 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 								useServerVerificationAttributeMap["trusted_ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useServerVerificationAttributeMap["trusted_ca_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsServerValidationChoiceUseServerVerificationTrustedCaChoiceModelAttributeMap)
 							}
 
@@ -15019,11 +15071,10 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 					useTlsAttributeMap["tls_config"] = originPoolTlsConfigModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					useTlsAttributeMap["tls_config"] = types.ObjectValueMust(OriginPoolTlsChoiceUseTlsTlsConfigModelAttributeMap, map[string]attr.Value{
 						"choice": types.ObjectValueMust(OriginPoolTlsChoiceUseTlsTlsConfigChoiceModelAttributeMap, map[string]attr.Value{
 							"custom_security":  types.ObjectNull(OriginPoolTlsChoiceUseTlsTlsConfigChoiceCustomSecurityModelAttributeMap),
@@ -15150,12 +15201,6 @@ func (r *ResourceF5XCOriginPool) Read(ctx context.Context, request resource.Read
 		}
 	}
 
-	// Restore prior state for TlsChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorTlsChoice.IsNull() && !priorTlsChoice.IsUnknown() {
-		data.TlsChoice = priorTlsChoice
-	}
-
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -15180,7 +15225,6 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planTlsChoice := data.TlsChoice
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -16997,9 +17041,6 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 					return
 				}
 				delete(mapOfString, "ves.io/config-propagation-destination")
-				delete(mapOfString, "ves.io/app_type")
-				delete(mapOfString, "ves.io/api-scope")
-				delete(mapOfString, "ves.io/provider")
 				if len(mapOfString) == 0 {
 					mapOfString = nil
 				}
@@ -17616,7 +17657,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -17679,8 +17720,8 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -17728,8 +17769,8 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -17852,6 +17893,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 			originPoolOriginPoolAdvancedOptionsModel.CircuitBreakerChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.CircuitBreakerChoice = types.ObjectNull(OriginPoolAdvancedOptionsCircuitBreakerChoiceModelAttributeMap)
 		}
 
@@ -17960,6 +18002,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							originPoolHeaderTransformationTypeModel.HeaderTransformationChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							originPoolHeaderTransformationTypeModel.HeaderTransformationChoice = types.ObjectNull(OriginPoolAdvancedOptionsHttpProtocolTypeHttp1ConfigHeaderTransformationHeaderTransformationChoiceModelAttributeMap)
 						}
 
@@ -17972,11 +18015,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 						http1ConfigAttributeMap["header_transformation"] = originPoolHeaderTransformationTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						http1ConfigAttributeMap["header_transformation"] = types.ObjectNull(OriginPoolAdvancedOptionsHttpProtocolTypeHttp1ConfigHeaderTransformationModelAttributeMap)
 					}
@@ -18032,6 +18074,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 			originPoolOriginPoolAdvancedOptionsModel.HttpProtocolTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.HttpProtocolTypeChoice = types.ObjectNull(OriginPoolAdvancedOptionsHttpProtocolTypeModelAttributeMap)
 		}
 
@@ -18079,6 +18122,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 			originPoolOriginPoolAdvancedOptionsModel.LbSourceIpPersistanceChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.LbSourceIpPersistanceChoice = types.ObjectNull(OriginPoolAdvancedOptionsLbSourceIpPersistanceChoiceModelAttributeMap)
 		}
 
@@ -18127,6 +18171,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 			originPoolOriginPoolAdvancedOptionsModel.MaxRequestsPerConnectionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.MaxRequestsPerConnectionChoice = types.ObjectNull(OriginPoolAdvancedOptionsMaxRequestsPerConnectionChoiceModelAttributeMap)
 		}
 
@@ -18201,6 +18246,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 			originPoolOriginPoolAdvancedOptionsModel.OutlierDetectionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.OutlierDetectionChoice = types.ObjectNull(OriginPoolAdvancedOptionsOutlierDetectionChoiceModelAttributeMap)
 		}
 
@@ -18249,6 +18295,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 			originPoolOriginPoolAdvancedOptionsModel.PanicThresholdTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.PanicThresholdTypeChoice = types.ObjectNull(OriginPoolAdvancedOptionsPanicThresholdTypeModelAttributeMap)
 		}
 
@@ -18305,6 +18352,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 			originPoolOriginPoolAdvancedOptionsModel.ProxyProtocolChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.ProxyProtocolChoice = types.ObjectNull(OriginPoolAdvancedOptionsProxyProtocolChoiceModelAttributeMap)
 		}
 
@@ -18459,6 +18507,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 						enableSubsetsAttributeMap["fallback_policy_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						enableSubsetsAttributeMap["fallback_policy_choice"] = types.ObjectNull(OriginPoolAdvancedOptionsSubsetChoiceEnableSubsetsFallbackPolicyChoiceModelAttributeMap)
 					}
 
@@ -18489,6 +18538,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 			originPoolOriginPoolAdvancedOptionsModel.SubsetChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolOriginPoolAdvancedOptionsModel.SubsetChoice = types.ObjectNull(OriginPoolAdvancedOptionsSubsetChoiceModelAttributeMap)
 		}
 
@@ -18572,6 +18622,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.HealthCheckPortChoice = types.ObjectNull(OriginPoolHealthCheckPortChoiceModelAttributeMap)
 	}
 
@@ -18752,6 +18803,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							consulServiceAttributeMap["network_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							consulServiceAttributeMap["network_choice"] = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceNetworkChoiceModelAttributeMap)
 						}
 
@@ -18888,6 +18940,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -18900,11 +18953,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							consulServiceAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							consulServiceAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSiteLocatorModelAttributeMap)
 						}
@@ -19001,6 +19053,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -19013,11 +19066,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							consulServiceAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							consulServiceAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoiceConsulServiceSnatPoolModelAttributeMap)
 						}
@@ -19084,11 +19136,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							customEndpointObjectAttributeMap["endpoint"] = objectRefTypeModelModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							customEndpointObjectAttributeMap["endpoint"] = types.ObjectNull(OriginPoolOriginServersChoiceCustomEndpointObjectEndpointModelAttributeMap)
 						}
@@ -19167,6 +19218,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							k8sServiceAttributeMap["network_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8sServiceAttributeMap["network_choice"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceNetworkChoiceModelAttributeMap)
 						}
 
@@ -19223,6 +19275,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							k8sServiceAttributeMap["service_info_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8sServiceAttributeMap["service_info_choice"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceServiceInfoModelAttributeMap)
 						}
 
@@ -19351,6 +19404,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -19363,11 +19417,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							k8sServiceAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							k8sServiceAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSiteLocatorModelAttributeMap)
 						}
@@ -19464,6 +19517,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -19476,11 +19530,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							k8sServiceAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							k8sServiceAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoiceK8SServiceSnatPoolModelAttributeMap)
 						}
@@ -19594,6 +19647,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							privateIpAttributeMap["network_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							privateIpAttributeMap["network_choice"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpNetworkChoiceModelAttributeMap)
 						}
 
@@ -19644,6 +19698,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							privateIpAttributeMap["private_ip_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							privateIpAttributeMap["private_ip_choice"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpPrivateIpChoiceModelAttributeMap)
 						}
 
@@ -19772,6 +19827,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -19784,11 +19840,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							privateIpAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateIpAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSiteLocatorModelAttributeMap)
 						}
@@ -19885,6 +19940,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -19897,11 +19953,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							privateIpAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateIpAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateIpSnatPoolModelAttributeMap)
 						}
@@ -20023,6 +20078,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							privateNameAttributeMap["network_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							privateNameAttributeMap["network_choice"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameNetworkChoiceModelAttributeMap)
 						}
 
@@ -20154,6 +20210,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 								originPoolSiteLocatorModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSiteLocatorModel.Choice = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSiteLocatorChoiceModelAttributeMap)
 							}
 
@@ -20166,11 +20223,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							privateNameAttributeMap["site_locator"] = originPoolSiteLocatorModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateNameAttributeMap["site_locator"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSiteLocatorModelAttributeMap)
 						}
@@ -20267,6 +20323,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 								originPoolSnatPoolCfgModel.SnatPoolChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								originPoolSnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSnatPoolSnatPoolChoiceModelAttributeMap)
 							}
 
@@ -20279,11 +20336,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							privateNameAttributeMap["snat_pool"] = originPoolSnatPoolCfgModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							privateNameAttributeMap["snat_pool"] = types.ObjectNull(OriginPoolOriginServersChoicePrivateNameSnatPoolModelAttributeMap)
 						}
@@ -20346,6 +20402,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							publicIpAttributeMap["public_ip_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							publicIpAttributeMap["public_ip_choice"] = types.ObjectNull(OriginPoolOriginServersChoicePublicIpPublicIpChoiceModelAttributeMap)
 						}
 
@@ -20443,11 +20500,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							vnPrivateIpAttributeMap["virtual_network"] = objectRefTypeModelModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							vnPrivateIpAttributeMap["virtual_network"] = types.ObjectNull(OriginPoolOriginServersChoiceVnPrivateIpVirtualNetworkModelAttributeMap)
 						}
@@ -20499,6 +20555,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							vnPrivateIpAttributeMap["virtual_network_ip_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							vnPrivateIpAttributeMap["virtual_network_ip_choice"] = types.ObjectNull(OriginPoolOriginServersChoiceVnPrivateIpVirtualNetworkIpChoiceModelAttributeMap)
 						}
 
@@ -20572,11 +20629,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 							vnPrivateNameAttributeMap["private_network"] = objectRefTypeModelModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							vnPrivateNameAttributeMap["private_network"] = types.ObjectNull(OriginPoolOriginServersChoiceVnPrivateNamePrivateNetworkModelAttributeMap)
 						}
@@ -20608,6 +20664,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 				originPoolOriginServerTypeModel.Choice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				originPoolOriginServerTypeModel.Choice = types.ObjectNull(OriginPoolOriginServersChoiceModelAttributeMap)
 			}
 
@@ -20620,9 +20677,6 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 					filteredMap[k] = v
 				}
 				delete(filteredMap, "ves.io/config-propagation-destination")
-				delete(filteredMap, "ves.io/app_type")
-				delete(filteredMap, "ves.io/api-scope")
-				delete(filteredMap, "ves.io/provider")
 				if len(filteredMap) > 0 {
 					labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 					response.Diagnostics.Append(labelsDiags...)
@@ -20716,6 +20770,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.PortChoice = types.ObjectNull(OriginPoolPortChoiceModelAttributeMap)
 	}
 
@@ -20805,6 +20860,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 					useTlsAttributeMap["max_session_keys_type_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					useTlsAttributeMap["max_session_keys_type_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsMaxSessionKeysTypeModelAttributeMap)
 				}
 
@@ -20948,6 +21004,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 										originPoolTlsCertTypeModel.OcspStaplingChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										originPoolTlsCertTypeModel.OcspStaplingChoice = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesOcspStaplingChoiceModelAttributeMap)
 									}
 
@@ -20989,12 +21046,8 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -21034,11 +21087,23 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("use_mtls").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -21077,7 +21142,19 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 											originPoolSecretTypeModel.SecretInfoChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
-											originPoolSecretTypeModel.SecretInfoChoice = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+											// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+											// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+											// user originally configured and Terraform does not detect a false drift.
+											{
+												savedSecretInfoChoicePath := path.Root("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("use_mtls").AtName("tls_certificates").AtListIndex(i).AtName("private_key").AtName("secret_info_choice")
+												var savedSecretInfoChoice types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+													originPoolSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+												} else {
+													originPoolSecretTypeModel.SecretInfoChoice = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeySecretInfoOneofModelAttributeMap)
+												}
+											}
 										}
 
 										// This field needs to be converted to a types.ObjectValue before assignment.
@@ -21089,13 +21166,21 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 										originPoolTlsCertTypeModel.PrivateKey = originPoolSecretTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-										// The target is a types.Object, so we use types.ObjectNull.
-										originPoolTlsCertTypeModel.PrivateKey = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeyModelAttributeMap)
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
+										// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+										{
+											savedPointerObjectPath := path.Root("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("use_mtls").AtName("tls_certificates").AtListIndex(i).AtName("private_key")
+											var savedPointerObject types.Object
+											stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+											if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+												originPoolTlsCertTypeModel.PrivateKey = savedPointerObject
+											} else {
+												originPoolTlsCertTypeModel.PrivateKey = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeyModelAttributeMap)
+											}
+										}
 									}
 
 									tlsCertificatesElements = append(tlsCertificatesElements, originPoolTlsCertTypeModel)
@@ -21189,6 +21274,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 					useTlsAttributeMap["mtls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					useTlsAttributeMap["mtls_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 				}
 
@@ -21303,6 +21389,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 								useServerVerificationAttributeMap["trusted_ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useServerVerificationAttributeMap["trusted_ca_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsServerValidationChoiceUseServerVerificationTrustedCaChoiceModelAttributeMap)
 							}
 
@@ -21342,6 +21429,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 					useTlsAttributeMap["server_validation_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					useTlsAttributeMap["server_validation_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsServerValidationChoiceModelAttributeMap)
 				}
 
@@ -21399,6 +21487,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 					useTlsAttributeMap["sni_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					useTlsAttributeMap["sni_choice"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsSniChoiceModelAttributeMap)
 				}
 
@@ -21530,6 +21619,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 						originPoolTlsConfigModel.Choice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						originPoolTlsConfigModel.Choice = types.ObjectNull(OriginPoolTlsChoiceUseTlsTlsConfigChoiceModelAttributeMap)
 					}
 
@@ -21542,11 +21632,10 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 					useTlsAttributeMap["tls_config"] = originPoolTlsConfigModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					useTlsAttributeMap["tls_config"] = types.ObjectNull(OriginPoolTlsChoiceUseTlsTlsConfigModelAttributeMap)
 				}
@@ -21581,6 +21670,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.TlsChoice = types.ObjectNull(OriginPoolTlsChoiceModelAttributeMap)
 	}
 
@@ -21633,6 +21723,7 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 			originPoolUpstreamConnPoolReuseTypeModel.MapDownstreamToUpstreamConnPoolTypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			originPoolUpstreamConnPoolReuseTypeModel.MapDownstreamToUpstreamConnPoolTypeChoice = types.ObjectNull(OriginPoolUpstreamConnPoolReuseTypeMapDownstreamToUpstreamConnPoolTypeModelAttributeMap)
 		}
 
@@ -21675,9 +21766,6 @@ func (r *ResourceF5XCOriginPool) Update(ctx context.Context, request resource.Up
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for TlsChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.TlsChoice = utils.ResolveUnknowns(planTlsChoice, data.TlsChoice)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -21725,8 +21813,22 @@ func (r *ResourceF5XCOriginPool) Delete(ctx context.Context, request resource.De
 		// and re-pointing the parent to another object in the same apply). Reactively
 		// detach it from any referring parents Terraform manages, then retry.
 		tflog.Info(ctx, fmt.Sprintf("[hook] origin_pool delete hit 409, attempting reactive unbind: %s", err))
-		if unbindErr := hook.OriginPoolUnbindReferencingObjects(ctx, r.client, data.Namespace.ValueString(), data.Name.ValueString(), err.Error()); unbindErr != nil {
+		unbindChanged, unbindErr := hook.OriginPoolUnbindReferencingObjects(ctx, r.client, data.Namespace.ValueString(), data.Name.ValueString(), err.Error())
+		if len(unbindChanged) > 0 {
+			response.Diagnostics.AddWarning("Load balancers changed before delete", hook.OriginPoolUnbindWarning(data.Namespace.ValueString(), data.Name.ValueString(), unbindChanged))
+		}
+		if unbindErr != nil {
 			tflog.Warn(ctx, fmt.Sprintf("[hook] origin_pool reactive unbind failed: %s", unbindErr))
+			if hook.IsOriginPoolUnbindNotAllowed(unbindErr) {
+				// No load balancer was changed, so a retry cannot clear the 409. unbindErr
+				// names each load balancer once; the raw 409 lists them twice.
+				tflog.Debug(ctx, fmt.Sprintf("[hook] origin_pool delete 409: %s", err))
+				response.Diagnostics.AddError(
+					"Client Error",
+					fmt.Sprintf("Unable to delete origin_pool (HTTP 409): %s", unbindErr),
+				)
+				return
+			}
 		}
 		// Retry immediately: the unbind above (when it applies) removes the reference
 		// that caused the conflict, so there is nothing to gain from sleeping first.
@@ -21737,7 +21839,7 @@ func (r *ResourceF5XCOriginPool) Delete(ctx context.Context, request resource.De
 	}
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

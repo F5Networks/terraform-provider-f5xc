@@ -14,12 +14,12 @@
 page_title: "f5xc_dns_lb_pool Data Source - F5 XC Distributed Cloud"
 subcategory: "DNS & Edge Services"
 description: |-
-  DNS Load Balancer Pool  object is used for configuring DNS Load Balancer Pool
+  Use this data source to get information about an existing dns_lb_pool object.
 ---
 
 # f5xc_dns_lb_pool (Data Source)
 
-DNS Load Balancer Pool  object is used for configuring DNS Load Balancer Pool
+Use this data source to get information about an existing dns_lb_pool object.
 
 ## Example Usage
 

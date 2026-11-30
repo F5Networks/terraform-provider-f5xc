@@ -336,8 +336,8 @@ func (d *DataSourceF5XCCloudCredentials) Metadata(ctx context.Context, request d
 func (r *DataSourceF5XCCloudCredentials) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Cloud Credentials object is used to give user cloud credentials to public cloud like<br>AWS, Azure and GCP. These credentials can then be used by different features in volterra<br>to perform cloud API(s) on users behalf.",
-		Description:         "Cloud Credentials object is used to give user cloud credentials to public cloud like AWS, Azure and GCP. These credentials can then be used by different features in volterra to perform cloud API(s) on users behalf.",
+		MarkdownDescription: "Use this data source to get information about an existing cloud_credentials object.",
+		Description:         "Use this data source to get information about an existing cloud_credentials object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -1067,12 +1067,8 @@ func (d *DataSourceF5XCCloudCredentials) Read(ctx context.Context, request datas
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CloudCredentialsCloudAwsSecretKeySecretKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -1256,12 +1252,8 @@ func (d *DataSourceF5XCCloudCredentials) Read(ctx context.Context, request datas
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CloudCredentialsCloudAzureClientSecretClientSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -1469,12 +1461,8 @@ func (d *DataSourceF5XCCloudCredentials) Read(ctx context.Context, request datas
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CloudCredentialsCloudAzurePfxCertificatePasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -1666,12 +1654,8 @@ func (d *DataSourceF5XCCloudCredentials) Read(ctx context.Context, request datas
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CloudCredentialsCloudGcpCredFileCredentialFileSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)

@@ -14,12 +14,12 @@
 page_title: "f5xc_global_log_receiver Data Source - F5 XC Distributed Cloud"
 subcategory: "Observability & Logging"
 description: |-
-  Global Log Receiver is used to specify a receiver (s3 bucket, etc.) for periodic streaming of access logs
+  Use this data source to get information about an existing global_log_receiver object.
 ---
 
 # f5xc_global_log_receiver (Data Source)
 
-Global Log Receiver is used to specify a receiver (s3 bucket, etc.) for periodic streaming of access logs
+Use this data source to get information about an existing global_log_receiver object.
 
 ## Example Usage
 

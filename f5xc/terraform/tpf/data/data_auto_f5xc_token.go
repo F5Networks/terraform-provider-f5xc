@@ -58,8 +58,8 @@ func (d *DataSourceF5XCToken) Metadata(ctx context.Context, request datasource.M
 func (r *DataSourceF5XCToken) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "token object is used to manage site admission. User must generate token before provisioning and pass this<br>token to site during it's registration. Invalid tokens are refused and site with invalid token won't be able<br>to join F5XC network.<br>Single token can be used to register multiple sites.",
-		Description:         "token object is used to manage site admission. User must generate token before provisioning and pass this token to site during it's registration. Invalid tokens are refused and site with invalid token won't be able to join F5XC network. Single token can be used to register multiple sites.",
+		MarkdownDescription: "Use this data source to get information about an existing token object.",
+		Description:         "Use this data source to get information about an existing token object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -239,11 +239,20 @@ func (d *DataSourceF5XCToken) Read(ctx context.Context, request datasource.ReadR
 	data.Uid = types.StringValue(systemMetaData.GetUid())
 
 	// data SpecToModelRoot StringField --> Content
-	if specData.GetContent() != "" {
-		data.Content = types.StringValue(specData.GetContent())
-	} else {
-		// Empty string, set to null to avoid "inconsistent result after apply" errors
-		data.Content = types.StringNull()
+	// State Healing: API returns "" for this field — preserve prior state value instead of converting to null.
+	{
+		apiValContent := specData.GetContent()
+		if apiValContent != "" {
+			data.Content = types.StringValue(apiValContent)
+		} else {
+			var priorValContent types.String
+			priorDiagsContent := request.Config.GetAttribute(ctx, path.Root("content"), &priorValContent)
+			if !priorDiagsContent.HasError() && !priorValContent.IsNull() && !priorValContent.IsUnknown() {
+				data.Content = priorValContent
+			} else {
+				data.Content = types.StringNull()
+			}
+		}
 	}
 
 	// data SpecToModelRoot StringField --> SiteName
@@ -254,8 +263,8 @@ func (d *DataSourceF5XCToken) Read(ctx context.Context, request datasource.ReadR
 			data.SiteName = types.StringValue(apiValSiteName)
 		} else {
 			var priorValSiteName types.String
-			response.Diagnostics.Append(request.Config.GetAttribute(ctx, path.Root("site_name"), &priorValSiteName)...)
-			if !priorValSiteName.IsNull() && !priorValSiteName.IsUnknown() {
+			priorDiagsSiteName := request.Config.GetAttribute(ctx, path.Root("site_name"), &priorValSiteName)
+			if !priorDiagsSiteName.HasError() && !priorValSiteName.IsNull() && !priorValSiteName.IsUnknown() {
 				data.SiteName = priorValSiteName
 			} else {
 				data.SiteName = types.StringNull()

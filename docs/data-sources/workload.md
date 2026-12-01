@@ -14,12 +14,12 @@
 page_title: "f5xc_workload Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  Workload is used to configure and deploy a workload in Virtual Kubernetes. A workload can be<br>either a service or stateful service or a batch job. Services and jobs can be deployed on<br>regional edges or customer sites. Services can be exposed in-cluster or by L7 or L4<br>load balancer on Internet or on sites using an advertise policy.
+  Use this data source to get information about an existing workload object.
 ---
 
 # f5xc_workload (Data Source)
 
-Workload is used to configure and deploy a workload in Virtual Kubernetes. A workload can be<br>either a service or stateful service or a batch job. Services and jobs can be deployed on<br>regional edges or customer sites. Services can be exposed in-cluster or by L7 or L4<br>load balancer on Internet or on sites using an advertise policy.
+Use this data source to get information about an existing workload object.
 
 ## Example Usage
 

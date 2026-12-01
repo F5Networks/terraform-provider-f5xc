@@ -14,12 +14,12 @@
 page_title: "f5xc_bgp_asn_set Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  An unordered set of RFC 6793 defined 4-byte AS numbers that can be used to create whitelists or blacklists for use in network policy or service policy. The<br>source or destination public IP address from the input packet/message is used as the key to lookup a GeoIP database in order to determine the origin ASN for<br>the IP address.
+  Use this data source to get information about an existing bgp_asn_set object.
 ---
 
 # f5xc_bgp_asn_set (Data Source)
 
-An unordered set of RFC 6793 defined 4-byte AS numbers that can be used to create whitelists or blacklists for use in network policy or service policy. The<br>source or destination public IP address from the input packet/message is used as the key to lookup a GeoIP database in order to determine the origin ASN for<br>the IP address.
+Use this data source to get information about an existing bgp_asn_set object.
 
 ## Example Usage
 

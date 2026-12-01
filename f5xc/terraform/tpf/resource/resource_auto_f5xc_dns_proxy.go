@@ -4508,7 +4508,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -4574,8 +4574,8 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -4623,8 +4623,8 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -4699,6 +4699,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 			dnsProxyDNSCacheProfileModel.CacheProfileChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsProxyDNSCacheProfileModel.CacheProfileChoice = types.ObjectNull(DnsProxyCacheProfileCacheProfileChoiceModelAttributeMap)
 		}
 
@@ -4765,6 +4766,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 			dnsProxyDNSDDoSProfileModel.DdosMitigationChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsProxyDNSDDoSProfileModel.DdosMitigationChoice = types.ObjectNull(DnsProxyDdosProfileDdosMitigationChoiceModelAttributeMap)
 		}
 
@@ -4882,6 +4884,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 			dnsProxyLBAlgorithmTypeModel.LbAlgorithmChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsProxyLBAlgorithmTypeModel.LbAlgorithmChoice = types.ObjectNull(DnsProxyLbAlgorithmLbAlgorithmChoiceModelAttributeMap)
 		}
 
@@ -5080,6 +5083,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 						dnsProxyHealthCheckTypeModel.Choice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						dnsProxyHealthCheckTypeModel.Choice = types.ObjectNull(DnsProxyOriginServersHealthChecksHealthCheckChoiceModelAttributeMap)
 					}
 
@@ -5122,11 +5126,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 			dnsProxyOriginServersModel.HealthChecks = dnsProxyHealthChecksModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			dnsProxyOriginServersModel.HealthChecks = types.ObjectNull(DnsProxyOriginServersHealthChecksModelAttributeMap)
 		}
@@ -5213,6 +5216,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 								k8sServiceAttributeMap["network_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								k8sServiceAttributeMap["network_choice"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceNetworkChoiceModelAttributeMap)
 							}
 
@@ -5269,6 +5273,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 								k8sServiceAttributeMap["service_info_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								k8sServiceAttributeMap["service_info_choice"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceServiceInfoModelAttributeMap)
 							}
 
@@ -5397,6 +5402,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 									dnsProxySiteLocatorModel.Choice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									dnsProxySiteLocatorModel.Choice = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSiteLocatorChoiceModelAttributeMap)
 								}
 
@@ -5409,11 +5415,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 								k8sServiceAttributeMap["site_locator"] = dnsProxySiteLocatorModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								k8sServiceAttributeMap["site_locator"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSiteLocatorModelAttributeMap)
 							}
@@ -5510,6 +5515,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 									dnsProxySnatPoolCfgModel.SnatPoolChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									dnsProxySnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSnatPoolSnatPoolChoiceModelAttributeMap)
 								}
 
@@ -5522,11 +5528,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 								k8sServiceAttributeMap["snat_pool"] = dnsProxySnatPoolCfgModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								k8sServiceAttributeMap["snat_pool"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSnatPoolModelAttributeMap)
 							}
@@ -5599,6 +5604,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 								publicIpAttributeMap["public_ip_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								publicIpAttributeMap["public_ip_choice"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoicePublicIpPublicIpChoiceModelAttributeMap)
 							}
 
@@ -5661,6 +5667,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 					dnsProxyOriginServerTypeModel.Choice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsProxyOriginServerTypeModel.Choice = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceModelAttributeMap)
 				}
 
@@ -5770,6 +5777,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 					dnsProxyOriginServerTypeModel.ProximityChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsProxyOriginServerTypeModel.ProximityChoice = types.ObjectNull(DnsProxyOriginServersOriginServersProximityChoiceModelAttributeMap)
 				}
 
@@ -5975,11 +5983,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 											siteAttributeMap["site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											siteAttributeMap["site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceSiteSiteModelAttributeMap)
 										}
@@ -6062,11 +6069,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 											siteSegmentAttributeMap["segment"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											siteSegmentAttributeMap["segment"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceSiteSegmentSegmentModelAttributeMap)
 										}
@@ -6112,11 +6118,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 											siteSegmentAttributeMap["site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											siteSegmentAttributeMap["site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceSiteSegmentSiteModelAttributeMap)
 										}
@@ -6187,6 +6192,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 											virtualNetworkAttributeMap["v6_vip_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											virtualNetworkAttributeMap["v6_vip_choice"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualNetworkV6VipChoiceModelAttributeMap)
 										}
 
@@ -6235,6 +6241,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 											virtualNetworkAttributeMap["vip_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											virtualNetworkAttributeMap["vip_choice"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualNetworkVipChoiceModelAttributeMap)
 										}
 
@@ -6279,11 +6286,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 											virtualNetworkAttributeMap["virtual_network"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualNetworkAttributeMap["virtual_network"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualNetworkVirtualNetworkModelAttributeMap)
 										}
@@ -6366,11 +6372,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 											virtualSiteAttributeMap["virtual_site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualSiteAttributeMap["virtual_site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualSiteVirtualSiteModelAttributeMap)
 										}
@@ -6453,11 +6458,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 											virtualSiteSegmentAttributeMap["segment"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualSiteSegmentAttributeMap["segment"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualSiteSegmentSegmentModelAttributeMap)
 										}
@@ -6503,11 +6507,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 											virtualSiteSegmentAttributeMap["virtual_site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualSiteSegmentAttributeMap["virtual_site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualSiteSegmentVirtualSiteModelAttributeMap)
 										}
@@ -6650,6 +6653,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 											vk8sServiceAttributeMap["choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											vk8sServiceAttributeMap["choice"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVk8SServiceChoiceModelAttributeMap)
 										}
 
@@ -6680,6 +6684,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 								dnsProxyWhereTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dnsProxyWhereTypeModel.Choice = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceModelAttributeMap)
 							}
 
@@ -6738,6 +6743,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 								dnsProxyWhereTypeModel.PortChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dnsProxyWhereTypeModel.PortChoice = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWherePortChoiceModelAttributeMap)
 							}
 
@@ -6821,11 +6827,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 						advertiseDualstackOnPublicAttributeMap["public_ip"] = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						advertiseDualstackOnPublicAttributeMap["public_ip"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseDualstackOnPublicPublicIpModelAttributeMap)
 					}
@@ -6892,11 +6897,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 						advertiseOnPublicAttributeMap["public_ip"] = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						advertiseOnPublicAttributeMap["public_ip"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseOnPublicPublicIpModelAttributeMap)
 					}
@@ -6990,11 +6994,10 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 						advertiseV6OnPublicAttributeMap["public_ip"] = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						advertiseV6OnPublicAttributeMap["public_ip"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseV6OnPublicPublicIpModelAttributeMap)
 					}
@@ -7035,6 +7038,7 @@ func (r *ResourceF5XCDnsProxy) Create(ctx context.Context, request resource.Crea
 			dnsProxyProxyAdvertisementTypeModel.AdvertiseChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsProxyProxyAdvertisementTypeModel.AdvertiseChoice = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceModelAttributeMap)
 		}
 
@@ -7169,20 +7173,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -7360,6 +7351,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 			dnsProxyDNSDDoSProfileModel.DdosMitigationChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsProxyDNSDDoSProfileModel.DdosMitigationChoice = types.ObjectNull(DnsProxyDdosProfileDdosMitigationChoiceModelAttributeMap)
 		}
 
@@ -7677,6 +7669,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 						dnsProxyHealthCheckTypeModel.Choice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						dnsProxyHealthCheckTypeModel.Choice = types.ObjectNull(DnsProxyOriginServersHealthChecksHealthCheckChoiceModelAttributeMap)
 					}
 
@@ -7719,11 +7712,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 			dnsProxyOriginServersModel.HealthChecks = dnsProxyHealthChecksModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			dnsProxyOriginServersModel.HealthChecks = types.ObjectNull(DnsProxyOriginServersHealthChecksModelAttributeMap)
 		}
@@ -7870,6 +7862,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 								k8sServiceAttributeMap["service_info_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								k8sServiceAttributeMap["service_info_choice"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceServiceInfoModelAttributeMap)
 							}
 
@@ -7998,6 +7991,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 									dnsProxySiteLocatorModel.Choice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									dnsProxySiteLocatorModel.Choice = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSiteLocatorChoiceModelAttributeMap)
 								}
 
@@ -8010,11 +8004,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 								k8sServiceAttributeMap["site_locator"] = dnsProxySiteLocatorModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								k8sServiceAttributeMap["site_locator"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSiteLocatorModelAttributeMap)
 							}
@@ -8111,6 +8104,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 									dnsProxySnatPoolCfgModel.SnatPoolChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									dnsProxySnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSnatPoolSnatPoolChoiceModelAttributeMap)
 								}
 
@@ -8123,11 +8117,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 								k8sServiceAttributeMap["snat_pool"] = dnsProxySnatPoolCfgModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								k8sServiceAttributeMap["snat_pool"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSnatPoolModelAttributeMap)
 							}
@@ -8200,6 +8193,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 								publicIpAttributeMap["public_ip_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								publicIpAttributeMap["public_ip_choice"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoicePublicIpPublicIpChoiceModelAttributeMap)
 							}
 
@@ -8262,6 +8256,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 					dnsProxyOriginServerTypeModel.Choice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsProxyOriginServerTypeModel.Choice = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceModelAttributeMap)
 				}
 
@@ -8371,6 +8366,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 					dnsProxyOriginServerTypeModel.ProximityChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsProxyOriginServerTypeModel.ProximityChoice = types.ObjectNull(DnsProxyOriginServersOriginServersProximityChoiceModelAttributeMap)
 				}
 
@@ -8576,11 +8572,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 											siteAttributeMap["site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											siteAttributeMap["site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceSiteSiteModelAttributeMap)
 										}
@@ -8663,11 +8658,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 											siteSegmentAttributeMap["segment"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											siteSegmentAttributeMap["segment"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceSiteSegmentSegmentModelAttributeMap)
 										}
@@ -8713,11 +8707,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 											siteSegmentAttributeMap["site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											siteSegmentAttributeMap["site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceSiteSegmentSiteModelAttributeMap)
 										}
@@ -8788,6 +8781,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 											virtualNetworkAttributeMap["v6_vip_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											virtualNetworkAttributeMap["v6_vip_choice"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualNetworkV6VipChoiceModelAttributeMap)
 										}
 
@@ -8836,6 +8830,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 											virtualNetworkAttributeMap["vip_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											virtualNetworkAttributeMap["vip_choice"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualNetworkVipChoiceModelAttributeMap)
 										}
 
@@ -8880,11 +8875,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 											virtualNetworkAttributeMap["virtual_network"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualNetworkAttributeMap["virtual_network"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualNetworkVirtualNetworkModelAttributeMap)
 										}
@@ -8967,11 +8961,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 											virtualSiteAttributeMap["virtual_site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualSiteAttributeMap["virtual_site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualSiteVirtualSiteModelAttributeMap)
 										}
@@ -9054,11 +9047,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 											virtualSiteSegmentAttributeMap["segment"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualSiteSegmentAttributeMap["segment"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualSiteSegmentSegmentModelAttributeMap)
 										}
@@ -9104,11 +9096,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 											virtualSiteSegmentAttributeMap["virtual_site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualSiteSegmentAttributeMap["virtual_site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualSiteSegmentVirtualSiteModelAttributeMap)
 										}
@@ -9251,6 +9242,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 											vk8sServiceAttributeMap["choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											vk8sServiceAttributeMap["choice"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVk8SServiceChoiceModelAttributeMap)
 										}
 
@@ -9281,6 +9273,7 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 								dnsProxyWhereTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dnsProxyWhereTypeModel.Choice = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceModelAttributeMap)
 							}
 
@@ -9426,11 +9419,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 						advertiseDualstackOnPublicAttributeMap["public_ip"] = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						advertiseDualstackOnPublicAttributeMap["public_ip"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseDualstackOnPublicPublicIpModelAttributeMap)
 					}
@@ -9497,11 +9489,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 						advertiseOnPublicAttributeMap["public_ip"] = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						advertiseOnPublicAttributeMap["public_ip"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseOnPublicPublicIpModelAttributeMap)
 					}
@@ -9595,11 +9586,10 @@ func (r *ResourceF5XCDnsProxy) Read(ctx context.Context, request resource.ReadRe
 						advertiseV6OnPublicAttributeMap["public_ip"] = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						advertiseV6OnPublicAttributeMap["public_ip"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseV6OnPublicPublicIpModelAttributeMap)
 					}
@@ -11264,7 +11254,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -11327,8 +11317,8 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -11376,8 +11366,8 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -11452,6 +11442,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 			dnsProxyDNSCacheProfileModel.CacheProfileChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsProxyDNSCacheProfileModel.CacheProfileChoice = types.ObjectNull(DnsProxyCacheProfileCacheProfileChoiceModelAttributeMap)
 		}
 
@@ -11518,6 +11509,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 			dnsProxyDNSDDoSProfileModel.DdosMitigationChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsProxyDNSDDoSProfileModel.DdosMitigationChoice = types.ObjectNull(DnsProxyDdosProfileDdosMitigationChoiceModelAttributeMap)
 		}
 
@@ -11635,6 +11627,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 			dnsProxyLBAlgorithmTypeModel.LbAlgorithmChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsProxyLBAlgorithmTypeModel.LbAlgorithmChoice = types.ObjectNull(DnsProxyLbAlgorithmLbAlgorithmChoiceModelAttributeMap)
 		}
 
@@ -11833,6 +11826,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 						dnsProxyHealthCheckTypeModel.Choice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						dnsProxyHealthCheckTypeModel.Choice = types.ObjectNull(DnsProxyOriginServersHealthChecksHealthCheckChoiceModelAttributeMap)
 					}
 
@@ -11875,11 +11869,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 			dnsProxyOriginServersModel.HealthChecks = dnsProxyHealthChecksModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-			// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-			// here because the API may always return a non-nil struct (with REDACTED values) for this
-			// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			dnsProxyOriginServersModel.HealthChecks = types.ObjectNull(DnsProxyOriginServersHealthChecksModelAttributeMap)
 		}
@@ -11966,6 +11959,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 								k8sServiceAttributeMap["network_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								k8sServiceAttributeMap["network_choice"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceNetworkChoiceModelAttributeMap)
 							}
 
@@ -12022,6 +12016,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 								k8sServiceAttributeMap["service_info_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								k8sServiceAttributeMap["service_info_choice"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceServiceInfoModelAttributeMap)
 							}
 
@@ -12150,6 +12145,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 									dnsProxySiteLocatorModel.Choice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									dnsProxySiteLocatorModel.Choice = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSiteLocatorChoiceModelAttributeMap)
 								}
 
@@ -12162,11 +12158,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 								k8sServiceAttributeMap["site_locator"] = dnsProxySiteLocatorModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-								// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-								// here because the API may always return a non-nil struct (with REDACTED values) for this
-								// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								k8sServiceAttributeMap["site_locator"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSiteLocatorModelAttributeMap)
 							}
@@ -12263,6 +12258,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 									dnsProxySnatPoolCfgModel.SnatPoolChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									dnsProxySnatPoolCfgModel.SnatPoolChoice = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSnatPoolSnatPoolChoiceModelAttributeMap)
 								}
 
@@ -12275,11 +12271,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 								k8sServiceAttributeMap["snat_pool"] = dnsProxySnatPoolCfgModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								k8sServiceAttributeMap["snat_pool"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceK8SServiceSnatPoolModelAttributeMap)
 							}
@@ -12352,6 +12347,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 								publicIpAttributeMap["public_ip_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								publicIpAttributeMap["public_ip_choice"] = types.ObjectNull(DnsProxyOriginServersOriginServersChoicePublicIpPublicIpChoiceModelAttributeMap)
 							}
 
@@ -12414,6 +12410,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 					dnsProxyOriginServerTypeModel.Choice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsProxyOriginServerTypeModel.Choice = types.ObjectNull(DnsProxyOriginServersOriginServersChoiceModelAttributeMap)
 				}
 
@@ -12523,6 +12520,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 					dnsProxyOriginServerTypeModel.ProximityChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsProxyOriginServerTypeModel.ProximityChoice = types.ObjectNull(DnsProxyOriginServersOriginServersProximityChoiceModelAttributeMap)
 				}
 
@@ -12728,11 +12726,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 											siteAttributeMap["site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											siteAttributeMap["site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceSiteSiteModelAttributeMap)
 										}
@@ -12815,11 +12812,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 											siteSegmentAttributeMap["segment"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											siteSegmentAttributeMap["segment"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceSiteSegmentSegmentModelAttributeMap)
 										}
@@ -12865,11 +12861,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 											siteSegmentAttributeMap["site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											siteSegmentAttributeMap["site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceSiteSegmentSiteModelAttributeMap)
 										}
@@ -12940,6 +12935,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 											virtualNetworkAttributeMap["v6_vip_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											virtualNetworkAttributeMap["v6_vip_choice"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualNetworkV6VipChoiceModelAttributeMap)
 										}
 
@@ -12988,6 +12984,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 											virtualNetworkAttributeMap["vip_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											virtualNetworkAttributeMap["vip_choice"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualNetworkVipChoiceModelAttributeMap)
 										}
 
@@ -13032,11 +13029,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 											virtualNetworkAttributeMap["virtual_network"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualNetworkAttributeMap["virtual_network"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualNetworkVirtualNetworkModelAttributeMap)
 										}
@@ -13119,11 +13115,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 											virtualSiteAttributeMap["virtual_site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualSiteAttributeMap["virtual_site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualSiteVirtualSiteModelAttributeMap)
 										}
@@ -13206,11 +13201,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 											virtualSiteSegmentAttributeMap["segment"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualSiteSegmentAttributeMap["segment"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualSiteSegmentSegmentModelAttributeMap)
 										}
@@ -13256,11 +13250,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 											virtualSiteSegmentAttributeMap["virtual_site"] = objectRefTypeModelModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-											// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-											// here because the API may always return a non-nil struct (with REDACTED values) for this
-											// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											virtualSiteSegmentAttributeMap["virtual_site"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVirtualSiteSegmentVirtualSiteModelAttributeMap)
 										}
@@ -13403,6 +13396,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 											vk8sServiceAttributeMap["choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											vk8sServiceAttributeMap["choice"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceVk8SServiceChoiceModelAttributeMap)
 										}
 
@@ -13433,6 +13427,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 								dnsProxyWhereTypeModel.Choice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dnsProxyWhereTypeModel.Choice = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWhereChoiceModelAttributeMap)
 							}
 
@@ -13491,6 +13486,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 								dnsProxyWhereTypeModel.PortChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dnsProxyWhereTypeModel.PortChoice = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseCustomAdvertiseWherePortChoiceModelAttributeMap)
 							}
 
@@ -13574,11 +13570,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 						advertiseDualstackOnPublicAttributeMap["public_ip"] = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						advertiseDualstackOnPublicAttributeMap["public_ip"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseDualstackOnPublicPublicIpModelAttributeMap)
 					}
@@ -13645,11 +13640,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 						advertiseOnPublicAttributeMap["public_ip"] = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						advertiseOnPublicAttributeMap["public_ip"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseOnPublicPublicIpModelAttributeMap)
 					}
@@ -13743,11 +13737,10 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 						advertiseV6OnPublicAttributeMap["public_ip"] = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						advertiseV6OnPublicAttributeMap["public_ip"] = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceAdvertiseV6OnPublicPublicIpModelAttributeMap)
 					}
@@ -13788,6 +13781,7 @@ func (r *ResourceF5XCDnsProxy) Update(ctx context.Context, request resource.Upda
 			dnsProxyProxyAdvertisementTypeModel.AdvertiseChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsProxyProxyAdvertisementTypeModel.AdvertiseChoice = types.ObjectNull(DnsProxyProxyAdvertisementAdvertiseChoiceModelAttributeMap)
 		}
 
@@ -13888,7 +13882,7 @@ func (r *ResourceF5XCDnsProxy) Delete(ctx context.Context, request resource.Dele
 	err = r.client.DeleteObject(ctx, ves_io_schema_dns_proxy.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

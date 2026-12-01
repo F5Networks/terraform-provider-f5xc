@@ -1527,7 +1527,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Create(ctx context.Context, request resour
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -1593,8 +1593,8 @@ func (r *ResourceF5XCDnsLoadBalancer) Create(ctx context.Context, request resour
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -1642,8 +1642,8 @@ func (r *ResourceF5XCDnsLoadBalancer) Create(ctx context.Context, request resour
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -1867,6 +1867,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Create(ctx context.Context, request resour
 			dnsLoadBalancerRespCacheModel.ResponseCacheParametersChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsLoadBalancerRespCacheModel.ResponseCacheParametersChoice = types.ObjectNull(DnsLoadBalancerResponseCacheResponseCacheParametersChoiceModelAttributeMap)
 		}
 
@@ -1970,6 +1971,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Create(ctx context.Context, request resour
 					dnsLoadBalancerLoadBalancingRuleModel.ActionChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsLoadBalancerLoadBalancingRuleModel.ActionChoice = types.ObjectNull(DnsLoadBalancerRuleListRulesActionChoiceModelAttributeMap)
 				}
 
@@ -2191,9 +2193,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Create(ctx context.Context, request resour
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -2204,9 +2206,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Create(ctx context.Context, request resour
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -2227,9 +2229,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Create(ctx context.Context, request resour
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -2240,9 +2242,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Create(ctx context.Context, request resour
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -2351,6 +2353,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Create(ctx context.Context, request resour
 					dnsLoadBalancerLoadBalancingRuleModel.ClientChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsLoadBalancerLoadBalancingRuleModel.ClientChoice = types.ObjectNull(DnsLoadBalancerRuleListRulesClientChoiceModelAttributeMap)
 				}
 
@@ -2490,20 +2493,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Read(ctx context.Context, request resource
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -2860,6 +2850,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Read(ctx context.Context, request resource
 					dnsLoadBalancerLoadBalancingRuleModel.ActionChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsLoadBalancerLoadBalancingRuleModel.ActionChoice = types.ObjectNull(DnsLoadBalancerRuleListRulesActionChoiceModelAttributeMap)
 				}
 
@@ -3081,9 +3072,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Read(ctx context.Context, request resource
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -3094,9 +3085,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Read(ctx context.Context, request resource
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -3117,9 +3108,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Read(ctx context.Context, request resource
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -3130,9 +3121,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Read(ctx context.Context, request resource
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -3241,6 +3232,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Read(ctx context.Context, request resource
 					dnsLoadBalancerLoadBalancingRuleModel.ClientChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsLoadBalancerLoadBalancingRuleModel.ClientChoice = types.ObjectNull(DnsLoadBalancerRuleListRulesClientChoiceModelAttributeMap)
 				}
 
@@ -3834,7 +3826,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Update(ctx context.Context, request resour
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -3897,8 +3889,8 @@ func (r *ResourceF5XCDnsLoadBalancer) Update(ctx context.Context, request resour
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -3946,8 +3938,8 @@ func (r *ResourceF5XCDnsLoadBalancer) Update(ctx context.Context, request resour
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -4171,6 +4163,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Update(ctx context.Context, request resour
 			dnsLoadBalancerRespCacheModel.ResponseCacheParametersChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsLoadBalancerRespCacheModel.ResponseCacheParametersChoice = types.ObjectNull(DnsLoadBalancerResponseCacheResponseCacheParametersChoiceModelAttributeMap)
 		}
 
@@ -4274,6 +4267,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Update(ctx context.Context, request resour
 					dnsLoadBalancerLoadBalancingRuleModel.ActionChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsLoadBalancerLoadBalancingRuleModel.ActionChoice = types.ObjectNull(DnsLoadBalancerRuleListRulesActionChoiceModelAttributeMap)
 				}
 
@@ -4495,9 +4489,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Update(ctx context.Context, request resour
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -4508,9 +4502,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Update(ctx context.Context, request resour
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -4531,9 +4525,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Update(ctx context.Context, request resour
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -4544,9 +4538,9 @@ func (r *ResourceF5XCDnsLoadBalancer) Update(ctx context.Context, request resour
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rule_list").AtName("rules").AtListIndex(i).AtName("client_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -4655,6 +4649,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Update(ctx context.Context, request resour
 					dnsLoadBalancerLoadBalancingRuleModel.ClientChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dnsLoadBalancerLoadBalancingRuleModel.ClientChoice = types.ObjectNull(DnsLoadBalancerRuleListRulesClientChoiceModelAttributeMap)
 				}
 
@@ -4760,7 +4755,7 @@ func (r *ResourceF5XCDnsLoadBalancer) Delete(ctx context.Context, request resour
 	err = r.client.DeleteObject(ctx, ves_io_schema_dns_load_balancer.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

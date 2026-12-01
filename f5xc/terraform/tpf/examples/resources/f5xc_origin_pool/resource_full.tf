@@ -28,6 +28,10 @@ resource "f5xc_origin_pool" "example" {
           refresh_interval = 300
         }
       }
+      labels = {
+        "env"     = "primary"
+        "version" = "v1"
+      }
     },
     {
       choice = {

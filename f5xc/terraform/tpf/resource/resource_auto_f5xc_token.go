@@ -384,7 +384,7 @@ func (r *ResourceF5XCToken) Create(ctx context.Context, request resource.CreateR
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -450,8 +450,8 @@ func (r *ResourceF5XCToken) Create(ctx context.Context, request resource.CreateR
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -499,8 +499,8 @@ func (r *ResourceF5XCToken) Create(ctx context.Context, request resource.CreateR
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -526,24 +526,40 @@ func (r *ResourceF5XCToken) Create(ctx context.Context, request resource.CreateR
 	data.Uid = types.StringValue(systemMetaData.GetUid())
 
 	// resource SpecToModelRoot StringField --> Content
-	if specData.GetContent() != "" {
-		data.Content = types.StringValue(specData.GetContent())
-	} else {
-		// Empty string, set to null to avoid "inconsistent result after apply" errors
-		data.Content = types.StringNull()
+	// State Healing: preserve prior value when API returns empty or redacted for this field.
+	{
+		apiValContent := specData.GetContent()
+		isRedactedContent := false
+		isRedactedContent = strings.EqualFold(apiValContent, "Redacted") || strings.EqualFold(apiValContent, "[redacted]") || (len(apiValContent) >= 4 && strings.Trim(apiValContent, "*") == "")
+
+		if apiValContent != "" && !isRedactedContent {
+			data.Content = types.StringValue(apiValContent)
+		} else {
+			var priorValContent types.String
+			priorDiagsContent := request.Plan.GetAttribute(ctx, path.Root("content"), &priorValContent)
+			if !priorDiagsContent.HasError() && !priorValContent.IsNull() && !utils.ValueContainsUnknown(priorValContent) {
+				data.Content = priorValContent
+			} else {
+				data.Content = types.StringNull()
+			}
+		}
 	}
 
 	// resource SpecToModelRoot StringField --> SiteName
-	// State Healing (create/update): API returns "" for this field — preserve plan value instead of converting to null.
+	// State Healing: preserve prior value when API returns empty or redacted for this field.
 	{
 		apiValSiteName := specData.GetSiteName()
-		if apiValSiteName != "" {
+		isRedactedSiteName := false
+
+		if apiValSiteName != "" && !isRedactedSiteName {
 			data.SiteName = types.StringValue(apiValSiteName)
 		} else {
 			var priorValSiteName types.String
-			response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("site_name"), &priorValSiteName)...)
-			if !priorValSiteName.IsNull() && !priorValSiteName.IsUnknown() {
+			priorDiagsSiteName := request.Plan.GetAttribute(ctx, path.Root("site_name"), &priorValSiteName)
+			if !priorDiagsSiteName.HasError() && !priorValSiteName.IsNull() && !utils.ValueContainsUnknown(priorValSiteName) {
 				data.SiteName = priorValSiteName
+			} else if !isRedactedSiteName {
+				data.SiteName = types.StringValue("")
 			} else {
 				data.SiteName = types.StringNull()
 			}
@@ -609,7 +625,6 @@ func (r *ResourceF5XCToken) Read(ctx context.Context, request resource.ReadReque
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorContent := data.Content
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_token.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -668,20 +683,7 @@ func (r *ResourceF5XCToken) Read(ctx context.Context, request resource.ReadReque
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -733,24 +735,40 @@ func (r *ResourceF5XCToken) Read(ctx context.Context, request resource.ReadReque
 	data.Uid = types.StringValue(systemMetaData.GetUid())
 
 	// resource SpecToModelRoot StringField --> Content
-	if specData.GetContent() != "" {
-		data.Content = types.StringValue(specData.GetContent())
-	} else {
-		// Empty string, set to null to avoid "inconsistent result after apply" errors
-		data.Content = types.StringNull()
+	// State Healing: preserve prior value when API returns empty or redacted for this field.
+	{
+		apiValContent := specData.GetContent()
+		isRedactedContent := false
+		isRedactedContent = strings.EqualFold(apiValContent, "Redacted") || strings.EqualFold(apiValContent, "[redacted]") || (len(apiValContent) >= 4 && strings.Trim(apiValContent, "*") == "")
+
+		if apiValContent != "" && !isRedactedContent {
+			data.Content = types.StringValue(apiValContent)
+		} else {
+			var priorValContent types.String
+			priorDiagsContent := request.State.GetAttribute(ctx, path.Root("content"), &priorValContent)
+			if !priorDiagsContent.HasError() && !priorValContent.IsNull() && !utils.ValueContainsUnknown(priorValContent) {
+				data.Content = priorValContent
+			} else {
+				data.Content = types.StringNull()
+			}
+		}
 	}
 
 	// resource SpecToModelRoot StringField --> SiteName
-	// State Healing: API returns "" for this field — preserve prior state value instead of converting to null.
+	// State Healing: preserve prior value when API returns empty or redacted for this field.
 	{
 		apiValSiteName := specData.GetSiteName()
-		if apiValSiteName != "" {
+		isRedactedSiteName := false
+
+		if apiValSiteName != "" && !isRedactedSiteName {
 			data.SiteName = types.StringValue(apiValSiteName)
 		} else {
 			var priorValSiteName types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("site_name"), &priorValSiteName)...)
-			if !priorValSiteName.IsNull() && !priorValSiteName.IsUnknown() {
+			priorDiagsSiteName := request.State.GetAttribute(ctx, path.Root("site_name"), &priorValSiteName)
+			if !priorDiagsSiteName.HasError() && !priorValSiteName.IsNull() && !utils.ValueContainsUnknown(priorValSiteName) {
 				data.SiteName = priorValSiteName
+			} else if !isRedactedSiteName {
+				data.SiteName = types.StringValue("")
 			} else {
 				data.SiteName = types.StringNull()
 			}
@@ -772,12 +790,6 @@ func (r *ResourceF5XCToken) Read(ctx context.Context, request resource.ReadReque
 			// Empty string, set to null
 			data.Type = types.ListNull(types.StringType)
 		}
-	}
-
-	// Restore prior state for Content. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorContent.IsNull() && !priorContent.IsUnknown() {
-		data.Content = priorContent
 	}
 
 	if response.Diagnostics.HasError() {
@@ -804,7 +816,6 @@ func (r *ResourceF5XCToken) Update(ctx context.Context, request resource.UpdateR
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planContent := data.Content
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -899,7 +910,7 @@ func (r *ResourceF5XCToken) Update(ctx context.Context, request resource.UpdateR
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -962,8 +973,8 @@ func (r *ResourceF5XCToken) Update(ctx context.Context, request resource.UpdateR
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -1011,8 +1022,8 @@ func (r *ResourceF5XCToken) Update(ctx context.Context, request resource.UpdateR
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -1038,24 +1049,40 @@ func (r *ResourceF5XCToken) Update(ctx context.Context, request resource.UpdateR
 	data.Uid = types.StringValue(systemMetaData.GetUid())
 
 	// resource SpecToModelRoot StringField --> Content
-	if specData.GetContent() != "" {
-		data.Content = types.StringValue(specData.GetContent())
-	} else {
-		// Empty string, set to null to avoid "inconsistent result after apply" errors
-		data.Content = types.StringNull()
+	// State Healing: preserve prior value when API returns empty or redacted for this field.
+	{
+		apiValContent := specData.GetContent()
+		isRedactedContent := false
+		isRedactedContent = strings.EqualFold(apiValContent, "Redacted") || strings.EqualFold(apiValContent, "[redacted]") || (len(apiValContent) >= 4 && strings.Trim(apiValContent, "*") == "")
+
+		if apiValContent != "" && !isRedactedContent {
+			data.Content = types.StringValue(apiValContent)
+		} else {
+			var priorValContent types.String
+			priorDiagsContent := request.Plan.GetAttribute(ctx, path.Root("content"), &priorValContent)
+			if !priorDiagsContent.HasError() && !priorValContent.IsNull() && !utils.ValueContainsUnknown(priorValContent) {
+				data.Content = priorValContent
+			} else {
+				data.Content = types.StringNull()
+			}
+		}
 	}
 
 	// resource SpecToModelRoot StringField --> SiteName
-	// State Healing (create/update): API returns "" for this field — preserve plan value instead of converting to null.
+	// State Healing: preserve prior value when API returns empty or redacted for this field.
 	{
 		apiValSiteName := specData.GetSiteName()
-		if apiValSiteName != "" {
+		isRedactedSiteName := false
+
+		if apiValSiteName != "" && !isRedactedSiteName {
 			data.SiteName = types.StringValue(apiValSiteName)
 		} else {
 			var priorValSiteName types.String
-			response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("site_name"), &priorValSiteName)...)
-			if !priorValSiteName.IsNull() && !priorValSiteName.IsUnknown() {
+			priorDiagsSiteName := request.Plan.GetAttribute(ctx, path.Root("site_name"), &priorValSiteName)
+			if !priorDiagsSiteName.HasError() && !priorValSiteName.IsNull() && !utils.ValueContainsUnknown(priorValSiteName) {
 				data.SiteName = priorValSiteName
+			} else if !isRedactedSiteName {
+				data.SiteName = types.StringValue("")
 			} else {
 				data.SiteName = types.StringNull()
 			}
@@ -1104,9 +1131,6 @@ func (r *ResourceF5XCToken) Update(ctx context.Context, request resource.UpdateR
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for Content. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.Content = utils.ResolveUnknowns(planContent, data.Content)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -1148,7 +1172,7 @@ func (r *ResourceF5XCToken) Delete(ctx context.Context, request resource.DeleteR
 	err = r.client.DeleteObject(ctx, ves_io_schema_token.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

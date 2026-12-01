@@ -222,6 +222,22 @@ func testAccResourceAutoF5XCDnsZoneRecordImportStateID(_ string) func(*terraform
 		"dns_zone_name", "group_name", "record_name", "type")
 }
 
+// testAccResourceAutoF5XCDnsZoneRecordConfig_dnsZone renders the parent
+// f5xc_dns_zone used by f5xc_dns_zone_record acceptance tests.
+//
+// Why: Standalone f5xc_dns_zone_record resources mutate the parent zone's
+// spec.primary.rr_set_group on the F5 XC backend. Without ignoring inline
+// record-set attributes on the parent f5xc_dns_zone, Terraform detects the
+// child records as drift on the zone and plans to remove them.
+//
+// How: Renders a primary f5xc_dns_zone with default SOA parameters and a
+// lifecycle.ignore_changes block for rr_set_group and default_rr_set_group.
+//
+// Parameters:
+//   - zoneName: DNS zone domain name.
+//
+// Returns:
+//   - string: HCL configuration for the parent f5xc_dns_zone resource.
 func testAccResourceAutoF5XCDnsZoneRecordConfig_dnsZone(zoneName string) string {
 	return fmt.Sprintf(`
 resource "f5xc_dns_zone" "zone" {
@@ -234,6 +250,13 @@ resource "f5xc_dns_zone" "zone" {
         default_soa_parameters = true
       }
     }
+  }
+
+  lifecycle {
+    ignore_changes = [
+      dns_type_choice.primary.rr_set_group,
+      dns_type_choice.primary.default_rr_set_group,
+    ]
   }
 }
 `, zoneName)

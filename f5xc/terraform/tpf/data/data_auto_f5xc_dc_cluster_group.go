@@ -79,8 +79,8 @@ func (d *DataSourceF5XCDcClusterGroup) Metadata(ctx context.Context, request dat
 func (r *DataSourceF5XCDcClusterGroup) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "A DC Cluster Group represents a collection of sites that<br>can directly communicate with each other using the underlay network.",
-		Description:         "A DC Cluster Group represents a collection of sites that can directly communicate with each other using the underlay network.",
+		MarkdownDescription: "Use this data source to get information about an existing dc_cluster_group object.",
+		Description:         "Use this data source to get information about an existing dc_cluster_group object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

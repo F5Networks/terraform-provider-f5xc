@@ -54,8 +54,8 @@ func (d *DataSourceF5XCIke1) Metadata(ctx context.Context, request datasource.Me
 func (r *DataSourceF5XCIke1) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "IKE Phase1 profile mainly includes the following<br>1. Encryption protocols to be used for IKE SA<br>2. Authentication Protocols to be used for IKE SA<br>3. DH group<br>4. PRF<br>5. Key lifetime etc",
-		Description:         "IKE Phase1 profile mainly includes the following 1. Encryption protocols to be used for IKE SA 2. Authentication Protocols to be used for IKE SA 3. DH group 4. PRF 5. Key lifetime etc",
+		MarkdownDescription: "Use this data source to get information about an existing ike1 object.",
+		Description:         "Use this data source to get information about an existing ike1 object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

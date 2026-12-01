@@ -14,12 +14,12 @@
 page_title: "f5xc_virtual_network Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  Virtual network is an isolated L3 network. A virtual network can contain<br>one or more IP Subnets. Network elements in a virtual network (interface,<br>host, listener etc...) can talk to each other directly.<br><br>Two virtual networks can have overlapping ip address space. If two networks<br>are connected directly then they will have to guarantee unique ip addressing.<br><br>List of sites where virtual network configuration needs to be present can<br>be configured.
+  Use this data source to get information about an existing virtual_network object.
 ---
 
 # f5xc_virtual_network (Data Source)
 
-Virtual network is an isolated L3 network. A virtual network can contain<br>one or more IP Subnets. Network elements in a virtual network (interface,<br>host, listener etc...) can talk to each other directly.<br><br>Two virtual networks can have overlapping ip address space. If two networks<br>are connected directly then they will have to guarantee unique ip addressing.<br><br>List of sites where virtual network configuration needs to be present can<br>be configured.
+Use this data source to get information about an existing virtual_network object.
 
 ## Example Usage
 

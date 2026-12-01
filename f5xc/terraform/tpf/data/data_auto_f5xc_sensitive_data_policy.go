@@ -81,8 +81,8 @@ func (d *DataSourceF5XCSensitiveDataPolicy) Metadata(ctx context.Context, reques
 func (r *DataSourceF5XCSensitiveDataPolicy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "The sensitive_data_policy is a policy defined by the user to discover the relevant compliances<br>and data types to the user.<br>the user can disabled predefined data types, and add custom data types.<br>the user defines the compliance list that he'd like to monitor.",
-		Description:         "The sensitive_data_policy is a policy defined by the user to discover the relevant compliances and data types to the user. the user can disabled predefined data types, and add custom data types. the user defines the compliance list that he'd like to monitor.",
+		MarkdownDescription: "Use this data source to get information about an existing sensitive_data_policy object.",
+		Description:         "Use this data source to get information about an existing sensitive_data_policy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

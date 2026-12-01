@@ -14,12 +14,12 @@
 page_title: "f5xc_external_connector Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  External Connector configuration mainly includes the following:<br>1. Tunnel connfiguration between F5 CE and external (3rd party) device<br>2. Tunnel specific parameters (IPSec, GRE)
+  Use this data source to get information about an existing external_connector object.
 ---
 
 # f5xc_external_connector (Data Source)
 
-External Connector configuration mainly includes the following:<br>1. Tunnel connfiguration between F5 CE and external (3rd party) device<br>2. Tunnel specific parameters (IPSec, GRE)
+Use this data source to get information about an existing external_connector object.
 
 ## Example Usage
 

@@ -437,7 +437,6 @@ func (r *ResourceF5XCTgwVpcIpPrefixes) Update(ctx context.Context, request resou
 		)
 		return
 	}
-
 	_, err = r.client.CustomAPI(ctx, "POST", customUpdateURI, customUpdateRPCFQN, yamlReq)
 	if err != nil {
 		response.Diagnostics.AddError(
@@ -498,21 +497,17 @@ func (r *ResourceF5XCTgwVpcIpPrefixes) Delete(ctx context.Context, request resou
 		)
 		return
 	}
-	_, err = r.client.CustomAPI(ctx, "POST", customDeleteURI, customDeleteRPCFQN, string(deleteReqBodyBytes))
-	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") {
-			response.Diagnostics.AddError(
-				"Client Error", utils.SanitizeAPIError(ctx, "delete", "tgw_vpc_ip_prefixes", err),
-			)
-			return
-		}
+	deleteFn := func() error {
+		_, deleteErr := r.client.CustomAPI(ctx, "POST", customDeleteURI, customDeleteRPCFQN, string(deleteReqBodyBytes))
+		return deleteErr
 	}
+	err = deleteFn()
 
 	// needed for eywa to sync with akar
 	time.Sleep(5 * time.Millisecond)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

@@ -284,8 +284,8 @@ func (d *DataSourceF5XCV1DnsMonitor) Metadata(ctx context.Context, request datas
 func (r *DataSourceF5XCV1DnsMonitor) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DNS Monitor defines a DNS synthetic monitor.",
-		Description:         "DNS Monitor defines a DNS synthetic monitor.",
+		MarkdownDescription: "Use this data source to get information about an existing v1_dns_monitor object.",
+		Description:         "Use this data source to get information about an existing v1_dns_monitor object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

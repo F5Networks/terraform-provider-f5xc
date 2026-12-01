@@ -14,12 +14,12 @@
 page_title: "f5xc_fast_acl_rule Data Source - F5 XC Distributed Cloud"
 subcategory: "Network Security & Firewalls"
 description: |-
-  Fast ACL rule<br>Rule consists of following:<br>1. Protocol to match from packet<br>2. List of source IP prefixes or a reference to IP prefix set, to which<br>source IP in packet should belong to.<br>3. Action to be applied if above fields match<br>`fast_acl` object would refer to `fast_acl_rule`, both objects together provides a<br>five tuple {destination ip, destination port, source ip, source port, protocol} to match<br>and an action to be applied. In five tuple rule provides source IP, source port and action<br><br>Supported actions are:<br>- Allow<br>- Deny<br>- Policer - Rate limit using policer defined<br>- Protocol Policer - Rate limit for various protocol type. Supported protocols are tcp, udp, icmp, dns
+  Use this data source to get information about an existing fast_acl_rule object.
 ---
 
 # f5xc_fast_acl_rule (Data Source)
 
-Fast ACL rule<br>Rule consists of following:<br>1. Protocol to match from packet<br>2. List of source IP prefixes or a reference to IP prefix set, to which<br>source IP in packet should belong to.<br>3. Action to be applied if above fields match<br>`fast_acl` object would refer to `fast_acl_rule`, both objects together provides a<br>five tuple {destination ip, destination port, source ip, source port, protocol} to match<br>and an action to be applied. In five tuple rule provides source IP, source port and action<br><br>Supported actions are:<br>- Allow<br>- Deny<br>- Policer - Rate limit using policer defined<br>- Protocol Policer - Rate limit for various protocol type. Supported protocols are tcp, udp, icmp, dns
+Use this data source to get information about an existing fast_acl_rule object.
 
 ## Example Usage
 

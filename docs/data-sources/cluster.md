@@ -14,12 +14,12 @@
 page_title: "f5xc_cluster Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  cluster object represent common set of endpoints (providers of service) that can serve given route for virtual_host<br>Cluster has list of references to Endpoint which forms the set<br>Cluster has common properties for this collection<br>* Reference to healthcheck object<br>* load balancer algorithm<br>* Circuit breaker based on<br>* Number of concurrent connections<br>* Outstanding requests<br>* Number of retries<br>* Subset of endpoints<br>* TLS parameter for the endpoints<br>* Protocol Timeouts
+  Use this data source to get information about an existing cluster object.
 ---
 
 # f5xc_cluster (Data Source)
 
-cluster object represent common set of endpoints (providers of service) that can serve given route for virtual_host<br>Cluster has list of references to Endpoint which forms the set<br>Cluster has common properties for this collection<br>* Reference to healthcheck object<br>* load balancer algorithm<br>* Circuit breaker based on<br>* Number of concurrent connections<br>* Outstanding requests<br>* Number of retries<br>* Subset of endpoints<br>* TLS parameter for the endpoints<br>* Protocol Timeouts
+Use this data source to get information about an existing cluster object.
 
 ## Example Usage
 

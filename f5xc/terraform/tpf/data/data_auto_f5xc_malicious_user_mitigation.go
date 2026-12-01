@@ -153,8 +153,8 @@ func (d *DataSourceF5XCMaliciousUserMitigation) Metadata(ctx context.Context, re
 func (r *DataSourceF5XCMaliciousUserMitigation) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "A malicious_user_mitigation object consists of settings that specify the actions to be taken when<br>malicious users are determined to be at different threat levels. User's activity is monitored and<br>continuously analyzed for malicious behavior. From this analysis, a threat level is assigned to each user.<br>The settings defined in malicious user mitigation specify what mitigation actions to take for users<br>determined to be at different threat levels.",
-		Description:         "A malicious_user_mitigation object consists of settings that specify the actions to be taken when malicious users are determined to be at different threat levels. User's activity is monitored and continuously analyzed for malicious behavior. From this analysis, a threat level is assigned to each user. The settings defined in malicious user mitigation specify what mitigation actions to take for users determined to be at different threat levels.",
+		MarkdownDescription: "Use this data source to get information about an existing malicious_user_mitigation object.",
+		Description:         "Use this data source to get information about an existing malicious_user_mitigation object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

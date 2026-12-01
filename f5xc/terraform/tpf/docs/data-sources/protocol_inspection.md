@@ -14,12 +14,12 @@
 page_title: "f5xc_protocol_inspection Data Source - F5 XC Distributed Cloud"
 subcategory: "Network Security & Firewalls"
 description: |-
-  Protocol Inspection view defines the required parameters that can be used in CRUD, to create and manage Protocol Inspection.<br>It can be used to create Protocol Inspection.<br><br>View will create the following child objects.<br><br>* DNS Compliance Checks
+  Use this data source to get information about an existing protocol_inspection object.
 ---
 
 # f5xc_protocol_inspection (Data Source)
 
-Protocol Inspection view defines the required parameters that can be used in CRUD, to create and manage Protocol Inspection.<br>It can be used to create Protocol Inspection.<br><br>View will create the following child objects.<br><br>* DNS Compliance Checks
+Use this data source to get information about an existing protocol_inspection object.
 
 ## Example Usage
 

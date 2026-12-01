@@ -2385,7 +2385,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -2451,8 +2451,8 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -2500,8 +2500,8 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -2566,11 +2566,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 				rateLimiterPolicyRateLimiterRuleModel.Metadata = rateLimiterPolicyMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				rateLimiterPolicyRateLimiterRuleModel.Metadata = types.ObjectNull(RateLimiterPolicyRulesMetadataModelAttributeMap)
 			}
@@ -2672,6 +2671,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.ActionChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimiterPolicyRateLimiterRuleSpecModel.ActionChoice = types.ObjectNull(RateLimiterPolicyRulesSpecActionChoiceModelAttributeMap)
 				}
 
@@ -2817,6 +2817,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.AsnChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimiterPolicyRateLimiterRuleSpecModel.AsnChoice = types.ObjectNull(RateLimiterPolicyRulesSpecAsnChoiceModelAttributeMap)
 				}
 
@@ -2896,6 +2897,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.CountryChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimiterPolicyRateLimiterRuleSpecModel.CountryChoice = types.ObjectNull(RateLimiterPolicyRulesSpecCountryChoiceModelAttributeMap)
 				}
 
@@ -2944,11 +2946,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.DomainMatcher = rateLimiterPolicyMatcherTypeBasicModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.DomainMatcher = types.ObjectNull(RateLimiterPolicyRulesSpecDomainMatcherModelAttributeMap)
 				}
@@ -3078,6 +3079,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 							rateLimiterPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							rateLimiterPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(RateLimiterPolicyRulesSpecHeadersMatchModelAttributeMap)
 						}
 
@@ -3147,11 +3149,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.HttpMethod = rateLimiterPolicyHttpMethodMatcherTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.HttpMethod = types.ObjectNull(RateLimiterPolicyRulesSpecHttpMethodModelAttributeMap)
 				}
@@ -3272,9 +3273,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -3285,9 +3286,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -3308,9 +3309,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -3321,9 +3322,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -3361,6 +3362,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.IpChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimiterPolicyRateLimiterRuleSpecModel.IpChoice = types.ObjectNull(RateLimiterPolicyRulesSpecIpChoiceModelAttributeMap)
 				}
 
@@ -3463,11 +3465,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.Path = rateLimiterPolicyPathMatcherTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.Path = types.ObjectNull(RateLimiterPolicyRulesSpecPathModelAttributeMap)
 				}
@@ -3586,6 +3587,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 						rateLimiterPolicySegmentPolicyTypeModel.SrcSegmentChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						rateLimiterPolicySegmentPolicyTypeModel.SrcSegmentChoice = types.ObjectNull(RateLimiterPolicyRulesSpecSegmentPolicySrcSegmentChoiceModelAttributeMap)
 					}
 
@@ -3598,11 +3600,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.SegmentPolicy = rateLimiterPolicySegmentPolicyTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.SegmentPolicy = types.ObjectNull(RateLimiterPolicyRulesSpecSegmentPolicyModelAttributeMap)
 				}
@@ -3616,11 +3617,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Create(ctx context.Context, request reso
 				rateLimiterPolicyRateLimiterRuleModel.Spec = rateLimiterPolicyRateLimiterRuleSpecModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				rateLimiterPolicyRateLimiterRuleModel.Spec = types.ObjectNull(RateLimiterPolicyRulesSpecModelAttributeMap)
 			}
@@ -3756,20 +3756,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -3860,11 +3847,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 				rateLimiterPolicyRateLimiterRuleModel.Metadata = rateLimiterPolicyMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				rateLimiterPolicyRateLimiterRuleModel.Metadata = types.ObjectNull(RateLimiterPolicyRulesMetadataModelAttributeMap)
 			}
@@ -4115,6 +4101,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 					rateLimiterPolicyRateLimiterRuleSpecModel.AsnChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimiterPolicyRateLimiterRuleSpecModel.AsnChoice = types.ObjectNull(RateLimiterPolicyRulesSpecAsnChoiceModelAttributeMap)
 				}
 
@@ -4245,11 +4232,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 					rateLimiterPolicyRateLimiterRuleSpecModel.DomainMatcher = rateLimiterPolicyMatcherTypeBasicModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.DomainMatcher = types.ObjectNull(RateLimiterPolicyRulesSpecDomainMatcherModelAttributeMap)
 				}
@@ -4379,6 +4365,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 							rateLimiterPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							rateLimiterPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(RateLimiterPolicyRulesSpecHeadersMatchModelAttributeMap)
 						}
 
@@ -4448,11 +4435,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 					rateLimiterPolicyRateLimiterRuleSpecModel.HttpMethod = rateLimiterPolicyHttpMethodMatcherTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.HttpMethod = types.ObjectNull(RateLimiterPolicyRulesSpecHttpMethodModelAttributeMap)
 				}
@@ -4573,9 +4559,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -4586,9 +4572,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -4609,9 +4595,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -4622,9 +4608,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.State.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForRead(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -4662,6 +4648,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 					rateLimiterPolicyRateLimiterRuleSpecModel.IpChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimiterPolicyRateLimiterRuleSpecModel.IpChoice = types.ObjectNull(RateLimiterPolicyRulesSpecIpChoiceModelAttributeMap)
 				}
 
@@ -4764,11 +4751,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 					rateLimiterPolicyRateLimiterRuleSpecModel.Path = rateLimiterPolicyPathMatcherTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.Path = types.ObjectNull(RateLimiterPolicyRulesSpecPathModelAttributeMap)
 				}
@@ -4887,6 +4873,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 						rateLimiterPolicySegmentPolicyTypeModel.SrcSegmentChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						rateLimiterPolicySegmentPolicyTypeModel.SrcSegmentChoice = types.ObjectNull(RateLimiterPolicyRulesSpecSegmentPolicySrcSegmentChoiceModelAttributeMap)
 					}
 
@@ -4899,11 +4886,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 					rateLimiterPolicyRateLimiterRuleSpecModel.SegmentPolicy = rateLimiterPolicySegmentPolicyTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.SegmentPolicy = types.ObjectNull(RateLimiterPolicyRulesSpecSegmentPolicyModelAttributeMap)
 				}
@@ -4917,11 +4903,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Read(ctx context.Context, request resour
 				rateLimiterPolicyRateLimiterRuleModel.Spec = rateLimiterPolicyRateLimiterRuleSpecModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				rateLimiterPolicyRateLimiterRuleModel.Spec = types.ObjectValueMust(RateLimiterPolicyRulesSpecModelAttributeMap, map[string]attr.Value{
 					"action_choice": types.ObjectValueMust(RateLimiterPolicyRulesSpecActionChoiceModelAttributeMap, map[string]attr.Value{
 						"apply_rate_limiter":  types.BoolNull(),
@@ -5846,7 +5831,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -5909,8 +5894,8 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -5958,8 +5943,8 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -6024,11 +6009,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 				rateLimiterPolicyRateLimiterRuleModel.Metadata = rateLimiterPolicyMessageMetaTypeModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				rateLimiterPolicyRateLimiterRuleModel.Metadata = types.ObjectNull(RateLimiterPolicyRulesMetadataModelAttributeMap)
 			}
@@ -6130,6 +6114,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.ActionChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimiterPolicyRateLimiterRuleSpecModel.ActionChoice = types.ObjectNull(RateLimiterPolicyRulesSpecActionChoiceModelAttributeMap)
 				}
 
@@ -6275,6 +6260,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.AsnChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimiterPolicyRateLimiterRuleSpecModel.AsnChoice = types.ObjectNull(RateLimiterPolicyRulesSpecAsnChoiceModelAttributeMap)
 				}
 
@@ -6354,6 +6340,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.CountryChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimiterPolicyRateLimiterRuleSpecModel.CountryChoice = types.ObjectNull(RateLimiterPolicyRulesSpecCountryChoiceModelAttributeMap)
 				}
 
@@ -6402,11 +6389,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.DomainMatcher = rateLimiterPolicyMatcherTypeBasicModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.DomainMatcher = types.ObjectNull(RateLimiterPolicyRulesSpecDomainMatcherModelAttributeMap)
 				}
@@ -6536,6 +6522,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 							rateLimiterPolicyHeaderMatcherTypeModel.MatchChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							rateLimiterPolicyHeaderMatcherTypeModel.MatchChoice = types.ObjectNull(RateLimiterPolicyRulesSpecHeadersMatchModelAttributeMap)
 						}
 
@@ -6605,11 +6592,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.HttpMethod = rateLimiterPolicyHttpMethodMatcherTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.HttpMethod = types.ObjectNull(RateLimiterPolicyRulesSpecHttpMethodModelAttributeMap)
 				}
@@ -6730,9 +6716,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -6743,9 +6729,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpPrefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ip_prefixes"), &priorValIpPrefixes)
+									if priorDiagsIpPrefixes.HasError() {
+										priorValIpPrefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -6766,9 +6752,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 									}
 									// Semantic List Reconciliation: reconcile backend list order against client representation.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, listValue)
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -6779,9 +6765,9 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 								} else {
 									// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 									var priorValIpv6Prefixes types.List
-									response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)...)
-									if response.Diagnostics.HasError() {
-										return
+									priorDiagsIpv6Prefixes := request.Plan.GetAttribute(ctx, path.Root("rules").AtListIndex(i).AtName("spec").AtName("ip_choice").AtName("ip_prefix_list").AtName("ipv6_prefixes"), &priorValIpv6Prefixes)
+									if priorDiagsIpv6Prefixes.HasError() {
+										priorValIpv6Prefixes = types.ListNull(types.StringType)
 									}
 									reconciledListIpv6Prefixes, reconcileDiagsIpv6Prefixes := utils.ReconcileListForApply(ctx, priorValIpv6Prefixes, types.ListNull(types.StringType))
 									response.Diagnostics.Append(reconcileDiagsIpv6Prefixes...)
@@ -6819,6 +6805,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.IpChoice = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					rateLimiterPolicyRateLimiterRuleSpecModel.IpChoice = types.ObjectNull(RateLimiterPolicyRulesSpecIpChoiceModelAttributeMap)
 				}
 
@@ -6921,11 +6908,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.Path = rateLimiterPolicyPathMatcherTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.Path = types.ObjectNull(RateLimiterPolicyRulesSpecPathModelAttributeMap)
 				}
@@ -7044,6 +7030,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 						rateLimiterPolicySegmentPolicyTypeModel.SrcSegmentChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						rateLimiterPolicySegmentPolicyTypeModel.SrcSegmentChoice = types.ObjectNull(RateLimiterPolicyRulesSpecSegmentPolicySrcSegmentChoiceModelAttributeMap)
 					}
 
@@ -7056,11 +7043,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 					rateLimiterPolicyRateLimiterRuleSpecModel.SegmentPolicy = rateLimiterPolicySegmentPolicyTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					rateLimiterPolicyRateLimiterRuleSpecModel.SegmentPolicy = types.ObjectNull(RateLimiterPolicyRulesSpecSegmentPolicyModelAttributeMap)
 				}
@@ -7074,11 +7060,10 @@ func (r *ResourceF5XCRateLimiterPolicy) Update(ctx context.Context, request reso
 				rateLimiterPolicyRateLimiterRuleModel.Spec = rateLimiterPolicyRateLimiterRuleSpecModelObj
 
 			} else {
-				// The source field is nil (e.g. redacted by the API).
-				// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-				// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-				// here because the API may always return a non-nil struct (with REDACTED values) for this
-				// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+				// The source field is nil (e.g. omitted or stripped by the API).
+				// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+				// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+				// to heal inside specToModelNested.
 				// The target is a types.Object, so we use types.ObjectNull.
 				rateLimiterPolicyRateLimiterRuleModel.Spec = types.ObjectNull(RateLimiterPolicyRulesSpecModelAttributeMap)
 			}
@@ -7180,7 +7165,7 @@ func (r *ResourceF5XCRateLimiterPolicy) Delete(ctx context.Context, request reso
 	err = r.client.DeleteObject(ctx, ves_io_schema_views_rate_limiter_policy.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

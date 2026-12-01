@@ -81,8 +81,8 @@ func (d *DataSourceF5XCTrustedCaList) Metadata(ctx context.Context, request data
 func (r *DataSourceF5XCTrustedCaList) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "A Root CA Certificate represents list of trusted root CAs",
-		Description:         "A Root CA Certificate represents list of trusted root CAs",
+		MarkdownDescription: "Use this data source to get information about an existing trusted_ca_list object.",
+		Description:         "Use this data source to get information about an existing trusted_ca_list object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

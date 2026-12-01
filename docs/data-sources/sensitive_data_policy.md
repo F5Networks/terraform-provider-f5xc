@@ -14,12 +14,12 @@
 page_title: "f5xc_sensitive_data_policy Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  The sensitive_data_policy is a policy defined by the user to discover the relevant compliances<br>and data types to the user.<br>the user can disabled predefined data types, and add custom data types.<br>the user defines the compliance list that he'd like to monitor.
+  Use this data source to get information about an existing sensitive_data_policy object.
 ---
 
 # f5xc_sensitive_data_policy (Data Source)
 
-The sensitive_data_policy is a policy defined by the user to discover the relevant compliances<br>and data types to the user.<br>the user can disabled predefined data types, and add custom data types.<br>the user defines the compliance list that he'd like to monitor.
+Use this data source to get information about an existing sensitive_data_policy object.
 
 ## Example Usage
 

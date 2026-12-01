@@ -14,12 +14,12 @@
 page_title: "f5xc_ip_prefix_set Data Source - F5 XC Distributed Cloud"
 subcategory: "Network Security & Firewalls"
 description: |-
-  An ip prefix set contains an unordered list of IP prefixes. It can can be used to whitelist or blacklist specific IP prefixes via network policy or service policy.
+  Use this data source to get information about an existing ip_prefix_set object.
 ---
 
 # f5xc_ip_prefix_set (Data Source)
 
-An ip prefix set contains an unordered list of IP prefixes. It can can be used to whitelist or blacklist specific IP prefixes via network policy or service policy.
+Use this data source to get information about an existing ip_prefix_set object.
 
 ## Example Usage
 

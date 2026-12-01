@@ -9299,9 +9299,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
-										delete(mapOfString, "ves.io/provider")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -9465,9 +9462,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													return
 												}
 												delete(mapOfString, "ves.io/config-propagation-destination")
-												delete(mapOfString, "ves.io/app_type")
-												delete(mapOfString, "ves.io/api-scope")
-												delete(mapOfString, "ves.io/provider")
 												if len(mapOfString) == 0 {
 													mapOfString = nil
 												}
@@ -10059,9 +10053,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
-										delete(mapOfString, "ves.io/provider")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -10220,9 +10211,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													return
 												}
 												delete(mapOfString, "ves.io/config-propagation-destination")
-												delete(mapOfString, "ves.io/app_type")
-												delete(mapOfString, "ves.io/api-scope")
-												delete(mapOfString, "ves.io/provider")
 												if len(mapOfString) == 0 {
 													mapOfString = nil
 												}
@@ -10654,9 +10642,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													return
 												}
 												delete(mapOfString, "ves.io/config-propagation-destination")
-												delete(mapOfString, "ves.io/app_type")
-												delete(mapOfString, "ves.io/api-scope")
-												delete(mapOfString, "ves.io/provider")
 												if len(mapOfString) == 0 {
 													mapOfString = nil
 												}
@@ -11078,9 +11063,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
-						delete(mapOfString, "ves.io/provider")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -11441,7 +11423,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -11579,8 +11561,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -11628,8 +11610,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -11754,6 +11736,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 				fleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				fleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(FleetBlockedServicesBlockedServicesValueTypeChoiceModelAttributeMap)
 			}
 
@@ -11956,6 +11939,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 							fleetFleetBondDeviceTypeModel.LacpChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetFleetBondDeviceTypeModel.LacpChoice = types.ObjectNull(FleetBondChoiceBondDeviceListBondDevicesLacpChoiceModelAttributeMap)
 						}
 
@@ -12041,6 +12025,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.BondChoice = types.ObjectNull(FleetBondChoiceModelAttributeMap)
 	}
 
@@ -12223,6 +12208,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.DcClusterGroupChoice = types.ObjectNull(FleetDcClusterGroupChoiceModelAttributeMap)
 	}
 
@@ -12396,6 +12382,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.GpuChoice = types.ObjectNull(FleetGpuChoiceModelAttributeMap)
 	}
 
@@ -12665,6 +12652,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 							fleetDeviceInstanceTypeModel.DeviceInstanceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetDeviceInstanceTypeModel.DeviceInstanceChoice = types.ObjectNull(FleetInterfaceChoiceDeviceListDevicesDeviceInstanceModelAttributeMap)
 						}
 
@@ -12809,6 +12797,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.InterfaceChoice = types.ObjectNull(FleetInterfaceChoiceModelAttributeMap)
 	}
 
@@ -12901,6 +12890,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = types.ObjectNull(FleetKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceEnableUpgradeDrainDrainMaxUnavailableChoiceModelAttributeMap)
 					}
 
@@ -12934,6 +12924,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 			fleetK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			fleetK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(FleetKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -13081,6 +13072,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.LogsReceiverChoice = types.ObjectNull(FleetLogsReceiverChoiceModelAttributeMap)
 	}
 
@@ -13368,6 +13360,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(FleetPerformanceEnhancementModePerfModeChoicePerfModeL3EnhancedPerfModeChoiceModelAttributeMap)
 					}
 
@@ -13464,6 +13457,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 						perfModeL7EnhancedAttributeMap["perf_mode_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						perfModeL7EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(FleetPerformanceEnhancementModePerfModeChoicePerfModeL7EnhancedPerfModeChoiceModelAttributeMap)
 					}
 
@@ -13494,6 +13488,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 			fleetPerformanceEnhancementModeTypeModel.PerfModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			fleetPerformanceEnhancementModeTypeModel.PerfModeChoice = types.ObjectNull(FleetPerformanceEnhancementModePerfModeChoiceModelAttributeMap)
 		}
 
@@ -13657,6 +13652,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.SriovInterfaceChoice = types.ObjectNull(FleetSriovInterfaceChoiceModelAttributeMap)
 	}
 
@@ -14035,6 +14031,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 							fleetFleetStorageClassTypeModel.DeviceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetFleetStorageClassTypeModel.DeviceChoice = types.ObjectNull(FleetStorageClassChoiceStorageClassListStorageClassesDeviceChoiceModelAttributeMap)
 						}
 
@@ -14108,6 +14105,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.StorageClassChoice = types.ObjectNull(FleetStorageClassChoiceModelAttributeMap)
 	}
 
@@ -14303,12 +14301,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -14348,11 +14342,23 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -14404,7 +14410,19 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 											fleetSecretTypeModel.SecretInfoChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
-											fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofModelAttributeMap)
+											// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+											// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+											// user originally configured and Terraform does not detect a false drift.
+											{
+												savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice")
+												var savedSecretInfoChoice types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+													fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+												} else {
+													fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofModelAttributeMap)
+												}
+											}
 										}
 
 										// This field needs to be converted to a types.ObjectValue before assignment.
@@ -14416,13 +14434,21 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 										hpeStorageAttributeMap["iscsi_chap_password"] = fleetSecretTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
-										// The target is a types.Object, so we use types.ObjectNull.
-										hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
+										// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+										{
+											savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password")
+											var savedPointerObject types.Object
+											stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+											if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+												hpeStorageAttributeMap["iscsi_chap_password"] = savedPointerObject
+											} else {
+												hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+											}
+										}
 									}
 
 									// resource specToModelNested StringField --> IscsiChapUser
@@ -14473,12 +14499,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -14518,11 +14540,23 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -14574,7 +14608,19 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 											fleetSecretTypeModel.SecretInfoChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
-											fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofModelAttributeMap)
+											// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+											// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+											// user originally configured and Terraform does not detect a false drift.
+											{
+												savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice")
+												var savedSecretInfoChoice types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+													fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+												} else {
+													fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofModelAttributeMap)
+												}
+											}
 										}
 
 										// This field needs to be converted to a types.ObjectValue before assignment.
@@ -14586,13 +14632,21 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 										hpeStorageAttributeMap["password"] = fleetSecretTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
-										// The target is a types.Object, so we use types.ObjectNull.
-										hpeStorageAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
+										// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+										{
+											savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password")
+											var savedPointerObject types.Object
+											stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+											if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+												hpeStorageAttributeMap["password"] = savedPointerObject
+											} else {
+												hpeStorageAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+											}
+										}
 									}
 
 									// resource specToModelNested StringField --> StorageServerIpAddress
@@ -14708,11 +14762,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapNasAttributeMap["auto_export_cidrs"] = fleetPrefixStringListTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													netappBackendOntapNasAttributeMap["auto_export_cidrs"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasAutoExportCidrsModelAttributeMap)
 												}
@@ -14776,12 +14829,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -14821,11 +14870,23 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -14877,7 +14938,19 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -14889,13 +14962,21 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapNasAttributeMap["client_private_key"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapNasAttributeMap["client_private_key"] = savedPointerObject
+														} else {
+															netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested OneOfField --> DataLif
@@ -14946,6 +15027,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapNasAttributeMap["data_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapNasAttributeMap["data_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasDataLifModelAttributeMap)
 												}
 
@@ -14958,9 +15040,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -15042,6 +15121,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapNasAttributeMap["management_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapNasAttributeMap["management_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasManagementLifModelAttributeMap)
 												}
 
@@ -15093,12 +15173,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -15138,11 +15214,23 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -15194,7 +15282,19 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -15206,13 +15306,21 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapNasAttributeMap["password"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapNasAttributeMap["password"] = savedPointerObject
+														} else {
+															netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> Region
@@ -15240,9 +15348,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																filteredMap[k] = v
 															}
 															delete(filteredMap, "ves.io/config-propagation-destination")
-															delete(filteredMap, "ves.io/app_type")
-															delete(filteredMap, "ves.io/api-scope")
-															delete(filteredMap, "ves.io/provider")
 															if len(filteredMap) > 0 {
 																labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																response.Diagnostics.Append(labelsDiags...)
@@ -15348,6 +15453,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																fleetOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																fleetOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasStorageVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 															}
 
@@ -15409,11 +15515,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = fleetOntapVolumeDefaultsModelObj
 
 														} else {
-															// The source field is nil (e.g. redacted by the API).
-															// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-															// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-															// because the API may always return a non-nil struct (with REDACTED values) for this field,
-															// making this else-branch unreachable. The child OneOf handles the actual healing.
+															// The source field is nil (e.g. omitted or stripped by the API).
+															// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+															// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+															// to heal inside specToModelNested.
 															// The target is a types.Object, so we use types.ObjectNull.
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasStorageVolumeDefaultsModelAttributeMap)
 														}
@@ -15573,6 +15678,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 													}
 
@@ -15634,11 +15740,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapNasAttributeMap["volume_defaults"] = fleetOntapVolumeDefaultsModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													netappBackendOntapNasAttributeMap["volume_defaults"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasVolumeDefaultsModelAttributeMap)
 												}
@@ -15748,12 +15853,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -15793,11 +15894,23 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -15849,7 +15962,19 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																	fleetSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -15861,13 +15986,21 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																useChapAttributeMap["chap_initiator_secret"] = fleetSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		useChapAttributeMap["chap_initiator_secret"] = savedPointerObject
+																	} else {
+																		useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested PointerField --> ChapTargetInitiatorSecret
@@ -15910,12 +16043,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -15955,11 +16084,23 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -16011,7 +16152,19 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																	fleetSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -16023,13 +16176,21 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																useChapAttributeMap["chap_target_initiator_secret"] = fleetSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		useChapAttributeMap["chap_target_initiator_secret"] = savedPointerObject
+																	} else {
+																		useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested StringField --> ChapTargetUsername
@@ -16075,6 +16236,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapSanAttributeMap["chap_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapSanAttributeMap["chap_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceModelAttributeMap)
 												}
 
@@ -16126,12 +16288,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -16171,11 +16329,23 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -16227,7 +16397,19 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -16239,13 +16421,21 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapSanAttributeMap["client_private_key"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapSanAttributeMap["client_private_key"] = savedPointerObject
+														} else {
+															netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested OneOfField --> DataLif
@@ -16296,6 +16486,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapSanAttributeMap["data_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapSanAttributeMap["data_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanDataLifModelAttributeMap)
 												}
 
@@ -16316,9 +16507,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -16390,6 +16578,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapSanAttributeMap["management_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapSanAttributeMap["management_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanManagementLifModelAttributeMap)
 												}
 
@@ -16433,12 +16622,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -16478,11 +16663,23 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -16534,7 +16731,19 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -16546,13 +16755,21 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapSanAttributeMap["password"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapSanAttributeMap["password"] = savedPointerObject
+														} else {
+															netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> Region
@@ -16580,9 +16797,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																filteredMap[k] = v
 															}
 															delete(filteredMap, "ves.io/config-propagation-destination")
-															delete(filteredMap, "ves.io/app_type")
-															delete(filteredMap, "ves.io/api-scope")
-															delete(filteredMap, "ves.io/provider")
 															if len(filteredMap) > 0 {
 																labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																response.Diagnostics.Append(labelsDiags...)
@@ -16688,6 +16902,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																fleetOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																fleetOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanStorageVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 															}
 
@@ -16749,11 +16964,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = fleetOntapVolumeDefaultsModelObj
 
 														} else {
-															// The source field is nil (e.g. redacted by the API).
-															// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-															// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-															// because the API may always return a non-nil struct (with REDACTED values) for this field,
-															// making this else-branch unreachable. The child OneOf handles the actual healing.
+															// The source field is nil (e.g. omitted or stripped by the API).
+															// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+															// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+															// to heal inside specToModelNested.
 															// The target is a types.Object, so we use types.ObjectNull.
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanStorageVolumeDefaultsModelAttributeMap)
 														}
@@ -16913,6 +17127,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 													}
 
@@ -16974,11 +17189,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 													netappBackendOntapSanAttributeMap["volume_defaults"] = fleetOntapVolumeDefaultsModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													netappBackendOntapSanAttributeMap["volume_defaults"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanVolumeDefaultsModelAttributeMap)
 												}
@@ -17010,6 +17224,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 										netappTridentAttributeMap["backend_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										netappTridentAttributeMap["backend_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceModelAttributeMap)
 									}
 
@@ -17132,12 +17347,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Location
-																	if blindfoldSecretInfoElement.GetLocation() != "" {
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																	} else {
-																		// Empty string, set to null
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																	}
+																	// Write-only attribute must remain null in Terraform state.
+																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																	// resource specToModelNested StringField --> StoreProvider
 																	if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -17177,11 +17388,23 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Url
-																	if clearSecretInfoElement.GetUrl() != "" {
-																		clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																	} else {
-																		// Empty string, set to null
-																		clearSecretInfoAttributeMap["url"] = types.StringNull()
+																	// State Healing: preserve prior value when API returns empty or redacted for this field.
+																	{
+																		apiValUrl := clearSecretInfoElement.GetUrl()
+																		isRedactedUrl := false
+																		isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																		if apiValUrl != "" && !isRedactedUrl {
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																		} else {
+																			var priorValUrl types.String
+																			priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																			if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																				clearSecretInfoAttributeMap["url"] = priorValUrl
+																			} else {
+																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			}
+																		}
 																	}
 
 																	clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17233,7 +17456,19 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 															fleetSecretTypeModel.SecretInfoChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
-															fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofModelAttributeMap)
+															// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+															// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+															// user originally configured and Terraform does not detect a false drift.
+															{
+																savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
+																var savedSecretInfoChoice types.Object
+																stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																	fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																} else {
+																	fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofModelAttributeMap)
+																}
+															}
 														}
 
 														// This field needs to be converted to a types.ObjectValue before assignment.
@@ -17245,13 +17480,21 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetFlashArrayEndpointModel.ApiToken = fleetSecretTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
-														// The target is a types.Object, so we use types.ObjectNull.
-														fleetFlashArrayEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																fleetFlashArrayEndpointModel.ApiToken = savedPointerObject
+															} else {
+																fleetFlashArrayEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+															}
+														}
 													}
 
 													// resource specToModelNested MapOfStringField --> Labels
@@ -17263,9 +17506,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 															filteredMap[k] = v
 														}
 														delete(filteredMap, "ves.io/config-propagation-destination")
-														delete(filteredMap, "ves.io/app_type")
-														delete(filteredMap, "ves.io/api-scope")
-														delete(filteredMap, "ves.io/provider")
 														if len(filteredMap) > 0 {
 															labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 															response.Diagnostics.Append(labelsDiags...)
@@ -17331,6 +17571,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetFlashArrayEndpointModel.MgmtEndpointChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetFlashArrayEndpointModel.MgmtEndpointChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysMgmtEndpointModelAttributeMap)
 													}
 
@@ -17373,11 +17614,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 											fleetPsoArrayCfgModel.FlashArray = fleetFlashArrayTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											fleetPsoArrayCfgModel.FlashArray = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayModelAttributeMap)
 										}
@@ -17450,12 +17690,8 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Location
-																	if blindfoldSecretInfoElement.GetLocation() != "" {
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																	} else {
-																		// Empty string, set to null
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																	}
+																	// Write-only attribute must remain null in Terraform state.
+																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																	// resource specToModelNested StringField --> StoreProvider
 																	if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -17495,11 +17731,23 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Url
-																	if clearSecretInfoElement.GetUrl() != "" {
-																		clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																	} else {
-																		// Empty string, set to null
-																		clearSecretInfoAttributeMap["url"] = types.StringNull()
+																	// State Healing: preserve prior value when API returns empty or redacted for this field.
+																	{
+																		apiValUrl := clearSecretInfoElement.GetUrl()
+																		isRedactedUrl := false
+																		isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																		if apiValUrl != "" && !isRedactedUrl {
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																		} else {
+																			var priorValUrl types.String
+																			priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																			if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																				clearSecretInfoAttributeMap["url"] = priorValUrl
+																			} else {
+																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			}
+																		}
 																	}
 
 																	clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17551,7 +17799,19 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 															fleetSecretTypeModel.SecretInfoChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
-															fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofModelAttributeMap)
+															// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+															// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+															// user originally configured and Terraform does not detect a false drift.
+															{
+																savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
+																var savedSecretInfoChoice types.Object
+																stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																	fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																} else {
+																	fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofModelAttributeMap)
+																}
+															}
 														}
 
 														// This field needs to be converted to a types.ObjectValue before assignment.
@@ -17563,13 +17823,21 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetFlashBladeEndpointModel.ApiToken = fleetSecretTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
-														// The target is a types.Object, so we use types.ObjectNull.
-														fleetFlashBladeEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																fleetFlashBladeEndpointModel.ApiToken = savedPointerObject
+															} else {
+																fleetFlashBladeEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+															}
+														}
 													}
 
 													// resource specToModelNested MapOfStringField --> Lables
@@ -17638,6 +17906,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetFlashBladeEndpointModel.MgmtEndpointChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetFlashBladeEndpointModel.MgmtEndpointChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesMgmtEndpointModelAttributeMap)
 													}
 
@@ -17690,6 +17959,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 														fleetFlashBladeEndpointModel.NfsEndpointChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetFlashBladeEndpointModel.NfsEndpointChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesNfsEndpointModelAttributeMap)
 													}
 
@@ -17721,11 +17991,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 											fleetPsoArrayCfgModel.FlashBlade = fleetFlashBladeTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											fleetPsoArrayCfgModel.FlashBlade = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeModelAttributeMap)
 										}
@@ -17739,11 +18008,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 										pureServiceOrchestratorAttributeMap["arrays"] = fleetPsoArrayCfgModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										pureServiceOrchestratorAttributeMap["arrays"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysModelAttributeMap)
 									}
@@ -17789,6 +18057,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 							fleetFleetStorageDeviceTypeModel.DeviceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetFleetStorageDeviceTypeModel.DeviceChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceModelAttributeMap)
 						}
 
@@ -17847,6 +18116,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.StorageDeviceChoice = types.ObjectNull(FleetStorageDeviceChoiceModelAttributeMap)
 	}
 
@@ -18006,6 +18276,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.StorageInterfaceChoice = types.ObjectNull(FleetStorageInterfaceChoiceModelAttributeMap)
 	}
 
@@ -18124,9 +18395,6 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 								filteredMap[k] = v
 							}
 							delete(filteredMap, "ves.io/config-propagation-destination")
-							delete(filteredMap, "ves.io/app_type")
-							delete(filteredMap, "ves.io/api-scope")
-							delete(filteredMap, "ves.io/provider")
 							if len(filteredMap) > 0 {
 								labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 								response.Diagnostics.Append(labelsDiags...)
@@ -18256,11 +18524,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 												dualStackAttributeMap["ipv4"] = fleetIpv4AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv4"] = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 											}
@@ -18290,11 +18557,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 												dualStackAttributeMap["ipv6"] = fleetIpv6AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv6"] = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 											}
@@ -18384,6 +18650,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 									fleetIpAddrTypeModel.VerChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									fleetIpAddrTypeModel.VerChoice = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressVerModelAttributeMap)
 								}
 
@@ -18396,11 +18663,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 								fleetNextHopTypeModel.NexthopAddress = fleetIpAddrTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								fleetNextHopTypeModel.NexthopAddress = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressModelAttributeMap)
 							}
@@ -18430,11 +18696,10 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 							fleetStaticRouteTypeModel.Nexthop = fleetNextHopTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							fleetStaticRouteTypeModel.Nexthop = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopModelAttributeMap)
 						}
@@ -18540,6 +18805,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 									fleetIpSubnetTypeModel.VerChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									fleetIpSubnetTypeModel.VerChoice = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesSubnetsVerModelAttributeMap)
 								}
 
@@ -18607,6 +18873,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.StorageStaticRoutesChoice = types.ObjectNull(FleetStorageStaticRoutesChoiceModelAttributeMap)
 	}
 
@@ -18766,6 +19033,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.UsbPolicyChoice = types.ObjectNull(FleetUsbPolicyChoiceModelAttributeMap)
 	}
 
@@ -18876,6 +19144,7 @@ func (r *ResourceF5XCFleet) Create(ctx context.Context, request resource.CreateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.VmChoice = types.ObjectNull(FleetVmChoiceModelAttributeMap)
 	}
 
@@ -18925,7 +19194,6 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorStorageDeviceChoice := data.StorageDeviceChoice
 
 	readGetRspType := strings.Replace(ves_io_schema_fleet.ObjectType, "Object", "GetResponse", 1)
 	readGetProtoMsgType := proto.MessageType(readGetRspType).Elem()
@@ -19059,20 +19327,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -19223,6 +19478,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 				fleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				fleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(FleetBlockedServicesBlockedServicesValueTypeChoiceModelAttributeMap)
 			}
 
@@ -20159,6 +20415,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 							fleetDeviceInstanceTypeModel.DeviceInstanceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetDeviceInstanceTypeModel.DeviceInstanceChoice = types.ObjectNull(FleetInterfaceChoiceDeviceListDevicesDeviceInstanceModelAttributeMap)
 						}
 
@@ -20437,6 +20694,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 			fleetK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			fleetK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(FleetKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -21564,6 +21822,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 							fleetFleetStorageClassTypeModel.DeviceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetFleetStorageClassTypeModel.DeviceChoice = types.ObjectNull(FleetStorageClassChoiceStorageClassListStorageClassesDeviceChoiceModelAttributeMap)
 						}
 
@@ -21838,12 +22097,8 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -21883,11 +22138,23 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -21940,13 +22207,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
 											// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-											// secret_info_choice object from prior Terraform state so that the model reflects what the
+											// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 											// user originally configured and Terraform does not detect a false drift.
 											{
 												savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice")
 												var savedSecretInfoChoice types.Object
 												stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 													fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 												} else {
 													fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofModelAttributeMap)
@@ -21963,13 +22230,21 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 										hpeStorageAttributeMap["iscsi_chap_password"] = fleetSecretTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
-										// The target is a types.Object, so we use types.ObjectNull.
-										hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
+										// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+										{
+											savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password")
+											var savedPointerObject types.Object
+											stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+											if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+												hpeStorageAttributeMap["iscsi_chap_password"] = savedPointerObject
+											} else {
+												hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+											}
+										}
 									}
 
 									// resource specToModelNested StringField --> IscsiChapUser
@@ -22020,12 +22295,8 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -22065,11 +22336,23 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -22122,13 +22405,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
 											// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-											// secret_info_choice object from prior Terraform state so that the model reflects what the
+											// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 											// user originally configured and Terraform does not detect a false drift.
 											{
 												savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice")
 												var savedSecretInfoChoice types.Object
 												stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 													fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 												} else {
 													fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofModelAttributeMap)
@@ -22145,13 +22428,21 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 										hpeStorageAttributeMap["password"] = fleetSecretTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
-										// The target is a types.Object, so we use types.ObjectNull.
-										hpeStorageAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
+										// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+										{
+											savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password")
+											var savedPointerObject types.Object
+											stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+											if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+												hpeStorageAttributeMap["password"] = savedPointerObject
+											} else {
+												hpeStorageAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+											}
+										}
 									}
 
 									// resource specToModelNested StringField --> StorageServerIpAddress
@@ -22267,11 +22558,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapNasAttributeMap["auto_export_cidrs"] = fleetPrefixStringListTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													netappBackendOntapNasAttributeMap["auto_export_cidrs"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasAutoExportCidrsModelAttributeMap)
 												}
@@ -22335,12 +22625,8 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -22380,11 +22666,23 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -22437,13 +22735,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
 														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-														// secret_info_choice object from prior Terraform state so that the model reflects what the
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 														// user originally configured and Terraform does not detect a false drift.
 														{
 															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice")
 															var savedSecretInfoChoice types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 															} else {
 																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofModelAttributeMap)
@@ -22460,13 +22758,21 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapNasAttributeMap["client_private_key"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key")
+														var savedPointerObject types.Object
+														stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapNasAttributeMap["client_private_key"] = savedPointerObject
+														} else {
+															netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested OneOfField --> DataLif
@@ -22517,6 +22823,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapNasAttributeMap["data_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapNasAttributeMap["data_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasDataLifModelAttributeMap)
 												}
 
@@ -22529,9 +22836,6 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -22613,6 +22917,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapNasAttributeMap["management_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapNasAttributeMap["management_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasManagementLifModelAttributeMap)
 												}
 
@@ -22664,12 +22969,8 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -22709,11 +23010,23 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -22766,13 +23079,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
 														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-														// secret_info_choice object from prior Terraform state so that the model reflects what the
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 														// user originally configured and Terraform does not detect a false drift.
 														{
 															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice")
 															var savedSecretInfoChoice types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 															} else {
 																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofModelAttributeMap)
@@ -22789,13 +23102,21 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapNasAttributeMap["password"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapNasAttributeMap["password"] = savedPointerObject
+														} else {
+															netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> Region
@@ -22823,9 +23144,6 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																filteredMap[k] = v
 															}
 															delete(filteredMap, "ves.io/config-propagation-destination")
-															delete(filteredMap, "ves.io/app_type")
-															delete(filteredMap, "ves.io/api-scope")
-															delete(filteredMap, "ves.io/provider")
 															if len(filteredMap) > 0 {
 																labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																response.Diagnostics.Append(labelsDiags...)
@@ -22996,11 +23314,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = fleetOntapVolumeDefaultsModelObj
 
 														} else {
-															// The source field is nil (e.g. redacted by the API).
-															// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-															// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-															// because the API may always return a non-nil struct (with REDACTED values) for this field,
-															// making this else-branch unreachable. The child OneOf handles the actual healing.
+															// The source field is nil (e.g. omitted or stripped by the API).
+															// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+															// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+															// to heal inside specToModelNested.
 															// The target is a types.Object, so we use types.ObjectNull.
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasStorageVolumeDefaultsModelAttributeMap)
 														}
@@ -23225,11 +23542,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapNasAttributeMap["volume_defaults"] = fleetOntapVolumeDefaultsModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													netappBackendOntapNasAttributeMap["volume_defaults"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasVolumeDefaultsModelAttributeMap)
 												}
@@ -23339,12 +23655,8 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -23384,11 +23696,23 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -23441,13 +23765,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
 																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-																	// secret_info_choice object from prior Terraform state so that the model reflects what the
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 																	// user originally configured and Terraform does not detect a false drift.
 																	{
 																		savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice")
 																		var savedSecretInfoChoice types.Object
 																		stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																			fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																		} else {
 																			fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofModelAttributeMap)
@@ -23464,13 +23788,21 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																useChapAttributeMap["chap_initiator_secret"] = fleetSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		useChapAttributeMap["chap_initiator_secret"] = savedPointerObject
+																	} else {
+																		useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested PointerField --> ChapTargetInitiatorSecret
@@ -23513,12 +23845,8 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -23558,11 +23886,23 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -23615,13 +23955,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
 																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-																	// secret_info_choice object from prior Terraform state so that the model reflects what the
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 																	// user originally configured and Terraform does not detect a false drift.
 																	{
 																		savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice")
 																		var savedSecretInfoChoice types.Object
 																		stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																			fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																		} else {
 																			fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofModelAttributeMap)
@@ -23638,13 +23978,21 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																useChapAttributeMap["chap_target_initiator_secret"] = fleetSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		useChapAttributeMap["chap_target_initiator_secret"] = savedPointerObject
+																	} else {
+																		useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested StringField --> ChapTargetUsername
@@ -23690,6 +24038,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapSanAttributeMap["chap_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapSanAttributeMap["chap_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceModelAttributeMap)
 												}
 
@@ -23741,12 +24090,8 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -23786,11 +24131,23 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -23843,13 +24200,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
 														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-														// secret_info_choice object from prior Terraform state so that the model reflects what the
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 														// user originally configured and Terraform does not detect a false drift.
 														{
 															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice")
 															var savedSecretInfoChoice types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 															} else {
 																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofModelAttributeMap)
@@ -23866,13 +24223,21 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapSanAttributeMap["client_private_key"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key")
+														var savedPointerObject types.Object
+														stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapSanAttributeMap["client_private_key"] = savedPointerObject
+														} else {
+															netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested OneOfField --> DataLif
@@ -23923,6 +24288,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapSanAttributeMap["data_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapSanAttributeMap["data_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanDataLifModelAttributeMap)
 												}
 
@@ -23943,9 +24309,6 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -24017,6 +24380,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapSanAttributeMap["management_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapSanAttributeMap["management_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanManagementLifModelAttributeMap)
 												}
 
@@ -24060,12 +24424,8 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -24105,11 +24465,23 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -24162,13 +24534,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
 														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-														// secret_info_choice object from prior Terraform state so that the model reflects what the
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 														// user originally configured and Terraform does not detect a false drift.
 														{
 															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice")
 															var savedSecretInfoChoice types.Object
 															stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 															} else {
 																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofModelAttributeMap)
@@ -24185,13 +24557,21 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapSanAttributeMap["password"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapSanAttributeMap["password"] = savedPointerObject
+														} else {
+															netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> Region
@@ -24219,9 +24599,6 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																filteredMap[k] = v
 															}
 															delete(filteredMap, "ves.io/config-propagation-destination")
-															delete(filteredMap, "ves.io/app_type")
-															delete(filteredMap, "ves.io/api-scope")
-															delete(filteredMap, "ves.io/provider")
 															if len(filteredMap) > 0 {
 																labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																response.Diagnostics.Append(labelsDiags...)
@@ -24392,11 +24769,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = fleetOntapVolumeDefaultsModelObj
 
 														} else {
-															// The source field is nil (e.g. redacted by the API).
-															// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-															// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-															// because the API may always return a non-nil struct (with REDACTED values) for this field,
-															// making this else-branch unreachable. The child OneOf handles the actual healing.
+															// The source field is nil (e.g. omitted or stripped by the API).
+															// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+															// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+															// to heal inside specToModelNested.
 															// The target is a types.Object, so we use types.ObjectNull.
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanStorageVolumeDefaultsModelAttributeMap)
 														}
@@ -24621,11 +24997,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 													netappBackendOntapSanAttributeMap["volume_defaults"] = fleetOntapVolumeDefaultsModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													netappBackendOntapSanAttributeMap["volume_defaults"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanVolumeDefaultsModelAttributeMap)
 												}
@@ -24657,6 +25032,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 										netappTridentAttributeMap["backend_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										netappTridentAttributeMap["backend_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceModelAttributeMap)
 									}
 
@@ -24779,12 +25155,8 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Location
-																	if blindfoldSecretInfoElement.GetLocation() != "" {
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																	} else {
-																		// Empty string, set to null
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																	}
+																	// Write-only attribute must remain null in Terraform state.
+																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																	// resource specToModelNested StringField --> StoreProvider
 																	if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -24824,11 +25196,23 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Url
-																	if clearSecretInfoElement.GetUrl() != "" {
-																		clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																	} else {
-																		// Empty string, set to null
-																		clearSecretInfoAttributeMap["url"] = types.StringNull()
+																	// State Healing: preserve prior value when API returns empty or redacted for this field.
+																	{
+																		apiValUrl := clearSecretInfoElement.GetUrl()
+																		isRedactedUrl := false
+																		isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																		if apiValUrl != "" && !isRedactedUrl {
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																		} else {
+																			var priorValUrl types.String
+																			priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																			if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																				clearSecretInfoAttributeMap["url"] = priorValUrl
+																			} else {
+																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			}
+																		}
 																	}
 
 																	clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -24881,13 +25265,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
 															// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-															// secret_info_choice object from prior Terraform state so that the model reflects what the
+															// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 															// user originally configured and Terraform does not detect a false drift.
 															{
-																savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(0).AtName("api_token").AtName("secret_info_choice")
+																savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
 																var savedSecretInfoChoice types.Object
 																stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																	fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																} else {
 																	fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofModelAttributeMap)
@@ -24904,13 +25288,21 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 														fleetFlashArrayEndpointModel.ApiToken = fleetSecretTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
-														// The target is a types.Object, so we use types.ObjectNull.
-														fleetFlashArrayEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token")
+															var savedPointerObject types.Object
+															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																fleetFlashArrayEndpointModel.ApiToken = savedPointerObject
+															} else {
+																fleetFlashArrayEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+															}
+														}
 													}
 
 													// resource specToModelNested MapOfStringField --> Labels
@@ -24922,9 +25314,6 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 															filteredMap[k] = v
 														}
 														delete(filteredMap, "ves.io/config-propagation-destination")
-														delete(filteredMap, "ves.io/app_type")
-														delete(filteredMap, "ves.io/api-scope")
-														delete(filteredMap, "ves.io/provider")
 														if len(filteredMap) > 0 {
 															labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 															response.Diagnostics.Append(labelsDiags...)
@@ -24990,6 +25379,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 														fleetFlashArrayEndpointModel.MgmtEndpointChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetFlashArrayEndpointModel.MgmtEndpointChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysMgmtEndpointModelAttributeMap)
 													}
 
@@ -25032,11 +25422,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 											fleetPsoArrayCfgModel.FlashArray = fleetFlashArrayTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											fleetPsoArrayCfgModel.FlashArray = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayModelAttributeMap)
 										}
@@ -25109,12 +25498,8 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Location
-																	if blindfoldSecretInfoElement.GetLocation() != "" {
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																	} else {
-																		// Empty string, set to null
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																	}
+																	// Write-only attribute must remain null in Terraform state.
+																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																	// resource specToModelNested StringField --> StoreProvider
 																	if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -25154,11 +25539,23 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Url
-																	if clearSecretInfoElement.GetUrl() != "" {
-																		clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																	} else {
-																		// Empty string, set to null
-																		clearSecretInfoAttributeMap["url"] = types.StringNull()
+																	// State Healing: preserve prior value when API returns empty or redacted for this field.
+																	{
+																		apiValUrl := clearSecretInfoElement.GetUrl()
+																		isRedactedUrl := false
+																		isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																		if apiValUrl != "" && !isRedactedUrl {
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																		} else {
+																			var priorValUrl types.String
+																			priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																			if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																				clearSecretInfoAttributeMap["url"] = priorValUrl
+																			} else {
+																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			}
+																		}
 																	}
 
 																	clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -25211,13 +25608,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
 															// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-															// secret_info_choice object from prior Terraform state so that the model reflects what the
+															// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 															// user originally configured and Terraform does not detect a false drift.
 															{
-																savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(0).AtName("api_token").AtName("secret_info_choice")
+																savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
 																var savedSecretInfoChoice types.Object
 																stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-																if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+																if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 																	fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 																} else {
 																	fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofModelAttributeMap)
@@ -25234,13 +25631,21 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 														fleetFlashBladeEndpointModel.ApiToken = fleetSecretTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
-														// The target is a types.Object, so we use types.ObjectNull.
-														fleetFlashBladeEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token")
+															var savedPointerObject types.Object
+															stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																fleetFlashBladeEndpointModel.ApiToken = savedPointerObject
+															} else {
+																fleetFlashBladeEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+															}
+														}
 													}
 
 													// resource specToModelNested MapOfStringField --> Lables
@@ -25309,6 +25714,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 														fleetFlashBladeEndpointModel.MgmtEndpointChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetFlashBladeEndpointModel.MgmtEndpointChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesMgmtEndpointModelAttributeMap)
 													}
 
@@ -25361,6 +25767,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 														fleetFlashBladeEndpointModel.NfsEndpointChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetFlashBladeEndpointModel.NfsEndpointChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesNfsEndpointModelAttributeMap)
 													}
 
@@ -25392,11 +25799,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 											fleetPsoArrayCfgModel.FlashBlade = fleetFlashBladeTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											fleetPsoArrayCfgModel.FlashBlade = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeModelAttributeMap)
 										}
@@ -25410,11 +25816,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 										pureServiceOrchestratorAttributeMap["arrays"] = fleetPsoArrayCfgModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										pureServiceOrchestratorAttributeMap["arrays"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysModelAttributeMap)
 									}
@@ -25460,6 +25865,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 							fleetFleetStorageDeviceTypeModel.DeviceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetFleetStorageDeviceTypeModel.DeviceChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceModelAttributeMap)
 						}
 
@@ -25807,9 +26213,6 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 								filteredMap[k] = v
 							}
 							delete(filteredMap, "ves.io/config-propagation-destination")
-							delete(filteredMap, "ves.io/app_type")
-							delete(filteredMap, "ves.io/api-scope")
-							delete(filteredMap, "ves.io/provider")
 							if len(filteredMap) > 0 {
 								labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 								response.Diagnostics.Append(labelsDiags...)
@@ -25939,11 +26342,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 												dualStackAttributeMap["ipv4"] = fleetIpv4AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv4"] = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 											}
@@ -25973,11 +26375,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 												dualStackAttributeMap["ipv6"] = fleetIpv6AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv6"] = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 											}
@@ -26067,6 +26468,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 									fleetIpAddrTypeModel.VerChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									fleetIpAddrTypeModel.VerChoice = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressVerModelAttributeMap)
 								}
 
@@ -26079,11 +26481,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 								fleetNextHopTypeModel.NexthopAddress = fleetIpAddrTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								fleetNextHopTypeModel.NexthopAddress = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressModelAttributeMap)
 							}
@@ -26113,11 +26514,10 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 							fleetStaticRouteTypeModel.Nexthop = fleetNextHopTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							fleetStaticRouteTypeModel.Nexthop = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopModelAttributeMap)
 						}
@@ -26223,6 +26623,7 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 									fleetIpSubnetTypeModel.VerChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									fleetIpSubnetTypeModel.VerChoice = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesSubnetsVerModelAttributeMap)
 								}
 
@@ -26572,18 +26973,13 @@ func (r *ResourceF5XCFleet) Read(ctx context.Context, request resource.ReadReque
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.VmChoice = types.ObjectNull(FleetVmChoiceModelAttributeMap)
 	}
 
 	// resource SpecToModelRoot StringField --> VolterraSoftwareVersion
 	// The schema plans an explicit empty-string default, so API "" must remain "" in state.
 	data.VolterraSoftwareVersion = types.StringValue(specData.GetVolterraSoftwareVersion())
-
-	// Restore prior state for StorageDeviceChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorStorageDeviceChoice.IsNull() && !priorStorageDeviceChoice.IsUnknown() {
-		data.StorageDeviceChoice = priorStorageDeviceChoice
-	}
 
 	if response.Diagnostics.HasError() {
 		return
@@ -26609,7 +27005,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planStorageDeviceChoice := data.StorageDeviceChoice
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -28454,9 +28849,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
-										delete(mapOfString, "ves.io/provider")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -28620,9 +29012,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													return
 												}
 												delete(mapOfString, "ves.io/config-propagation-destination")
-												delete(mapOfString, "ves.io/app_type")
-												delete(mapOfString, "ves.io/api-scope")
-												delete(mapOfString, "ves.io/provider")
 												if len(mapOfString) == 0 {
 													mapOfString = nil
 												}
@@ -29214,9 +29603,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 											return
 										}
 										delete(mapOfString, "ves.io/config-propagation-destination")
-										delete(mapOfString, "ves.io/app_type")
-										delete(mapOfString, "ves.io/api-scope")
-										delete(mapOfString, "ves.io/provider")
 										if len(mapOfString) == 0 {
 											mapOfString = nil
 										}
@@ -29375,9 +29761,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													return
 												}
 												delete(mapOfString, "ves.io/config-propagation-destination")
-												delete(mapOfString, "ves.io/app_type")
-												delete(mapOfString, "ves.io/api-scope")
-												delete(mapOfString, "ves.io/provider")
 												if len(mapOfString) == 0 {
 													mapOfString = nil
 												}
@@ -29809,9 +30192,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													return
 												}
 												delete(mapOfString, "ves.io/config-propagation-destination")
-												delete(mapOfString, "ves.io/app_type")
-												delete(mapOfString, "ves.io/api-scope")
-												delete(mapOfString, "ves.io/provider")
 												if len(mapOfString) == 0 {
 													mapOfString = nil
 												}
@@ -30233,9 +30613,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
-						delete(mapOfString, "ves.io/provider")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -30596,7 +30973,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -30733,8 +31110,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -30782,8 +31159,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -30908,6 +31285,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 				fleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				fleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(FleetBlockedServicesBlockedServicesValueTypeChoiceModelAttributeMap)
 			}
 
@@ -31110,6 +31488,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 							fleetFleetBondDeviceTypeModel.LacpChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetFleetBondDeviceTypeModel.LacpChoice = types.ObjectNull(FleetBondChoiceBondDeviceListBondDevicesLacpChoiceModelAttributeMap)
 						}
 
@@ -31195,6 +31574,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.BondChoice = types.ObjectNull(FleetBondChoiceModelAttributeMap)
 	}
 
@@ -31377,6 +31757,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.DcClusterGroupChoice = types.ObjectNull(FleetDcClusterGroupChoiceModelAttributeMap)
 	}
 
@@ -31550,6 +31931,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.GpuChoice = types.ObjectNull(FleetGpuChoiceModelAttributeMap)
 	}
 
@@ -31819,6 +32201,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 							fleetDeviceInstanceTypeModel.DeviceInstanceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetDeviceInstanceTypeModel.DeviceInstanceChoice = types.ObjectNull(FleetInterfaceChoiceDeviceListDevicesDeviceInstanceModelAttributeMap)
 						}
 
@@ -31963,6 +32346,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.InterfaceChoice = types.ObjectNull(FleetInterfaceChoiceModelAttributeMap)
 	}
 
@@ -32055,6 +32439,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = types.ObjectNull(FleetKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceEnableUpgradeDrainDrainMaxUnavailableChoiceModelAttributeMap)
 					}
 
@@ -32088,6 +32473,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 			fleetK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			fleetK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(FleetKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -32235,6 +32621,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.LogsReceiverChoice = types.ObjectNull(FleetLogsReceiverChoiceModelAttributeMap)
 	}
 
@@ -32522,6 +32909,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(FleetPerformanceEnhancementModePerfModeChoicePerfModeL3EnhancedPerfModeChoiceModelAttributeMap)
 					}
 
@@ -32618,6 +33006,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 						perfModeL7EnhancedAttributeMap["perf_mode_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						perfModeL7EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(FleetPerformanceEnhancementModePerfModeChoicePerfModeL7EnhancedPerfModeChoiceModelAttributeMap)
 					}
 
@@ -32648,6 +33037,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 			fleetPerformanceEnhancementModeTypeModel.PerfModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			fleetPerformanceEnhancementModeTypeModel.PerfModeChoice = types.ObjectNull(FleetPerformanceEnhancementModePerfModeChoiceModelAttributeMap)
 		}
 
@@ -32811,6 +33201,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.SriovInterfaceChoice = types.ObjectNull(FleetSriovInterfaceChoiceModelAttributeMap)
 	}
 
@@ -33189,6 +33580,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 							fleetFleetStorageClassTypeModel.DeviceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetFleetStorageClassTypeModel.DeviceChoice = types.ObjectNull(FleetStorageClassChoiceStorageClassListStorageClassesDeviceChoiceModelAttributeMap)
 						}
 
@@ -33262,6 +33654,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.StorageClassChoice = types.ObjectNull(FleetStorageClassChoiceModelAttributeMap)
 	}
 
@@ -33457,12 +33850,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -33502,11 +33891,23 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -33558,7 +33959,19 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 											fleetSecretTypeModel.SecretInfoChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
-											fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofModelAttributeMap)
+											// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+											// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+											// user originally configured and Terraform does not detect a false drift.
+											{
+												savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password").AtName("secret_info_choice")
+												var savedSecretInfoChoice types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+													fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+												} else {
+													fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofModelAttributeMap)
+												}
+											}
 										}
 
 										// This field needs to be converted to a types.ObjectValue before assignment.
@@ -33570,13 +33983,21 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 										hpeStorageAttributeMap["iscsi_chap_password"] = fleetSecretTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
-										// The target is a types.Object, so we use types.ObjectNull.
-										hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
+										// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+										{
+											savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("iscsi_chap_password")
+											var savedPointerObject types.Object
+											stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+											if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+												hpeStorageAttributeMap["iscsi_chap_password"] = savedPointerObject
+											} else {
+												hpeStorageAttributeMap["iscsi_chap_password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordModelAttributeMap)
+											}
+										}
 									}
 
 									// resource specToModelNested StringField --> IscsiChapUser
@@ -33627,12 +34048,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Location
-													if blindfoldSecretInfoElement.GetLocation() != "" {
-														blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-													} else {
-														// Empty string, set to null
-														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-													}
+													// Write-only attribute must remain null in Terraform state.
+													blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 													// resource specToModelNested StringField --> StoreProvider
 													if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -33672,11 +34089,23 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													}
 
 													// resource specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													// State Healing: preserve prior value when API returns empty or redacted for this field.
+													{
+														apiValUrl := clearSecretInfoElement.GetUrl()
+														isRedactedUrl := false
+														isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+														if apiValUrl != "" && !isRedactedUrl {
+															clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+														} else {
+															var priorValUrl types.String
+															priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+															if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																clearSecretInfoAttributeMap["url"] = priorValUrl
+															} else {
+																clearSecretInfoAttributeMap["url"] = types.StringNull()
+															}
+														}
 													}
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -33728,7 +34157,19 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 											fleetSecretTypeModel.SecretInfoChoice = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
-											fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofModelAttributeMap)
+											// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+											// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+											// user originally configured and Terraform does not detect a false drift.
+											{
+												savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password").AtName("secret_info_choice")
+												var savedSecretInfoChoice types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+												if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+													fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+												} else {
+													fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofModelAttributeMap)
+												}
+											}
 										}
 
 										// This field needs to be converted to a types.ObjectValue before assignment.
@@ -33740,13 +34181,21 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 										hpeStorageAttributeMap["password"] = fleetSecretTypeModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
-										// The target is a types.Object, so we use types.ObjectNull.
-										hpeStorageAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
+										// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+										{
+											savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("hpe_storage").AtName("password")
+											var savedPointerObject types.Object
+											stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+											if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+												hpeStorageAttributeMap["password"] = savedPointerObject
+											} else {
+												hpeStorageAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordModelAttributeMap)
+											}
+										}
 									}
 
 									// resource specToModelNested StringField --> StorageServerIpAddress
@@ -33862,11 +34311,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapNasAttributeMap["auto_export_cidrs"] = fleetPrefixStringListTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													netappBackendOntapNasAttributeMap["auto_export_cidrs"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasAutoExportCidrsModelAttributeMap)
 												}
@@ -33930,12 +34378,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -33975,11 +34419,23 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -34031,7 +34487,19 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -34043,13 +34511,21 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapNasAttributeMap["client_private_key"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("client_private_key")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapNasAttributeMap["client_private_key"] = savedPointerObject
+														} else {
+															netappBackendOntapNasAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeyModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested OneOfField --> DataLif
@@ -34100,6 +34576,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapNasAttributeMap["data_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapNasAttributeMap["data_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasDataLifModelAttributeMap)
 												}
 
@@ -34112,9 +34589,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -34196,6 +34670,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapNasAttributeMap["management_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapNasAttributeMap["management_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasManagementLifModelAttributeMap)
 												}
 
@@ -34247,12 +34722,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -34292,11 +34763,23 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -34348,7 +34831,19 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -34360,13 +34855,21 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapNasAttributeMap["password"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_nas").AtName("password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapNasAttributeMap["password"] = savedPointerObject
+														} else {
+															netappBackendOntapNasAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> Region
@@ -34394,9 +34897,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																filteredMap[k] = v
 															}
 															delete(filteredMap, "ves.io/config-propagation-destination")
-															delete(filteredMap, "ves.io/app_type")
-															delete(filteredMap, "ves.io/api-scope")
-															delete(filteredMap, "ves.io/provider")
 															if len(filteredMap) > 0 {
 																labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																response.Diagnostics.Append(labelsDiags...)
@@ -34502,6 +35002,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																fleetOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																fleetOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasStorageVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 															}
 
@@ -34563,11 +35064,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = fleetOntapVolumeDefaultsModelObj
 
 														} else {
-															// The source field is nil (e.g. redacted by the API).
-															// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-															// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-															// because the API may always return a non-nil struct (with REDACTED values) for this field,
-															// making this else-branch unreachable. The child OneOf handles the actual healing.
+															// The source field is nil (e.g. omitted or stripped by the API).
+															// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+															// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+															// to heal inside specToModelNested.
 															// The target is a types.Object, so we use types.ObjectNull.
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasStorageVolumeDefaultsModelAttributeMap)
 														}
@@ -34727,6 +35227,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 													}
 
@@ -34788,11 +35289,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapNasAttributeMap["volume_defaults"] = fleetOntapVolumeDefaultsModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													netappBackendOntapNasAttributeMap["volume_defaults"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasVolumeDefaultsModelAttributeMap)
 												}
@@ -34902,12 +35402,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -34947,11 +35443,23 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -35003,7 +35511,19 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																	fleetSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -35015,13 +35535,21 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																useChapAttributeMap["chap_initiator_secret"] = fleetSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_initiator_secret")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		useChapAttributeMap["chap_initiator_secret"] = savedPointerObject
+																	} else {
+																		useChapAttributeMap["chap_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested PointerField --> ChapTargetInitiatorSecret
@@ -35064,12 +35592,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Location
-																			if blindfoldSecretInfoElement.GetLocation() != "" {
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																			} else {
-																				// Empty string, set to null
-																				blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																			}
+																			// Write-only attribute must remain null in Terraform state.
+																			blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																			// resource specToModelNested StringField --> StoreProvider
 																			if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -35109,11 +35633,23 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																			}
 
 																			// resource specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			// State Healing: preserve prior value when API returns empty or redacted for this field.
+																			{
+																				apiValUrl := clearSecretInfoElement.GetUrl()
+																				isRedactedUrl := false
+																				isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																				if apiValUrl != "" && !isRedactedUrl {
+																					clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																				} else {
+																					var priorValUrl types.String
+																					priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																					if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																						clearSecretInfoAttributeMap["url"] = priorValUrl
+																					} else {
+																						clearSecretInfoAttributeMap["url"] = types.StringNull()
+																					}
+																				}
 																			}
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -35165,7 +35701,19 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																	fleetSecretTypeModel.SecretInfoChoice = finalObj
 																} else {
 																	// The OneOf field is nil in the source spec, so set the Terraform object to null.
-																	fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofModelAttributeMap)
+																	// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+																	// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+																	// user originally configured and Terraform does not detect a false drift.
+																	{
+																		savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret").AtName("secret_info_choice")
+																		var savedSecretInfoChoice types.Object
+																		stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																		if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																			fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																		} else {
+																			fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofModelAttributeMap)
+																		}
+																	}
 																}
 
 																// This field needs to be converted to a types.ObjectValue before assignment.
@@ -35177,13 +35725,21 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																useChapAttributeMap["chap_target_initiator_secret"] = fleetSecretTypeModelObj
 
 															} else {
-																// The source field is nil (e.g. redacted by the API).
-																// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																// making this else-branch unreachable. The child OneOf handles the actual healing.
-																// The target is a types.Object, so we use types.ObjectNull.
-																useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																// The source field is nil (e.g. omitted or stripped by the API).
+																// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																// to heal inside specToModelNested.
+																// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+																{
+																	savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("chap_choice").AtName("use_chap").AtName("chap_target_initiator_secret")
+																	var savedPointerObject types.Object
+																	stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+																	if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																		useChapAttributeMap["chap_target_initiator_secret"] = savedPointerObject
+																	} else {
+																		useChapAttributeMap["chap_target_initiator_secret"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretModelAttributeMap)
+																	}
+																}
 															}
 
 															// resource specToModelNested StringField --> ChapTargetUsername
@@ -35229,6 +35785,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapSanAttributeMap["chap_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapSanAttributeMap["chap_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceModelAttributeMap)
 												}
 
@@ -35280,12 +35837,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -35325,11 +35878,23 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -35381,7 +35946,19 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -35393,13 +35970,21 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapSanAttributeMap["client_private_key"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("client_private_key")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapSanAttributeMap["client_private_key"] = savedPointerObject
+														} else {
+															netappBackendOntapSanAttributeMap["client_private_key"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeyModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested OneOfField --> DataLif
@@ -35450,6 +36035,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapSanAttributeMap["data_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapSanAttributeMap["data_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanDataLifModelAttributeMap)
 												}
 
@@ -35470,9 +36056,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														filteredMap[k] = v
 													}
 													delete(filteredMap, "ves.io/config-propagation-destination")
-													delete(filteredMap, "ves.io/app_type")
-													delete(filteredMap, "ves.io/api-scope")
-													delete(filteredMap, "ves.io/provider")
 													if len(filteredMap) > 0 {
 														labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 														response.Diagnostics.Append(labelsDiags...)
@@ -35544,6 +36127,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapSanAttributeMap["management_lif_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													netappBackendOntapSanAttributeMap["management_lif_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanManagementLifModelAttributeMap)
 												}
 
@@ -35587,12 +36171,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Location
-																if blindfoldSecretInfoElement.GetLocation() != "" {
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																} else {
-																	// Empty string, set to null
-																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																}
+																// Write-only attribute must remain null in Terraform state.
+																blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																// resource specToModelNested StringField --> StoreProvider
 																if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -35632,11 +36212,23 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																}
 
 																// resource specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																// State Healing: preserve prior value when API returns empty or redacted for this field.
+																{
+																	apiValUrl := clearSecretInfoElement.GetUrl()
+																	isRedactedUrl := false
+																	isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																	if apiValUrl != "" && !isRedactedUrl {
+																		clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																	} else {
+																		var priorValUrl types.String
+																		priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																		if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																			clearSecretInfoAttributeMap["url"] = priorValUrl
+																		} else {
+																			clearSecretInfoAttributeMap["url"] = types.StringNull()
+																		}
+																	}
 																}
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -35688,7 +36280,19 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetSecretTypeModel.SecretInfoChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
-														fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofModelAttributeMap)
+														// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+														// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+														// user originally configured and Terraform does not detect a false drift.
+														{
+															savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password").AtName("secret_info_choice")
+															var savedSecretInfoChoice types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+															if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+															} else {
+																fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofModelAttributeMap)
+															}
+														}
 													}
 
 													// This field needs to be converted to a types.ObjectValue before assignment.
@@ -35700,13 +36304,21 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapSanAttributeMap["password"] = fleetSecretTypeModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
-													// The target is a types.Object, so we use types.ObjectNull.
-													netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
+													// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+													{
+														savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("netapp_trident").AtName("backend_choice").AtName("netapp_backend_ontap_san").AtName("password")
+														var savedPointerObject types.Object
+														stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+														if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+															netappBackendOntapSanAttributeMap["password"] = savedPointerObject
+														} else {
+															netappBackendOntapSanAttributeMap["password"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordModelAttributeMap)
+														}
+													}
 												}
 
 												// resource specToModelNested StringField --> Region
@@ -35734,9 +36346,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																filteredMap[k] = v
 															}
 															delete(filteredMap, "ves.io/config-propagation-destination")
-															delete(filteredMap, "ves.io/app_type")
-															delete(filteredMap, "ves.io/api-scope")
-															delete(filteredMap, "ves.io/provider")
 															if len(filteredMap) > 0 {
 																labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 																response.Diagnostics.Append(labelsDiags...)
@@ -35842,6 +36451,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																fleetOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																fleetOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanStorageVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 															}
 
@@ -35903,11 +36513,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = fleetOntapVolumeDefaultsModelObj
 
 														} else {
-															// The source field is nil (e.g. redacted by the API).
-															// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-															// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-															// because the API may always return a non-nil struct (with REDACTED values) for this field,
-															// making this else-branch unreachable. The child OneOf handles the actual healing.
+															// The source field is nil (e.g. omitted or stripped by the API).
+															// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+															// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+															// to heal inside specToModelNested.
 															// The target is a types.Object, so we use types.ObjectNull.
 															fleetOntapVirtualStoragePoolTypeModel.VolumeDefaults = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanStorageVolumeDefaultsModelAttributeMap)
 														}
@@ -36067,6 +36676,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetOntapVolumeDefaultsModel.QosPolicyChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetOntapVolumeDefaultsModel.QosPolicyChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanVolumeDefaultsQosPolicyChoiceModelAttributeMap)
 													}
 
@@ -36128,11 +36738,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 													netappBackendOntapSanAttributeMap["volume_defaults"] = fleetOntapVolumeDefaultsModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-													// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-													// because the API may always return a non-nil struct (with REDACTED values) for this field,
-													// making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													netappBackendOntapSanAttributeMap["volume_defaults"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanVolumeDefaultsModelAttributeMap)
 												}
@@ -36164,6 +36773,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 										netappTridentAttributeMap["backend_choice"] = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										netappTridentAttributeMap["backend_choice"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceModelAttributeMap)
 									}
 
@@ -36286,12 +36896,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Location
-																	if blindfoldSecretInfoElement.GetLocation() != "" {
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																	} else {
-																		// Empty string, set to null
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																	}
+																	// Write-only attribute must remain null in Terraform state.
+																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																	// resource specToModelNested StringField --> StoreProvider
 																	if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -36331,11 +36937,23 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Url
-																	if clearSecretInfoElement.GetUrl() != "" {
-																		clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																	} else {
-																		// Empty string, set to null
-																		clearSecretInfoAttributeMap["url"] = types.StringNull()
+																	// State Healing: preserve prior value when API returns empty or redacted for this field.
+																	{
+																		apiValUrl := clearSecretInfoElement.GetUrl()
+																		isRedactedUrl := false
+																		isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																		if apiValUrl != "" && !isRedactedUrl {
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																		} else {
+																			var priorValUrl types.String
+																			priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																			if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																				clearSecretInfoAttributeMap["url"] = priorValUrl
+																			} else {
+																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			}
+																		}
 																	}
 
 																	clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -36387,7 +37005,19 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 															fleetSecretTypeModel.SecretInfoChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
-															fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofModelAttributeMap)
+															// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+															// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+															// user originally configured and Terraform does not detect a false drift.
+															{
+																savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
+																var savedSecretInfoChoice types.Object
+																stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																	fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																} else {
+																	fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofModelAttributeMap)
+																}
+															}
 														}
 
 														// This field needs to be converted to a types.ObjectValue before assignment.
@@ -36399,13 +37029,21 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetFlashArrayEndpointModel.ApiToken = fleetSecretTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
-														// The target is a types.Object, so we use types.ObjectNull.
-														fleetFlashArrayEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_array").AtName("flash_arrays").AtListIndex(ii).AtName("api_token")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																fleetFlashArrayEndpointModel.ApiToken = savedPointerObject
+															} else {
+																fleetFlashArrayEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenModelAttributeMap)
+															}
+														}
 													}
 
 													// resource specToModelNested MapOfStringField --> Labels
@@ -36417,9 +37055,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 															filteredMap[k] = v
 														}
 														delete(filteredMap, "ves.io/config-propagation-destination")
-														delete(filteredMap, "ves.io/app_type")
-														delete(filteredMap, "ves.io/api-scope")
-														delete(filteredMap, "ves.io/provider")
 														if len(filteredMap) > 0 {
 															labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 															response.Diagnostics.Append(labelsDiags...)
@@ -36485,6 +37120,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetFlashArrayEndpointModel.MgmtEndpointChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetFlashArrayEndpointModel.MgmtEndpointChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysMgmtEndpointModelAttributeMap)
 													}
 
@@ -36527,11 +37163,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 											fleetPsoArrayCfgModel.FlashArray = fleetFlashArrayTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											fleetPsoArrayCfgModel.FlashArray = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayModelAttributeMap)
 										}
@@ -36604,12 +37239,8 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Location
-																	if blindfoldSecretInfoElement.GetLocation() != "" {
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-																	} else {
-																		// Empty string, set to null
-																		blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-																	}
+																	// Write-only attribute must remain null in Terraform state.
+																	blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 																	// resource specToModelNested StringField --> StoreProvider
 																	if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -36649,11 +37280,23 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 																	}
 
 																	// resource specToModelNested RequiredStringField --> Url
-																	if clearSecretInfoElement.GetUrl() != "" {
-																		clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																	} else {
-																		// Empty string, set to null
-																		clearSecretInfoAttributeMap["url"] = types.StringNull()
+																	// State Healing: preserve prior value when API returns empty or redacted for this field.
+																	{
+																		apiValUrl := clearSecretInfoElement.GetUrl()
+																		isRedactedUrl := false
+																		isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+																		if apiValUrl != "" && !isRedactedUrl {
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+																		} else {
+																			var priorValUrl types.String
+																			priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																			if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																				clearSecretInfoAttributeMap["url"] = priorValUrl
+																			} else {
+																				clearSecretInfoAttributeMap["url"] = types.StringNull()
+																			}
+																		}
 																	}
 
 																	clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -36705,7 +37348,19 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 															fleetSecretTypeModel.SecretInfoChoice = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
-															fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofModelAttributeMap)
+															// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+															// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+															// user originally configured and Terraform does not detect a false drift.
+															{
+																savedSecretInfoChoicePath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token").AtName("secret_info_choice")
+																var savedSecretInfoChoice types.Object
+																stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+																if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+																	fleetSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+																} else {
+																	fleetSecretTypeModel.SecretInfoChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofModelAttributeMap)
+																}
+															}
 														}
 
 														// This field needs to be converted to a types.ObjectValue before assignment.
@@ -36717,13 +37372,21 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetFlashBladeEndpointModel.ApiToken = fleetSecretTypeModelObj
 
 													} else {
-														// The source field is nil (e.g. redacted by the API).
-														// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-														// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-														// because the API may always return a non-nil struct (with REDACTED values) for this field,
-														// making this else-branch unreachable. The child OneOf handles the actual healing.
-														// The target is a types.Object, so we use types.ObjectNull.
-														fleetFlashBladeEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+														// The source field is nil (e.g. omitted or stripped by the API).
+														// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+														// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+														// to heal inside specToModelNested.
+														// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+														{
+															savedPointerObjectPath := path.Root("storage_device_choice").AtName("storage_device_list").AtName("storage_devices").AtListIndex(i).AtName("device_choice").AtName("pure_service_orchestrator").AtName("arrays").AtName("flash_blade").AtName("flash_blades").AtListIndex(ii).AtName("api_token")
+															var savedPointerObject types.Object
+															stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+															if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+																fleetFlashBladeEndpointModel.ApiToken = savedPointerObject
+															} else {
+																fleetFlashBladeEndpointModel.ApiToken = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenModelAttributeMap)
+															}
+														}
 													}
 
 													// resource specToModelNested MapOfStringField --> Lables
@@ -36792,6 +37455,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetFlashBladeEndpointModel.MgmtEndpointChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetFlashBladeEndpointModel.MgmtEndpointChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesMgmtEndpointModelAttributeMap)
 													}
 
@@ -36844,6 +37508,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 														fleetFlashBladeEndpointModel.NfsEndpointChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														fleetFlashBladeEndpointModel.NfsEndpointChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesNfsEndpointModelAttributeMap)
 													}
 
@@ -36875,11 +37540,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 											fleetPsoArrayCfgModel.FlashBlade = fleetFlashBladeTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											fleetPsoArrayCfgModel.FlashBlade = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeModelAttributeMap)
 										}
@@ -36893,11 +37557,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 										pureServiceOrchestratorAttributeMap["arrays"] = fleetPsoArrayCfgModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-										// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-										// here because the API may always return a non-nil struct (with REDACTED values) for this
-										// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										pureServiceOrchestratorAttributeMap["arrays"] = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysModelAttributeMap)
 									}
@@ -36943,6 +37606,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 							fleetFleetStorageDeviceTypeModel.DeviceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							fleetFleetStorageDeviceTypeModel.DeviceChoice = types.ObjectNull(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceModelAttributeMap)
 						}
 
@@ -37001,6 +37665,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.StorageDeviceChoice = types.ObjectNull(FleetStorageDeviceChoiceModelAttributeMap)
 	}
 
@@ -37160,6 +37825,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.StorageInterfaceChoice = types.ObjectNull(FleetStorageInterfaceChoiceModelAttributeMap)
 	}
 
@@ -37278,9 +37944,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 								filteredMap[k] = v
 							}
 							delete(filteredMap, "ves.io/config-propagation-destination")
-							delete(filteredMap, "ves.io/app_type")
-							delete(filteredMap, "ves.io/api-scope")
-							delete(filteredMap, "ves.io/provider")
 							if len(filteredMap) > 0 {
 								labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 								response.Diagnostics.Append(labelsDiags...)
@@ -37410,11 +38073,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 												dualStackAttributeMap["ipv4"] = fleetIpv4AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv4"] = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressVerDualStackIpv4ModelAttributeMap)
 											}
@@ -37444,11 +38106,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 												dualStackAttributeMap["ipv6"] = fleetIpv6AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv6"] = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressVerDualStackIpv6ModelAttributeMap)
 											}
@@ -37538,6 +38199,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 									fleetIpAddrTypeModel.VerChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									fleetIpAddrTypeModel.VerChoice = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressVerModelAttributeMap)
 								}
 
@@ -37550,11 +38212,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 								fleetNextHopTypeModel.NexthopAddress = fleetIpAddrTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
 								// The target is a types.Object, so we use types.ObjectNull.
 								fleetNextHopTypeModel.NexthopAddress = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopNexthopAddressModelAttributeMap)
 							}
@@ -37584,11 +38245,10 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 							fleetStaticRouteTypeModel.Nexthop = fleetNextHopTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-							// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-							// because the API may always return a non-nil struct (with REDACTED values) for this field,
-							// making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							fleetStaticRouteTypeModel.Nexthop = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesNexthopModelAttributeMap)
 						}
@@ -37694,6 +38354,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 									fleetIpSubnetTypeModel.VerChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									fleetIpSubnetTypeModel.VerChoice = types.ObjectNull(FleetStorageStaticRoutesChoiceStorageStaticRoutesStorageRoutesSubnetsVerModelAttributeMap)
 								}
 
@@ -37761,6 +38422,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.StorageStaticRoutesChoice = types.ObjectNull(FleetStorageStaticRoutesChoiceModelAttributeMap)
 	}
 
@@ -37920,6 +38582,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.UsbPolicyChoice = types.ObjectNull(FleetUsbPolicyChoiceModelAttributeMap)
 	}
 
@@ -38030,6 +38693,7 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.VmChoice = types.ObjectNull(FleetVmChoiceModelAttributeMap)
 	}
 
@@ -38062,9 +38726,6 @@ func (r *ResourceF5XCFleet) Update(ctx context.Context, request resource.UpdateR
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for StorageDeviceChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.StorageDeviceChoice = utils.ResolveUnknowns(planStorageDeviceChoice, data.StorageDeviceChoice)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -38106,7 +38767,7 @@ func (r *ResourceF5XCFleet) Delete(ctx context.Context, request resource.DeleteR
 	err = r.client.DeleteObject(ctx, ves_io_schema_fleet.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

@@ -14,12 +14,12 @@
 page_title: "f5xc_aws_vpc_site Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  AWS VPC site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in AWS VPC.<br>It can be used to automatically site creation in the AWS VPC.<br><br>View will create following child objects.<br><br>* Site
+  Use this data source to get information about an existing aws_vpc_site object.
 ---
 
 # f5xc_aws_vpc_site (Data Source)
 
-AWS VPC site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in AWS VPC.<br>It can be used to automatically site creation in the AWS VPC.<br><br>View will create following child objects.<br><br>* Site
+Use this data source to get information about an existing aws_vpc_site object.
 
 ## Example Usage
 

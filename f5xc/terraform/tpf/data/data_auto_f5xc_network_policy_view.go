@@ -456,8 +456,8 @@ func (d *DataSourceF5XCNetworkPolicyView) Metadata(ctx context.Context, request 
 func (r *DataSourceF5XCNetworkPolicyView) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Network policy site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in Network policy.<br>It can be used to either automatically create or Manually assisted site creation in Network policy.<br><br>View will create following child objects.<br><br>* Site",
-		Description:         "Network policy site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in Network policy. It can be used to either automatically create or Manually assisted site creation in Network policy. View will create following child objects. Site",
+		MarkdownDescription: "Use this data source to get information about an existing network_policy_view object.",
+		Description:         "Use this data source to get information about an existing network_policy_view object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

@@ -14,12 +14,12 @@
 page_title: "f5xc_route Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  route object is used to configuring L7 routing decision. route is made of three things<br>1. Match condition for incoming request<br>2. Actions to take if match is true<br>3. Whether custom java script processing is enabled for this route match.
+  Use this data source to get information about an existing route object.
 ---
 
 # f5xc_route (Data Source)
 
-route object is used to configuring L7 routing decision. route is made of three things<br>1. Match condition for incoming request<br>2. Actions to take if match is true<br>3. Whether custom java script processing is enabled for this route match.
+Use this data source to get information about an existing route object.
 
 ## Example Usage
 

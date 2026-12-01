@@ -639,7 +639,6 @@ func (r *ResourceF5XCAwsTgwSiteSetVipInfo) Update(ctx context.Context, request r
 		)
 		return
 	}
-
 	_, err = r.client.CustomAPI(ctx, "POST", customUpdateURI, customUpdateRPCFQN, yamlReq)
 	if err != nil {
 		response.Diagnostics.AddError(
@@ -689,7 +688,11 @@ func (r *ResourceF5XCAwsTgwSiteSetVipInfo) Delete(ctx context.Context, request r
 	customDeleteRPCFQN := "ves.io.schema.views.aws_tgw_site.CustomAPI.SetVIPInfo"
 
 	customDeleteURI := fmt.Sprintf("/public/namespaces/%s/aws_tgw_site/%s/set_vip_info", data.Namespace.ValueString(), data.Name.ValueString())
-	_, err = r.client.CustomAPI(ctx, "POST", customDeleteURI, customDeleteRPCFQN, "")
+	deleteFn := func() error {
+		_, deleteErr := r.client.CustomAPI(ctx, "POST", customDeleteURI, customDeleteRPCFQN, "")
+		return deleteErr
+	}
+	err = deleteFn()
 	if err != nil {
 		tflog.Warn(ctx, fmt.Sprintf("Best-effort delete tolerated backend error for %s: %s", "aws_tgw_site_set_vip_info", err))
 		err = nil
@@ -699,7 +702,7 @@ func (r *ResourceF5XCAwsTgwSiteSetVipInfo) Delete(ctx context.Context, request r
 	time.Sleep(5 * time.Millisecond)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

@@ -2434,8 +2434,8 @@ func (d *DataSourceF5XCFleet) Metadata(ctx context.Context, request datasource.M
 func (r *DataSourceF5XCFleet) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Fleet is used to configure infrastructure components (like nodes) in one or<br>more F5XC customer edge sites homogeneously. Fleet configuration has<br>following information,<br>* Software image release to be deployed on the fleet<br>* List of devices to be configured on every node<br>* Connections between the virtual networks in the site<br>* Security policies applied in the site<br><br>Fleet object must be created in the 'system' namespace for the tenant<br><br>Associating Fleet with Site<br><br>Fleet has a field called 'fleet_label'. When a fleet object is created, system automatically creates a known_label<br>'ves.io/fleet=<fleet_label>'. The known_label is created in the 'shared' namespace for the tenant.<br>A site is made 'member of fleet' when this known_label is added to the site. A site can have at most one known_label<br>of type 'ves.io/fleet' and hence belongs to exactly one fleet at any given time.<br><br>When a site becomes member of fleet, all nodes in site also become 'member of fleet'. The fleet configuration<br>is applied on all nodes that are member of the fleet.<br><br>Fleet and Virtual Site<br><br>Both Fleet and Virtual Sites select a list of sites based on the labels. But, there is a major difference between<br>virtual_site and Fleet. Virtual_sites are intersecting sub sets of available sites. Fleet is non intersecting subset<br>of available sites compared to other Fleets. As a result, at most one Fleet configuration if applied on a Site.<br><br>However to enable other features like monitoring, deploying application or jobs on sites represented by fleet,<br>system will automatically create a virtual_site in shared namespace representing all sites in a fleet.",
-		Description:         "Fleet is used to configure infrastructure components (like nodes) in one or more F5XC customer edge sites homogeneously. Fleet configuration has following information, Software image release to be deployed on the fleet List of devices to be configured on every node Connections between the virtual networks in the site Security policies applied in the site Fleet object must be created in the 'system' namespace for the tenant Associating Fleet with Site Fleet has a field called 'fleet_label'. When a fleet object is created, system automatically creates a known_label 'ves.io/fleet=<fleet_label>'. The known_label is created in the 'shared' namespace for the tenant. A site is made 'member of fleet' when this known_label is added to the site. A site can have at most one known_label of type 'ves.io/fleet' and hence belongs to exactly one fleet at any given time. When a site becomes member of fleet, all nodes in site also become 'member of fleet'. The fleet configuration is applied on all nodes that are member of the fleet. Fleet and Virtual Site Both Fleet and Virtual Sites select a list of sites based on the labels. But, there is a major difference between virtual_site and Fleet. Virtual_sites are intersecting sub sets of available sites. Fleet is non intersecting subset of available sites compared to other Fleets. As a result, at most one Fleet configuration if applied on a Site. However to enable other features like monitoring, deploying application or jobs on sites represented by fleet, system will automatically create a virtual_site in shared namespace representing all sites in a fleet.",
+		MarkdownDescription: "Use this data source to get information about an existing fleet object.",
+		Description:         "Use this data source to get information about an existing fleet object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -8320,12 +8320,8 @@ func (d *DataSourceF5XCFleet) Read(ctx context.Context, request datasource.ReadR
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStorageIscsiChapPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -8489,12 +8485,8 @@ func (d *DataSourceF5XCFleet) Read(ctx context.Context, request datasource.ReadR
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceHpeStoragePasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -8787,12 +8779,8 @@ func (d *DataSourceF5XCFleet) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -9091,12 +9079,8 @@ func (d *DataSourceF5XCFleet) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapNasPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -9735,12 +9719,8 @@ func (d *DataSourceF5XCFleet) Read(ctx context.Context, request datasource.ReadR
 																			}
 
 																			// data specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
-																			}
+																			// State Healing: preserve empty string — do not convert "" to null for this field.
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																			response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -9896,12 +9876,8 @@ func (d *DataSourceF5XCFleet) Read(ctx context.Context, request datasource.ReadR
 																			}
 
 																			// data specToModelNested RequiredStringField --> Url
-																			if clearSecretInfoElement.GetUrl() != "" {
-																				clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																			} else {
-																				// Empty string, set to null
-																				clearSecretInfoAttributeMap["url"] = types.StringNull()
-																			}
+																			// State Healing: preserve empty string — do not convert "" to null for this field.
+																			clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																			clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanChapChoiceUseChapChapTargetInitiatorSecretSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																			response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -10110,12 +10086,8 @@ func (d *DataSourceF5XCFleet) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanClientPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -10404,12 +10376,8 @@ func (d *DataSourceF5XCFleet) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoiceNetappTridentBackendChoiceNetappBackendOntapSanPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -11088,12 +11056,8 @@ func (d *DataSourceF5XCFleet) Read(ctx context.Context, request datasource.ReadR
 																	}
 
 																	// data specToModelNested RequiredStringField --> Url
-																	if clearSecretInfoElement.GetUrl() != "" {
-																		clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																	} else {
-																		// Empty string, set to null
-																		clearSecretInfoAttributeMap["url"] = types.StringNull()
-																	}
+																	// State Healing: preserve empty string — do not convert "" to null for this field.
+																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																	clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashArrayFlashArraysApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																	response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -11392,12 +11356,8 @@ func (d *DataSourceF5XCFleet) Read(ctx context.Context, request datasource.ReadR
 																	}
 
 																	// data specToModelNested RequiredStringField --> Url
-																	if clearSecretInfoElement.GetUrl() != "" {
-																		clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																	} else {
-																		// Empty string, set to null
-																		clearSecretInfoAttributeMap["url"] = types.StringNull()
-																	}
+																	// State Healing: preserve empty string — do not convert "" to null for this field.
+																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																	clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(FleetStorageDeviceChoiceStorageDeviceListStorageDevicesDeviceChoicePureServiceOrchestratorArraysFlashBladeFlashBladesApiTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																	response.Diagnostics.Append(clearSecretInfoObjDiags...)

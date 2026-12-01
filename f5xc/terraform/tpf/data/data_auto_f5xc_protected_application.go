@@ -2113,8 +2113,8 @@ func (d *DataSourceF5XCProtectedApplication) Metadata(ctx context.Context, reque
 func (r *DataSourceF5XCProtectedApplication) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Configures application protected by Bot Defense",
-		Description:         "Configures application protected by Bot Defense",
+		MarkdownDescription: "Use this data source to get information about an existing protected_application object.",
+		Description:         "Use this data source to get information about an existing protected_application object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

@@ -117,8 +117,8 @@ func (d *DataSourceF5XCInfraprotectAsnPrefix) Metadata(ctx context.Context, requ
 func (r *DataSourceF5XCInfraprotectAsnPrefix) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DDoS transit Prefix Information",
-		Description:         "DDoS transit Prefix Information",
+		MarkdownDescription: "Use this data source to get information about an existing infraprotect_asn_prefix object.",
+		Description:         "Use this data source to get information about an existing infraprotect_asn_prefix object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

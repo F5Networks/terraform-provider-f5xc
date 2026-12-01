@@ -14,12 +14,12 @@
 page_title: "f5xc_dns_zone Data Source - F5 XC Distributed Cloud"
 subcategory: "DNS & Edge Services"
 description: |-
-  DNS Zone object is used for configuring Primary and Secondary DNS zones.<br><br>User configures zone 'example.com'<br><br>Status for this object will show following<br><br>* List of nameservers<br><br>User can configure DNS records for a Primary zone and a Secondary zone will<br>transfer the DNS records from the primary DNS servers.
+  Use this data source to get information about an existing dns_zone object.
 ---
 
 # f5xc_dns_zone (Data Source)
 
-DNS Zone object is used for configuring Primary and Secondary DNS zones.<br><br>User configures zone 'example.com'<br><br>Status for this object will show following<br><br>* List of nameservers<br><br>User can configure DNS records for a Primary zone and a Secondary zone will<br>transfer the DNS records from the primary DNS servers.
+Use this data source to get information about an existing dns_zone object.
 
 ## Example Usage
 

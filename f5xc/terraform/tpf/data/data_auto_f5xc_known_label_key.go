@@ -51,8 +51,8 @@ func (d *DataSourceF5XCKnownLabelKey) Metadata(ctx context.Context, request data
 func (r *DataSourceF5XCKnownLabelKey) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Get Label Key Request Get Label Key Request is used in following way namespace = shared if query = QUERY_ALL_LABEL_KEYS then key is ignored and complete list of label keys from current tenant's shared namespace and ves-io/shared namespace are returned if query = QUERY_EXACT_LABEL_KEY then label key matching exact key is returned from list of labels in current tenants shared namespace and ves-io/shared namespace if query = QUERY_PREFIX_LABEL_KEYS then label keys matching key are returned from list of labels in current tenants shared namespace and ves-io shared namespace are returned",
-		Description:         "Get Label Key Request Get Label Key Request is used in following way namespace = shared if query = QUERY_ALL_LABEL_KEYS then key is ignored and complete list of label keys from current tenant's shared namespace and ves-io/shared namespace are returned if query = QUERY_EXACT_LABEL_KEY then label key matching exact key is returned from list of labels in current tenants shared namespace and ves-io/shared namespace if query = QUERY_PREFIX_LABEL_KEYS then label keys matching key are returned from list of labels in current tenants shared namespace and ves-io shared namespace are returned",
+		MarkdownDescription: "Use this data source to get information about an existing known_label_key object.",
+		Description:         "Use this data source to get information about an existing known_label_key object.",
 
 		Attributes: map[string]schema.Attribute{
 			"namespace": schema.StringAttribute{

@@ -295,8 +295,8 @@ func (d *DataSourceF5XCEndpoint) Metadata(ctx context.Context, request datasourc
 func (r *DataSourceF5XCEndpoint) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Endpoint object represent the actual endpoint that provides the service (Origin Server).<br>Sometimes due to dynamic discovery of the endpoints, single endpoint object may result in<br>multiple actual discovered endpoints",
-		Description:         "Endpoint object represent the actual endpoint that provides the service (Origin Server). Sometimes due to dynamic discovery of the endpoints, single endpoint object may result in multiple actual discovered endpoints",
+		MarkdownDescription: "Use this data source to get information about an existing endpoint object.",
+		Description:         "Use this data source to get information about an existing endpoint object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

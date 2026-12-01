@@ -14,12 +14,12 @@
 page_title: "f5xc_bot_network_policy Data Source - F5 XC Distributed Cloud"
 subcategory: "Bot Defense"
 description: |-
-  Configures Bot network Policy
+  Use this data source to get information about an existing bot_network_policy object.
 ---
 
 # f5xc_bot_network_policy (Data Source)
 
-Configures Bot network Policy
+Use this data source to get information about an existing bot_network_policy object.
 
 ## Example Usage
 

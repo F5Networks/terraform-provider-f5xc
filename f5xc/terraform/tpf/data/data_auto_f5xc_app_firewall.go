@@ -531,8 +531,8 @@ func (d *DataSourceF5XCAppFirewall) Metadata(ctx context.Context, request dataso
 func (r *DataSourceF5XCAppFirewall) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "WAF Configuration",
-		Description:         "WAF Configuration",
+		MarkdownDescription: "Use this data source to get information about an existing app_firewall object.",
+		Description:         "Use this data source to get information about an existing app_firewall object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

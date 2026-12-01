@@ -87,8 +87,8 @@ func (d *DataSourceF5XCSegment) Metadata(ctx context.Context, request datasource
 func (r *DataSourceF5XCSegment) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Network Segment.",
-		Description:         "Network Segment.",
+		MarkdownDescription: "Use this data source to get information about an existing segment object.",
+		Description:         "Use this data source to get information about an existing segment object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

@@ -1424,8 +1424,8 @@ func (d *DataSourceF5XCTcpLoadbalancer) Metadata(ctx context.Context, request da
 func (r *DataSourceF5XCTcpLoadbalancer) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "TCP load balancer view defines a required parameters that can be used in CRUD, to create and manage TCP load balancer.<br>It can be used to create TCP load balancer and TCP load balancer with SNI.<br><br>View will create following child objects.<br><br>* Virtual-host<br>* default route<br>* clusters<br>* endpoints<br>* advertise policy",
-		Description:         "TCP load balancer view defines a required parameters that can be used in CRUD, to create and manage TCP load balancer. It can be used to create TCP load balancer and TCP load balancer with SNI. View will create following child objects. Virtual-host default route clusters endpoints advertise policy",
+		MarkdownDescription: "Use this data source to get information about an existing tcp_loadbalancer object.",
+		Description:         "Use this data source to get information about an existing tcp_loadbalancer object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -6164,12 +6164,8 @@ func (d *DataSourceF5XCTcpLoadbalancer) Read(ctx context.Context, request dataso
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(TcpLoadbalancerLoadbalancerTypeTlsTcpTlsCertificatesChoiceTlsParametersTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)

@@ -1953,7 +1953,7 @@ func (r *ResourceF5XCDnsZone) Schema(ctx context.Context, request resource.Schem
 									listvalidator.SizeAtMost(50000),
 								},
 								PlanModifiers: []planmodifier.List{
-									listplanmodifier.UseStateForUnknown(),
+									listplanmodifier.UseNonNullStateForUnknown(),
 									rrsetlistmergemodifier.New(),
 								},
 								NestedObject: schema.NestedAttributeObject{
@@ -5146,7 +5146,7 @@ func (r *ResourceF5XCDnsZone) Schema(ctx context.Context, request resource.Schem
 								Optional:            true,
 								Computed:            true,
 								PlanModifiers: []planmodifier.String{
-									stringplanmodifier.UseStateForUnknown(),
+									stringplanmodifier.UseNonNullStateForUnknown(),
 								},
 							},
 							"primary_servers": schema.ListAttribute{
@@ -8638,7 +8638,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -8704,8 +8704,8 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -8753,8 +8753,8 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -8823,15 +8823,17 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 						dnsZoneRRSetModel := DnsZoneRRSet{}
 
 						// resource specToModelNested StringField --> Description
-						// State Healing (create/update): API returns "" for this field — preserve plan value instead of converting to null.
+						// State Healing: preserve prior value when API returns empty or redacted for this field.
 						{
 							apiValDescription := defaultRrSetGroupElement.GetDescription()
-							if apiValDescription != "" {
+							isRedactedDescription := false
+
+							if apiValDescription != "" && !isRedactedDescription {
 								dnsZoneRRSetModel.Description = types.StringValue(apiValDescription)
 							} else {
 								var priorValDescription types.String
-								response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group").AtListIndex(i).AtName("description"), &priorValDescription)...)
-								if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
+								priorDiagsDescription := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group").AtListIndex(i).AtName("description"), &priorValDescription)
+								if !priorDiagsDescription.HasError() && !priorValDescription.IsNull() && !utils.ValueContainsUnknown(priorValDescription) {
 									dnsZoneRRSetModel.Description = priorValDescription
 								} else {
 									dnsZoneRRSetModel.Description = types.StringNull()
@@ -9261,6 +9263,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 												dnsZoneDSRecordValueModel.DigestChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetCdsRecordValuesDigestChoiceModelAttributeMap)
 											}
 
@@ -9587,6 +9590,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 												dnsZoneDSRecordValueModel.DigestChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetDsRecordValuesDigestChoiceModelAttributeMap)
 											}
 
@@ -9771,11 +9775,10 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 										lbRecordAttributeMap["value"] = objectRefTypeModelModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										lbRecordAttributeMap["value"] = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetLbRecordValueModelAttributeMap)
 									}
@@ -10375,6 +10378,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 												dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetSshfpRecordValuesFingerprintTypeModelAttributeMap)
 											}
 
@@ -10577,6 +10581,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 							dnsZoneRRSetModel.TypeRecordSetChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							dnsZoneRRSetModel.TypeRecordSetChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetModelAttributeMap)
 						}
 
@@ -10592,16 +10597,17 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 					}
 					{
 						var plannedDefaultRrSetGroup types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &plannedDefaultRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						planDiagsDefaultRrSetGroup := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &plannedDefaultRrSetGroup)
+						if !planDiagsDefaultRrSetGroup.HasError() {
+							mergedDefaultRrSetGroup, mergedDefaultRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedDefaultRrSetGroup, defaultRrSetGroupListValue)
+							response.Diagnostics.Append(mergedDefaultRrSetGroupDiags...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+							primaryAttributeMap["default_rr_set_group"] = mergedDefaultRrSetGroup
+						} else {
+							primaryAttributeMap["default_rr_set_group"] = defaultRrSetGroupListValue
 						}
-						mergedDefaultRrSetGroup, mergedDefaultRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedDefaultRrSetGroup, defaultRrSetGroupListValue)
-						response.Diagnostics.Append(mergedDefaultRrSetGroupDiags...)
-						if response.Diagnostics.HasError() {
-							return
-						}
-						primaryAttributeMap["default_rr_set_group"] = mergedDefaultRrSetGroup
 					}
 
 				} else {
@@ -10610,16 +10616,17 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 					// Assign a null `types.ListValue`.
 					{
 						var plannedDefaultRrSetGroup types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &plannedDefaultRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						planDiagsDefaultRrSetGroup := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &plannedDefaultRrSetGroup)
+						if !planDiagsDefaultRrSetGroup.HasError() {
+							mergedDefaultRrSetGroup, mergedDefaultRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedDefaultRrSetGroup, types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryDefaultRrSetGroupModelAttributeMap}))
+							response.Diagnostics.Append(mergedDefaultRrSetGroupDiags...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+							primaryAttributeMap["default_rr_set_group"] = mergedDefaultRrSetGroup
+						} else {
+							primaryAttributeMap["default_rr_set_group"] = types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryDefaultRrSetGroupModelAttributeMap})
 						}
-						mergedDefaultRrSetGroup, mergedDefaultRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedDefaultRrSetGroup, types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryDefaultRrSetGroupModelAttributeMap}))
-						response.Diagnostics.Append(mergedDefaultRrSetGroupDiags...)
-						if response.Diagnostics.HasError() {
-							return
-						}
-						primaryAttributeMap["default_rr_set_group"] = mergedDefaultRrSetGroup
 					}
 
 				}
@@ -10676,6 +10683,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 						dnsZoneDNSSECModeModel.ModeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						dnsZoneDNSSECModeModel.ModeChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDnssecModeModeModelAttributeMap)
 					}
 
@@ -10688,11 +10696,10 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 					primaryAttributeMap["dnssec_mode"] = dnsZoneDNSSECModeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					primaryAttributeMap["dnssec_mode"] = types.ObjectNull(DnsZoneDnsTypePrimaryDnssecModeModelAttributeMap)
 				}
@@ -10739,11 +10746,10 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 							dnsZoneRRSetGroupModel.Metadata = dnsZoneMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							dnsZoneRRSetGroupModel.Metadata = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupMetadataModelAttributeMap)
 						}
@@ -10758,15 +10764,17 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 								dnsZoneRRSetModel := DnsZoneRRSet{}
 
 								// resource specToModelNested StringField --> Description
-								// State Healing (create/update): API returns "" for this field — preserve plan value instead of converting to null.
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
 								{
 									apiValDescription := rrSetElement.GetDescription()
-									if apiValDescription != "" {
+									isRedactedDescription := false
+
+									if apiValDescription != "" && !isRedactedDescription {
 										dnsZoneRRSetModel.Description = types.StringValue(apiValDescription)
 									} else {
 										var priorValDescription types.String
-										response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group").AtListIndex(i).AtName("rr_set").AtListIndex(ii).AtName("description"), &priorValDescription)...)
-										if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
+										priorDiagsDescription := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group").AtListIndex(i).AtName("rr_set").AtListIndex(ii).AtName("description"), &priorValDescription)
+										if !priorDiagsDescription.HasError() && !priorValDescription.IsNull() && !utils.ValueContainsUnknown(priorValDescription) {
 											dnsZoneRRSetModel.Description = priorValDescription
 										} else {
 											dnsZoneRRSetModel.Description = types.StringNull()
@@ -11196,6 +11204,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 														dnsZoneDSRecordValueModel.DigestChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetCdsRecordValuesDigestChoiceModelAttributeMap)
 													}
 
@@ -11522,6 +11531,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 														dnsZoneDSRecordValueModel.DigestChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetDsRecordValuesDigestChoiceModelAttributeMap)
 													}
 
@@ -11706,11 +11716,10 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 												lbRecordAttributeMap["value"] = objectRefTypeModelModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												lbRecordAttributeMap["value"] = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetLbRecordValueModelAttributeMap)
 											}
@@ -12310,6 +12319,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 														dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetSshfpRecordValuesFingerprintTypeModelAttributeMap)
 													}
 
@@ -12512,6 +12522,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 									dnsZoneRRSetModel.TypeRecordSetChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									dnsZoneRRSetModel.TypeRecordSetChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetModelAttributeMap)
 								}
 
@@ -12546,16 +12557,17 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 					}
 					{
 						var plannedRrSetGroup types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &plannedRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						planDiagsRrSetGroup := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &plannedRrSetGroup)
+						if !planDiagsRrSetGroup.HasError() {
+							mergedRrSetGroup, mergedRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedRrSetGroup, rrSetGroupListValue)
+							response.Diagnostics.Append(mergedRrSetGroupDiags...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+							primaryAttributeMap["rr_set_group"] = mergedRrSetGroup
+						} else {
+							primaryAttributeMap["rr_set_group"] = rrSetGroupListValue
 						}
-						mergedRrSetGroup, mergedRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedRrSetGroup, rrSetGroupListValue)
-						response.Diagnostics.Append(mergedRrSetGroupDiags...)
-						if response.Diagnostics.HasError() {
-							return
-						}
-						primaryAttributeMap["rr_set_group"] = mergedRrSetGroup
 					}
 
 				} else {
@@ -12564,16 +12576,17 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 					// Assign a null `types.ListValue`.
 					{
 						var plannedRrSetGroup types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &plannedRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						planDiagsRrSetGroup := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &plannedRrSetGroup)
+						if !planDiagsRrSetGroup.HasError() {
+							mergedRrSetGroup, mergedRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedRrSetGroup, types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryRrSetGroupModelAttributeMap}))
+							response.Diagnostics.Append(mergedRrSetGroupDiags...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+							primaryAttributeMap["rr_set_group"] = mergedRrSetGroup
+						} else {
+							primaryAttributeMap["rr_set_group"] = types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryRrSetGroupModelAttributeMap})
 						}
-						mergedRrSetGroup, mergedRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedRrSetGroup, types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryRrSetGroupModelAttributeMap}))
-						response.Diagnostics.Append(mergedRrSetGroupDiags...)
-						if response.Diagnostics.HasError() {
-							return
-						}
-						primaryAttributeMap["rr_set_group"] = mergedRrSetGroup
 					}
 
 				}
@@ -12652,6 +12665,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 					primaryAttributeMap["soa_record_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					primaryAttributeMap["soa_record_parameters_choice"] = types.ObjectNull(DnsZoneDnsTypePrimarySoaRecordParametersChoiceModelAttributeMap)
 				}
 
@@ -12755,12 +12769,8 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -12800,11 +12810,23 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("secondary").AtName("tsig_key_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(DnsZoneDnsTypeSecondaryTsigKeyValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -12843,7 +12865,19 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 						dnsZoneSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						dnsZoneSecretTypeModel.SecretInfoChoice = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("dns_type_choice").AtName("secondary").AtName("tsig_key_value").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								dnsZoneSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								dnsZoneSecretTypeModel.SecretInfoChoice = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -12855,13 +12889,21 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 					secondaryAttributeMap["tsig_key_value"] = dnsZoneSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					secondaryAttributeMap["tsig_key_value"] = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("dns_type_choice").AtName("secondary").AtName("tsig_key_value")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							secondaryAttributeMap["tsig_key_value"] = savedPointerObject
+						} else {
+							secondaryAttributeMap["tsig_key_value"] = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueModelAttributeMap)
+						}
+					}
 				}
 
 				secondaryObj, secondaryObjDiags := types.ObjectValue(DnsZoneDnsTypeSecondaryModelAttributeMap, secondaryAttributeMap)
@@ -12894,6 +12936,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.DnsTypeChoice = types.ObjectNull(DnsZoneDnsTypeModelAttributeMap)
 	}
 
@@ -12972,6 +13015,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 			dnsZoneNsRBACModel.ModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsZoneNsRBACModel.ModeChoice = types.ObjectNull(DnsZoneNamespaceRbacModeModelAttributeMap)
 		}
 
@@ -13097,20 +13141,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -13205,15 +13236,17 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 						dnsZoneRRSetModel := DnsZoneRRSet{}
 
 						// resource specToModelNested StringField --> Description
-						// State Healing: API returns "" for this field — preserve prior state value instead of converting to null.
+						// State Healing: preserve prior value when API returns empty or redacted for this field.
 						{
 							apiValDescription := defaultRrSetGroupElement.GetDescription()
-							if apiValDescription != "" {
+							isRedactedDescription := false
+
+							if apiValDescription != "" && !isRedactedDescription {
 								dnsZoneRRSetModel.Description = types.StringValue(apiValDescription)
 							} else {
 								var priorValDescription types.String
-								response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group").AtListIndex(i).AtName("description"), &priorValDescription)...)
-								if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
+								priorDiagsDescription := request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group").AtListIndex(i).AtName("description"), &priorValDescription)
+								if !priorDiagsDescription.HasError() && !priorValDescription.IsNull() && !utils.ValueContainsUnknown(priorValDescription) {
 									dnsZoneRRSetModel.Description = priorValDescription
 								} else {
 									dnsZoneRRSetModel.Description = types.StringNull()
@@ -13643,6 +13676,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 												dnsZoneDSRecordValueModel.DigestChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetCdsRecordValuesDigestChoiceModelAttributeMap)
 											}
 
@@ -13969,6 +14003,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 												dnsZoneDSRecordValueModel.DigestChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetDsRecordValuesDigestChoiceModelAttributeMap)
 											}
 
@@ -14153,11 +14188,10 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 										lbRecordAttributeMap["value"] = objectRefTypeModelModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										lbRecordAttributeMap["value"] = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetLbRecordValueModelAttributeMap)
 									}
@@ -14757,6 +14791,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 												dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetSshfpRecordValuesFingerprintTypeModelAttributeMap)
 											}
 
@@ -14959,6 +14994,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 							dnsZoneRRSetModel.TypeRecordSetChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							dnsZoneRRSetModel.TypeRecordSetChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetModelAttributeMap)
 						}
 
@@ -14974,9 +15010,9 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 					}
 					{
 						var priorDefaultRrSetGroup types.List
-						response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &priorDefaultRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsDefaultRrSetGroup := request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &priorDefaultRrSetGroup)
+						if priorDiagsDefaultRrSetGroup.HasError() {
+							priorDefaultRrSetGroup = types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryDefaultRrSetGroupModelAttributeMap})
 						}
 						mergedDefaultRrSetGroup, mergedDefaultRrSetGroupDiags := utils.MergeRRSetListForRead(ctx, priorDefaultRrSetGroup, defaultRrSetGroupListValue)
 						response.Diagnostics.Append(mergedDefaultRrSetGroupDiags...)
@@ -14992,9 +15028,9 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 					// Assign a null `types.ListValue`.
 					{
 						var priorDefaultRrSetGroup types.List
-						response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &priorDefaultRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsDefaultRrSetGroup := request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &priorDefaultRrSetGroup)
+						if priorDiagsDefaultRrSetGroup.HasError() {
+							priorDefaultRrSetGroup = types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryDefaultRrSetGroupModelAttributeMap})
 						}
 						mergedDefaultRrSetGroup, mergedDefaultRrSetGroupDiags := utils.MergeRRSetListForRead(ctx, priorDefaultRrSetGroup, types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryDefaultRrSetGroupModelAttributeMap}))
 						response.Diagnostics.Append(mergedDefaultRrSetGroupDiags...)
@@ -15073,11 +15109,10 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 					primaryAttributeMap["dnssec_mode"] = dnsZoneDNSSECModeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					primaryAttributeMap["dnssec_mode"] = types.ObjectNull(DnsZoneDnsTypePrimaryDnssecModeModelAttributeMap)
 				}
@@ -15124,11 +15159,10 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 							dnsZoneRRSetGroupModel.Metadata = dnsZoneMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							dnsZoneRRSetGroupModel.Metadata = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupMetadataModelAttributeMap)
 						}
@@ -15143,15 +15177,17 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 								dnsZoneRRSetModel := DnsZoneRRSet{}
 
 								// resource specToModelNested StringField --> Description
-								// State Healing: API returns "" for this field — preserve prior state value instead of converting to null.
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
 								{
 									apiValDescription := rrSetElement.GetDescription()
-									if apiValDescription != "" {
+									isRedactedDescription := false
+
+									if apiValDescription != "" && !isRedactedDescription {
 										dnsZoneRRSetModel.Description = types.StringValue(apiValDescription)
 									} else {
 										var priorValDescription types.String
-										response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group").AtListIndex(i).AtName("rr_set").AtListIndex(ii).AtName("description"), &priorValDescription)...)
-										if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
+										priorDiagsDescription := request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group").AtListIndex(i).AtName("rr_set").AtListIndex(ii).AtName("description"), &priorValDescription)
+										if !priorDiagsDescription.HasError() && !priorValDescription.IsNull() && !utils.ValueContainsUnknown(priorValDescription) {
 											dnsZoneRRSetModel.Description = priorValDescription
 										} else {
 											dnsZoneRRSetModel.Description = types.StringNull()
@@ -15581,6 +15617,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 														dnsZoneDSRecordValueModel.DigestChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetCdsRecordValuesDigestChoiceModelAttributeMap)
 													}
 
@@ -15907,6 +15944,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 														dnsZoneDSRecordValueModel.DigestChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetDsRecordValuesDigestChoiceModelAttributeMap)
 													}
 
@@ -16091,11 +16129,10 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 												lbRecordAttributeMap["value"] = objectRefTypeModelModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												lbRecordAttributeMap["value"] = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetLbRecordValueModelAttributeMap)
 											}
@@ -16695,6 +16732,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 														dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetSshfpRecordValuesFingerprintTypeModelAttributeMap)
 													}
 
@@ -16897,6 +16935,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 									dnsZoneRRSetModel.TypeRecordSetChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									dnsZoneRRSetModel.TypeRecordSetChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetModelAttributeMap)
 								}
 
@@ -16931,9 +16970,9 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 					}
 					{
 						var priorRrSetGroup types.List
-						response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &priorRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsRrSetGroup := request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &priorRrSetGroup)
+						if priorDiagsRrSetGroup.HasError() {
+							priorRrSetGroup = types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryRrSetGroupModelAttributeMap})
 						}
 						mergedRrSetGroup, mergedRrSetGroupDiags := utils.MergeRRSetListForRead(ctx, priorRrSetGroup, rrSetGroupListValue)
 						response.Diagnostics.Append(mergedRrSetGroupDiags...)
@@ -16949,9 +16988,9 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 					// Assign a null `types.ListValue`.
 					{
 						var priorRrSetGroup types.List
-						response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &priorRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						priorDiagsRrSetGroup := request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &priorRrSetGroup)
+						if priorDiagsRrSetGroup.HasError() {
+							priorRrSetGroup = types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryRrSetGroupModelAttributeMap})
 						}
 						mergedRrSetGroup, mergedRrSetGroupDiags := utils.MergeRRSetListForRead(ctx, priorRrSetGroup, types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryRrSetGroupModelAttributeMap}))
 						response.Diagnostics.Append(mergedRrSetGroupDiags...)
@@ -17143,12 +17182,8 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -17188,11 +17223,23 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("dns_type_choice").AtName("secondary").AtName("tsig_key_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(DnsZoneDnsTypeSecondaryTsigKeyValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17232,13 +17279,13 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
 						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-						// secret_info_choice object from prior Terraform state so that the model reflects what the
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 						// user originally configured and Terraform does not detect a false drift.
 						{
 							savedSecretInfoChoicePath := path.Root("dns_type_choice").AtName("secondary").AtName("tsig_key_value").AtName("secret_info_choice")
 							var savedSecretInfoChoice types.Object
 							stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 								dnsZoneSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 							} else {
 								dnsZoneSecretTypeModel.SecretInfoChoice = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueSecretInfoOneofModelAttributeMap)
@@ -17255,13 +17302,21 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 					secondaryAttributeMap["tsig_key_value"] = dnsZoneSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					secondaryAttributeMap["tsig_key_value"] = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("dns_type_choice").AtName("secondary").AtName("tsig_key_value")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							secondaryAttributeMap["tsig_key_value"] = savedPointerObject
+						} else {
+							secondaryAttributeMap["tsig_key_value"] = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueModelAttributeMap)
+						}
+					}
 				}
 
 				secondaryObj, secondaryObjDiags := types.ObjectValue(DnsZoneDnsTypeSecondaryModelAttributeMap, secondaryAttributeMap)
@@ -17294,6 +17349,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.DnsTypeChoice = types.ObjectNull(DnsZoneDnsTypeModelAttributeMap)
 	}
 
@@ -17372,6 +17428,7 @@ func (r *ResourceF5XCDnsZone) Read(ctx context.Context, request resource.ReadReq
 			dnsZoneNsRBACModel.ModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsZoneNsRBACModel.ModeChoice = types.ObjectNull(DnsZoneNamespaceRbacModeModelAttributeMap)
 		}
 
@@ -20622,7 +20679,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -20631,7 +20688,9 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 	}
 
 	// Replace object
-	err = r.client.ReplaceObject(ctx, ves_io_schema_dns_zone.ObjectType, req)
+	err = utils.UpdateWithTransientRetry(ctx, "dns_zone", func() error {
+		return r.client.ReplaceObject(ctx, ves_io_schema_dns_zone.ObjectType, req)
+	})
 	if err != nil {
 		response.Diagnostics.AddError(
 			"Client Error", utils.SanitizeAPIError(ctx, "replace", "dns_zone", err),
@@ -20685,8 +20744,8 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -20734,8 +20793,8 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -20804,15 +20863,17 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 						dnsZoneRRSetModel := DnsZoneRRSet{}
 
 						// resource specToModelNested StringField --> Description
-						// State Healing (create/update): API returns "" for this field — preserve plan value instead of converting to null.
+						// State Healing: preserve prior value when API returns empty or redacted for this field.
 						{
 							apiValDescription := defaultRrSetGroupElement.GetDescription()
-							if apiValDescription != "" {
+							isRedactedDescription := false
+
+							if apiValDescription != "" && !isRedactedDescription {
 								dnsZoneRRSetModel.Description = types.StringValue(apiValDescription)
 							} else {
 								var priorValDescription types.String
-								response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group").AtListIndex(i).AtName("description"), &priorValDescription)...)
-								if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
+								priorDiagsDescription := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group").AtListIndex(i).AtName("description"), &priorValDescription)
+								if !priorDiagsDescription.HasError() && !priorValDescription.IsNull() && !utils.ValueContainsUnknown(priorValDescription) {
 									dnsZoneRRSetModel.Description = priorValDescription
 								} else {
 									dnsZoneRRSetModel.Description = types.StringNull()
@@ -21242,6 +21303,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 												dnsZoneDSRecordValueModel.DigestChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetCdsRecordValuesDigestChoiceModelAttributeMap)
 											}
 
@@ -21568,6 +21630,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 												dnsZoneDSRecordValueModel.DigestChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetDsRecordValuesDigestChoiceModelAttributeMap)
 											}
 
@@ -21752,11 +21815,10 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 										lbRecordAttributeMap["value"] = objectRefTypeModelModelObj
 
 									} else {
-										// The source field is nil (e.g. redacted by the API).
-										// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-										// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-										// because the API may always return a non-nil struct (with REDACTED values) for this field,
-										// making this else-branch unreachable. The child OneOf handles the actual healing.
+										// The source field is nil (e.g. omitted or stripped by the API).
+										// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+										// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+										// to heal inside specToModelNested.
 										// The target is a types.Object, so we use types.ObjectNull.
 										lbRecordAttributeMap["value"] = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetLbRecordValueModelAttributeMap)
 									}
@@ -22356,6 +22418,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 												dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetSshfpRecordValuesFingerprintTypeModelAttributeMap)
 											}
 
@@ -22558,6 +22621,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 							dnsZoneRRSetModel.TypeRecordSetChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							dnsZoneRRSetModel.TypeRecordSetChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDefaultRrSetGroupTypeRecordSetModelAttributeMap)
 						}
 
@@ -22573,16 +22637,17 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 					}
 					{
 						var plannedDefaultRrSetGroup types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &plannedDefaultRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						planDiagsDefaultRrSetGroup := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &plannedDefaultRrSetGroup)
+						if !planDiagsDefaultRrSetGroup.HasError() {
+							mergedDefaultRrSetGroup, mergedDefaultRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedDefaultRrSetGroup, defaultRrSetGroupListValue)
+							response.Diagnostics.Append(mergedDefaultRrSetGroupDiags...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+							primaryAttributeMap["default_rr_set_group"] = mergedDefaultRrSetGroup
+						} else {
+							primaryAttributeMap["default_rr_set_group"] = defaultRrSetGroupListValue
 						}
-						mergedDefaultRrSetGroup, mergedDefaultRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedDefaultRrSetGroup, defaultRrSetGroupListValue)
-						response.Diagnostics.Append(mergedDefaultRrSetGroupDiags...)
-						if response.Diagnostics.HasError() {
-							return
-						}
-						primaryAttributeMap["default_rr_set_group"] = mergedDefaultRrSetGroup
 					}
 
 				} else {
@@ -22591,16 +22656,17 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 					// Assign a null `types.ListValue`.
 					{
 						var plannedDefaultRrSetGroup types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &plannedDefaultRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						planDiagsDefaultRrSetGroup := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("default_rr_set_group"), &plannedDefaultRrSetGroup)
+						if !planDiagsDefaultRrSetGroup.HasError() {
+							mergedDefaultRrSetGroup, mergedDefaultRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedDefaultRrSetGroup, types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryDefaultRrSetGroupModelAttributeMap}))
+							response.Diagnostics.Append(mergedDefaultRrSetGroupDiags...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+							primaryAttributeMap["default_rr_set_group"] = mergedDefaultRrSetGroup
+						} else {
+							primaryAttributeMap["default_rr_set_group"] = types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryDefaultRrSetGroupModelAttributeMap})
 						}
-						mergedDefaultRrSetGroup, mergedDefaultRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedDefaultRrSetGroup, types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryDefaultRrSetGroupModelAttributeMap}))
-						response.Diagnostics.Append(mergedDefaultRrSetGroupDiags...)
-						if response.Diagnostics.HasError() {
-							return
-						}
-						primaryAttributeMap["default_rr_set_group"] = mergedDefaultRrSetGroup
 					}
 
 				}
@@ -22657,6 +22723,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 						dnsZoneDNSSECModeModel.ModeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						dnsZoneDNSSECModeModel.ModeChoice = types.ObjectNull(DnsZoneDnsTypePrimaryDnssecModeModeModelAttributeMap)
 					}
 
@@ -22669,11 +22736,10 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 					primaryAttributeMap["dnssec_mode"] = dnsZoneDNSSECModeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					primaryAttributeMap["dnssec_mode"] = types.ObjectNull(DnsZoneDnsTypePrimaryDnssecModeModelAttributeMap)
 				}
@@ -22720,11 +22786,10 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 							dnsZoneRRSetGroupModel.Metadata = dnsZoneMessageMetaTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							dnsZoneRRSetGroupModel.Metadata = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupMetadataModelAttributeMap)
 						}
@@ -22739,15 +22804,17 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 								dnsZoneRRSetModel := DnsZoneRRSet{}
 
 								// resource specToModelNested StringField --> Description
-								// State Healing (create/update): API returns "" for this field — preserve plan value instead of converting to null.
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
 								{
 									apiValDescription := rrSetElement.GetDescription()
-									if apiValDescription != "" {
+									isRedactedDescription := false
+
+									if apiValDescription != "" && !isRedactedDescription {
 										dnsZoneRRSetModel.Description = types.StringValue(apiValDescription)
 									} else {
 										var priorValDescription types.String
-										response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group").AtListIndex(i).AtName("rr_set").AtListIndex(ii).AtName("description"), &priorValDescription)...)
-										if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
+										priorDiagsDescription := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group").AtListIndex(i).AtName("rr_set").AtListIndex(ii).AtName("description"), &priorValDescription)
+										if !priorDiagsDescription.HasError() && !priorValDescription.IsNull() && !utils.ValueContainsUnknown(priorValDescription) {
 											dnsZoneRRSetModel.Description = priorValDescription
 										} else {
 											dnsZoneRRSetModel.Description = types.StringNull()
@@ -23177,6 +23244,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 														dnsZoneDSRecordValueModel.DigestChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetCdsRecordValuesDigestChoiceModelAttributeMap)
 													}
 
@@ -23503,6 +23571,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 														dnsZoneDSRecordValueModel.DigestChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dnsZoneDSRecordValueModel.DigestChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetDsRecordValuesDigestChoiceModelAttributeMap)
 													}
 
@@ -23687,11 +23756,10 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 												lbRecordAttributeMap["value"] = objectRefTypeModelModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												lbRecordAttributeMap["value"] = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetLbRecordValueModelAttributeMap)
 											}
@@ -24291,6 +24359,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 														dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														dnsZoneSSHFPRecordValueModel.FingerprintTypeChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetSshfpRecordValuesFingerprintTypeModelAttributeMap)
 													}
 
@@ -24493,6 +24562,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 									dnsZoneRRSetModel.TypeRecordSetChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									dnsZoneRRSetModel.TypeRecordSetChoice = types.ObjectNull(DnsZoneDnsTypePrimaryRrSetGroupRrSetTypeRecordSetModelAttributeMap)
 								}
 
@@ -24527,16 +24597,17 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 					}
 					{
 						var plannedRrSetGroup types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &plannedRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						planDiagsRrSetGroup := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &plannedRrSetGroup)
+						if !planDiagsRrSetGroup.HasError() {
+							mergedRrSetGroup, mergedRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedRrSetGroup, rrSetGroupListValue)
+							response.Diagnostics.Append(mergedRrSetGroupDiags...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+							primaryAttributeMap["rr_set_group"] = mergedRrSetGroup
+						} else {
+							primaryAttributeMap["rr_set_group"] = rrSetGroupListValue
 						}
-						mergedRrSetGroup, mergedRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedRrSetGroup, rrSetGroupListValue)
-						response.Diagnostics.Append(mergedRrSetGroupDiags...)
-						if response.Diagnostics.HasError() {
-							return
-						}
-						primaryAttributeMap["rr_set_group"] = mergedRrSetGroup
 					}
 
 				} else {
@@ -24545,16 +24616,17 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 					// Assign a null `types.ListValue`.
 					{
 						var plannedRrSetGroup types.List
-						response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &plannedRrSetGroup)...)
-						if response.Diagnostics.HasError() {
-							return
+						planDiagsRrSetGroup := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("primary").AtName("rr_set_group"), &plannedRrSetGroup)
+						if !planDiagsRrSetGroup.HasError() {
+							mergedRrSetGroup, mergedRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedRrSetGroup, types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryRrSetGroupModelAttributeMap}))
+							response.Diagnostics.Append(mergedRrSetGroupDiags...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+							primaryAttributeMap["rr_set_group"] = mergedRrSetGroup
+						} else {
+							primaryAttributeMap["rr_set_group"] = types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryRrSetGroupModelAttributeMap})
 						}
-						mergedRrSetGroup, mergedRrSetGroupDiags := utils.MergeRRSetListForApply(ctx, plannedRrSetGroup, types.ListNull(types.ObjectType{AttrTypes: DnsZoneDnsTypePrimaryRrSetGroupModelAttributeMap}))
-						response.Diagnostics.Append(mergedRrSetGroupDiags...)
-						if response.Diagnostics.HasError() {
-							return
-						}
-						primaryAttributeMap["rr_set_group"] = mergedRrSetGroup
 					}
 
 				}
@@ -24633,6 +24705,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 					primaryAttributeMap["soa_record_parameters_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					primaryAttributeMap["soa_record_parameters_choice"] = types.ObjectNull(DnsZoneDnsTypePrimarySoaRecordParametersChoiceModelAttributeMap)
 				}
 
@@ -24736,12 +24809,8 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -24781,11 +24850,23 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("dns_type_choice").AtName("secondary").AtName("tsig_key_value").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(DnsZoneDnsTypeSecondaryTsigKeyValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -24824,7 +24905,19 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 						dnsZoneSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						dnsZoneSecretTypeModel.SecretInfoChoice = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("dns_type_choice").AtName("secondary").AtName("tsig_key_value").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								dnsZoneSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								dnsZoneSecretTypeModel.SecretInfoChoice = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -24836,13 +24929,21 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 					secondaryAttributeMap["tsig_key_value"] = dnsZoneSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					secondaryAttributeMap["tsig_key_value"] = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("dns_type_choice").AtName("secondary").AtName("tsig_key_value")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							secondaryAttributeMap["tsig_key_value"] = savedPointerObject
+						} else {
+							secondaryAttributeMap["tsig_key_value"] = types.ObjectNull(DnsZoneDnsTypeSecondaryTsigKeyValueModelAttributeMap)
+						}
+					}
 				}
 
 				secondaryObj, secondaryObjDiags := types.ObjectValue(DnsZoneDnsTypeSecondaryModelAttributeMap, secondaryAttributeMap)
@@ -24875,6 +24976,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.DnsTypeChoice = types.ObjectNull(DnsZoneDnsTypeModelAttributeMap)
 	}
 
@@ -24953,6 +25055,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 			dnsZoneNsRBACModel.ModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dnsZoneNsRBACModel.ModeChoice = types.ObjectNull(DnsZoneNamespaceRbacModeModelAttributeMap)
 		}
 
@@ -25041,11 +25144,17 @@ func (r *ResourceF5XCDnsZone) Delete(ctx context.Context, request resource.Delet
 	opts := []vesapi.CallOpt{}
 	opts = append(opts, vesapi.WithFailIfReferred())
 	err = utils.DeleteWithTransientRetry(ctx, "dns_zone", func() error {
-		return r.client.DeleteObject(ctx, ves_io_schema_dns_zone.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
+		deleteErr := r.client.DeleteObject(ctx, ves_io_schema_dns_zone.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
+		if deleteErr != nil && !utils.IsNotFoundError(deleteErr) {
+			if _, getErr := r.client.GetObject(ctx, ves_io_schema_dns_zone.ObjectType, data.Namespace.ValueString(), data.Name.ValueString()); utils.IsNotFoundError(getErr) {
+				return nil
+			}
+		}
+		return deleteErr
 	})
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

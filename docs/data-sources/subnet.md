@@ -14,12 +14,12 @@
 page_title: "f5xc_subnet Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  Subnet object is used to support VMs/pods with multiple interfaces,<br>with each one in a different subnet.
+  Use this data source to get information about an existing subnet object.
 ---
 
 # f5xc_subnet (Data Source)
 
-Subnet object is used to support VMs/pods with multiple interfaces,<br>with each one in a different subnet.
+Use this data source to get information about an existing subnet object.
 
 ## Example Usage
 

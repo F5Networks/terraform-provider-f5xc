@@ -2117,8 +2117,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Metadata(ctx context.Context, request 
 func (r *DataSourceF5XCGlobalLogReceiver) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Global Log Receiver is used to specify a receiver (s3 bucket, etc.) for periodic streaming of access logs",
-		Description:         "Global Log Receiver is used to specify a receiver (s3 bucket, etc.) for periodic streaming of access logs",
+		MarkdownDescription: "Use this data source to get information about an existing global_log_receiver object.",
+		Description:         "Use this data source to get information about an existing global_log_receiver object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -5852,12 +5852,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -6306,12 +6302,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverAzureReceiverConnectionStringSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -6836,12 +6828,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -7167,12 +7155,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 														}
 
 														// data specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
-														}
+														// State Healing: preserve empty string — do not convert "" to null for this field.
+														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 														response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -7946,12 +7930,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 											}
 
 											// data specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
-											}
+											// State Healing: preserve empty string — do not convert "" to null for this field.
+											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 											response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -8140,12 +8120,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 											}
 
 											// data specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
-											}
+											// State Healing: preserve empty string — do not convert "" to null for this field.
+											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 											response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -8707,12 +8683,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 														}
 
 														// data specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
-														}
+														// State Healing: preserve empty string — do not convert "" to null for this field.
+														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 														response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -9449,12 +9421,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 														}
 
 														// data specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
-														}
+														// State Healing: preserve empty string — do not convert "" to null for this field.
+														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 														response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -9786,12 +9754,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverNewRelicReceiverApiKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -10393,12 +10357,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 														}
 
 														// data specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
-														}
+														// State Healing: preserve empty string — do not convert "" to null for this field.
+														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 														response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -11431,12 +11391,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -11711,12 +11667,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 														}
 
 														// data specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
-														}
+														// State Healing: preserve empty string — do not convert "" to null for this field.
+														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 														response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -12048,12 +12000,8 @@ func (d *DataSourceF5XCGlobalLogReceiver) Read(ctx context.Context, request data
 								}
 
 								// data specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
-								}
+								// State Healing: preserve empty string — do not convert "" to null for this field.
+								clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSumoLogicReceiverUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 								response.Diagnostics.Append(clearSecretInfoObjDiags...)

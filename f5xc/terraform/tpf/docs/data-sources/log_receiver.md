@@ -14,12 +14,12 @@
 page_title: "f5xc_log_receiver Data Source - F5 XC Distributed Cloud"
 subcategory: "Observability & Logging"
 description: |-
-  Log Receiver is used to specify a receiver (syslog, splunk, datadog etc.,) to send the log. Log receiver need to be reachable on site local network.
+  Use this data source to get information about an existing log_receiver object.
 ---
 
 # f5xc_log_receiver (Data Source)
 
-Log Receiver is used to specify a receiver (syslog, splunk, datadog etc.,) to send the log. Log receiver need to be reachable on site local network.
+Use this data source to get information about an existing log_receiver object.
 
 ## Example Usage
 

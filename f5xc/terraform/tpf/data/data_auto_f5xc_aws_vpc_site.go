@@ -2693,8 +2693,8 @@ func (d *DataSourceF5XCAwsVpcSite) Metadata(ctx context.Context, request datasou
 func (r *DataSourceF5XCAwsVpcSite) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "AWS VPC site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in AWS VPC.<br>It can be used to automatically site creation in the AWS VPC.<br><br>View will create following child objects.<br><br>* Site",
-		Description:         "AWS VPC site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in AWS VPC. It can be used to automatically site creation in the AWS VPC. View will create following child objects. Site",
+		MarkdownDescription: "Use this data source to get information about an existing aws_vpc_site object.",
+		Description:         "Use this data source to get information about an existing aws_vpc_site object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -6000,12 +6000,8 @@ func (d *DataSourceF5XCAwsVpcSite) Read(ctx context.Context, request datasource.
 					}
 
 					// data specToModelNested RequiredStringField --> Url
-					if clearSecretInfoElement.GetUrl() != "" {
-						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-					} else {
-						// Empty string, set to null
-						clearSecretInfoAttributeMap["url"] = types.StringNull()
-					}
+					// State Healing: preserve empty string — do not convert "" to null for this field.
+					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 					clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(AwsVpcSiteAdminPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 					response.Diagnostics.Append(clearSecretInfoObjDiags...)

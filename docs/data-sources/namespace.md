@@ -14,12 +14,12 @@
 page_title: "f5xc_namespace Data Source - F5 XC Distributed Cloud"
 subcategory: "System & Governance"
 description: |-
-  namespace creates logical independent workspace within a tenant. Within a namespace contained objects should have unique names.<br><br>Object within a namespace can only refer to objects within the same namespace or shared namespace or ves-io/shared namespace<br><br>All monitoring is scoped by namespace<br><br>List within namespace lists objects within same namespace or shared namespace or ves-io/shared namespace<br><br>User roles can be scoped by namespace<br><br>The 'namespace' value of a namespace object itself is empty string
+  Use this data source to get information about an existing namespace object.
 ---
 
 # f5xc_namespace (Data Source)
 
-namespace creates logical independent workspace within a tenant. Within a namespace contained objects should have unique names.<br><br>Object within a namespace can only refer to objects within the same namespace or shared namespace or ves-io/shared namespace<br><br>All monitoring is scoped by namespace<br><br>List within namespace lists objects within same namespace or shared namespace or ves-io/shared namespace<br><br>User roles can be scoped by namespace<br><br>The 'namespace' value of a namespace object itself is empty string
+Use this data source to get information about an existing namespace object.
 
 ## Example Usage
 

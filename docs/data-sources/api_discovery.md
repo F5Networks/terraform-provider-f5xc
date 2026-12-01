@@ -14,12 +14,12 @@
 page_title: "f5xc_api_discovery Data Source - F5 XC Distributed Cloud"
 subcategory: "API Security & Management"
 description: |-
-  The api_discovery contains settings for API discovery
+  Use this data source to get information about an existing api_discovery object.
 ---
 
 # f5xc_api_discovery (Data Source)
 
-The api_discovery contains settings for API discovery
+Use this data source to get information about an existing api_discovery object.
 
 ## Example Usage
 

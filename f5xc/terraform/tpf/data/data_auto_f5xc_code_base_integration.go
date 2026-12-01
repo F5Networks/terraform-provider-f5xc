@@ -507,8 +507,8 @@ func (d *DataSourceF5XCCodeBaseIntegration) Metadata(ctx context.Context, reques
 func (r *DataSourceF5XCCodeBaseIntegration) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Code base integration",
-		Description:         "Code base integration",
+		MarkdownDescription: "Use this data source to get information about an existing code_base_integration object.",
+		Description:         "Use this data source to get information about an existing code_base_integration object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -1427,12 +1427,8 @@ func (d *DataSourceF5XCCodeBaseIntegration) Read(ctx context.Context, request da
 									}
 
 									// data specToModelNested RequiredStringField --> Url
-									if clearSecretInfoElement.GetUrl() != "" {
-										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-									} else {
-										// Empty string, set to null
-										clearSecretInfoAttributeMap["url"] = types.StringNull()
-									}
+									// State Healing: preserve empty string — do not convert "" to null for this field.
+									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 									clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CodeBaseIntegrationCodeBaseIntegrationTypeAzureReposAccessTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 									response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -1608,12 +1604,8 @@ func (d *DataSourceF5XCCodeBaseIntegration) Read(ctx context.Context, request da
 									}
 
 									// data specToModelNested RequiredStringField --> Url
-									if clearSecretInfoElement.GetUrl() != "" {
-										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-									} else {
-										// Empty string, set to null
-										clearSecretInfoAttributeMap["url"] = types.StringNull()
-									}
+									// State Healing: preserve empty string — do not convert "" to null for this field.
+									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 									clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CodeBaseIntegrationCodeBaseIntegrationTypeBitbucketPasswdSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 									response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -1797,12 +1789,8 @@ func (d *DataSourceF5XCCodeBaseIntegration) Read(ctx context.Context, request da
 									}
 
 									// data specToModelNested RequiredStringField --> Url
-									if clearSecretInfoElement.GetUrl() != "" {
-										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-									} else {
-										// Empty string, set to null
-										clearSecretInfoAttributeMap["url"] = types.StringNull()
-									}
+									// State Healing: preserve empty string — do not convert "" to null for this field.
+									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 									clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CodeBaseIntegrationCodeBaseIntegrationTypeBitbucketServerPasswdSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 									response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -1997,12 +1985,8 @@ func (d *DataSourceF5XCCodeBaseIntegration) Read(ctx context.Context, request da
 									}
 
 									// data specToModelNested RequiredStringField --> Url
-									if clearSecretInfoElement.GetUrl() != "" {
-										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-									} else {
-										// Empty string, set to null
-										clearSecretInfoAttributeMap["url"] = types.StringNull()
-									}
+									// State Healing: preserve empty string — do not convert "" to null for this field.
+									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 									clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CodeBaseIntegrationCodeBaseIntegrationTypeGithubAccessTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 									response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -2189,12 +2173,8 @@ func (d *DataSourceF5XCCodeBaseIntegration) Read(ctx context.Context, request da
 									}
 
 									// data specToModelNested RequiredStringField --> Url
-									if clearSecretInfoElement.GetUrl() != "" {
-										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-									} else {
-										// Empty string, set to null
-										clearSecretInfoAttributeMap["url"] = types.StringNull()
-									}
+									// State Healing: preserve empty string — do not convert "" to null for this field.
+									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 									clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CodeBaseIntegrationCodeBaseIntegrationTypeGithubEnterpriseAccessTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 									response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -2386,12 +2366,8 @@ func (d *DataSourceF5XCCodeBaseIntegration) Read(ctx context.Context, request da
 									}
 
 									// data specToModelNested RequiredStringField --> Url
-									if clearSecretInfoElement.GetUrl() != "" {
-										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-									} else {
-										// Empty string, set to null
-										clearSecretInfoAttributeMap["url"] = types.StringNull()
-									}
+									// State Healing: preserve empty string — do not convert "" to null for this field.
+									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 									clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CodeBaseIntegrationCodeBaseIntegrationTypeGitlabAccessTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 									response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -2567,12 +2543,8 @@ func (d *DataSourceF5XCCodeBaseIntegration) Read(ctx context.Context, request da
 									}
 
 									// data specToModelNested RequiredStringField --> Url
-									if clearSecretInfoElement.GetUrl() != "" {
-										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-									} else {
-										// Empty string, set to null
-										clearSecretInfoAttributeMap["url"] = types.StringNull()
-									}
+									// State Healing: preserve empty string — do not convert "" to null for this field.
+									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 									clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CodeBaseIntegrationCodeBaseIntegrationTypeGitlabEnterpriseAccessTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 									response.Diagnostics.Append(clearSecretInfoObjDiags...)

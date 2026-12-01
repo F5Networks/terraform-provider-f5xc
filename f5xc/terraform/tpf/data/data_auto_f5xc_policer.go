@@ -58,8 +58,8 @@ func (d *DataSourceF5XCPolicer) Metadata(ctx context.Context, request datasource
 func (r *DataSourceF5XCPolicer) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "* Policer objects enforces traffic rate limits<br>* network_policy_rule and fast_acl_rule can refer to a policer. Packets<br>matching those rules will be subjected to the traffic contract specified in<br>the policer",
-		Description:         "Policer objects enforces traffic rate limits network_policy_rule and fast_acl_rule can refer to a policer. Packets matching those rules will be subjected to the traffic contract specified in the policer",
+		MarkdownDescription: "Use this data source to get information about an existing policer object.",
+		Description:         "Use this data source to get information about an existing policer object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

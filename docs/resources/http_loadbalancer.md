@@ -31,7 +31,7 @@ To get more information about f5xc_http_loadbalancer, refer:
 # Example: Http Loadbalancer - Full
 
 resource "f5xc_origin_pool" "example" {
-  name                   = "example-http-op-n602nzk4"
+  name                   = "example-http-op-n602nz-149000"
   namespace              = "default"
   description            = "Acceptance test origin pool for HTTP load balancer"
   loadbalancer_algorithm = ["ROUND_ROBIN"]
@@ -63,13 +63,13 @@ resource "f5xc_origin_pool" "example" {
 }
 
 resource "f5xc_http_loadbalancer" "example" {
-  name      = "example-http-lb-n602nzk4"
+  name      = "example-http-lb-n602nz-149000"
   namespace = "default"
 
   description = "Acceptance test HTTP load balancer updated"
-  labels      = { env = "staging", tier = "edge" }
+  labels = { env = "staging", tier = "edge" }
 
-  domains = ["example-http-lb-n602nzk4.example.com"]
+  domains = ["example-http-lb-n602nz-149000.example.com"]
 
   loadbalancer_type_choice = {
     http = {
@@ -158,9 +158,9 @@ resource "f5xc_http_loadbalancer" "example" {
     disable_malware_protection = true
   }
 
-
-
-
+  
+  
+  
 }
 ```
 
@@ -6095,7 +6095,7 @@ Optional:
 - `path` (String) path The name of the path for the cookie. If no path is specified here, no path will be set for the cookie
 - `samesite_choice` (Attributes) samesite Controls whether or not a cookie is sent with cross-site requests<br>Exactly one of `ignore_samesite`, `samesite_lax`, `samesite_none`, or `samesite_strict` must be specified when `samesite_choice` is configured. (see [below for nested schema](#nestedatt--hash_policy_choice--ring_hash--hash_policy--policy_specifier_choice--cookie--samesite_choice))
 - `secure_choice` (Attributes) secure A cookie with the Secure attribute is only sent to the server with an encrypted request over the HTTPS protocol and therefore, is more resistant to man-in-the-middle attacks.<br>Exactly one of `add_secure` or `ignore_secure` must be specified when `secure_choice` is configured. (see [below for nested schema](#nestedatt--hash_policy_choice--ring_hash--hash_policy--policy_specifier_choice--cookie--secure_choice))
-- `ttl` (Number) ttl If specified, a cookie with the TTL will be generated if the cookie is not present. If the TTL is present and zero, the generated cookie will be a session cookie. TTL value is in milliseconds
+- `ttl` (Number) ttl If specified, a cookie with the TTL will be generated if the cookie is not present. If the TTL is present and zero, the generated cookie will be a session cookie. TTL value is in milliseconds<br>**Default:** `0`
 
 <a id="nestedatt--hash_policy_choice--ring_hash--hash_policy--policy_specifier_choice--cookie--httponly_choice"></a>
 ### Nested Schema for `hash_policy_choice.ring_hash.hash_policy.policy_specifier_choice.cookie.httponly_choice`
@@ -8891,7 +8891,7 @@ Optional:
 - `path` (String) path The name of the path for the cookie. If no path is specified here, no path will be set for the cookie
 - `samesite_choice` (Attributes) samesite Controls whether or not a cookie is sent with cross-site requests<br>Exactly one of `ignore_samesite`, `samesite_lax`, `samesite_none`, or `samesite_strict` must be specified when `samesite_choice` is configured. (see [below for nested schema](#nestedatt--routes--choice--simple_route--advanced_options--hash_policy_choice--specific_hash_policy--hash_policy--policy_specifier_choice--cookie--samesite_choice))
 - `secure_choice` (Attributes) secure A cookie with the Secure attribute is only sent to the server with an encrypted request over the HTTPS protocol and therefore, is more resistant to man-in-the-middle attacks.<br>Exactly one of `add_secure` or `ignore_secure` must be specified when `secure_choice` is configured. (see [below for nested schema](#nestedatt--routes--choice--simple_route--advanced_options--hash_policy_choice--specific_hash_policy--hash_policy--policy_specifier_choice--cookie--secure_choice))
-- `ttl` (Number) ttl If specified, a cookie with the TTL will be generated if the cookie is not present. If the TTL is present and zero, the generated cookie will be a session cookie. TTL value is in milliseconds
+- `ttl` (Number) ttl If specified, a cookie with the TTL will be generated if the cookie is not present. If the TTL is present and zero, the generated cookie will be a session cookie. TTL value is in milliseconds<br>**Default:** `0`
 
 <a id="nestedatt--routes--choice--simple_route--advanced_options--hash_policy_choice--specific_hash_policy--hash_policy--policy_specifier_choice--cookie--httponly_choice"></a>
 ### Nested Schema for `routes.choice.simple_route.advanced_options.hash_policy_choice.specific_hash_policy.hash_policy.policy_specifier_choice.cookie.httponly_choice`

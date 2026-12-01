@@ -654,17 +654,29 @@ func (r *ResourceF5XCSegmentConnection) Create(ctx context.Context, request reso
 		)
 		return
 	}
-
-	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
-	if response.Diagnostics.HasError() {
-		return
-	}
 	{
-		readReq := resource.ReadRequest{State: response.State}
-		readResp := &resource.ReadResponse{State: response.State}
+		// Populate a temporary state copy for Read(). If Read() fails after the backend
+		// create succeeded, sanitize Unknown and WriteOnly values to null so Terraform
+		// tracks the remote object as tainted without raising an invalid-result error.
+		tempState := response.State
+		response.Diagnostics.Append(tempState.Set(ctx, &data)...)
+		if response.Diagnostics.HasError() {
+			return
+		}
+		readReq := resource.ReadRequest{State: tempState}
+		readResp := &resource.ReadResponse{State: tempState}
 		r.Read(ctx, readReq, readResp)
 		response.Diagnostics.Append(readResp.Diagnostics...)
 		if response.Diagnostics.HasError() {
+			response.State = utils.SanitizeTaintedCreateState(ctx, &tempState)
+			return
+		}
+		if readResp.State.Raw.IsNull() {
+			response.Diagnostics.AddError(
+				"Read After Create Error",
+				fmt.Sprintf("Resource %s was not found immediately after create", "segment_connection"),
+			)
+			response.State = utils.SanitizeTaintedCreateState(ctx, &tempState)
 			return
 		}
 		response.State = readResp.State
@@ -758,20 +770,7 @@ func (r *ResourceF5XCSegmentConnection) Read(ctx context.Context, request resour
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -863,6 +862,7 @@ func (r *ResourceF5XCSegmentConnection) Read(ctx context.Context, request resour
 				segmentConnSegmentConnTypeModel.ConnectionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				segmentConnSegmentConnTypeModel.ConnectionChoice = types.ObjectNull(SegmentConnectionConnectionsConnectionChoiceModelAttributeMap)
 			}
 
@@ -1291,8 +1291,8 @@ func (r *ResourceF5XCSegmentConnection) Update(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -1340,8 +1340,8 @@ func (r *ResourceF5XCSegmentConnection) Update(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -1407,6 +1407,7 @@ func (r *ResourceF5XCSegmentConnection) Update(ctx context.Context, request reso
 				segmentConnSegmentConnTypeModel.ConnectionChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				segmentConnSegmentConnTypeModel.ConnectionChoice = types.ObjectNull(SegmentConnectionConnectionsConnectionChoiceModelAttributeMap)
 			}
 
@@ -1615,7 +1616,7 @@ func (r *ResourceF5XCSegmentConnection) Delete(ctx context.Context, request reso
 	err = r.client.ReplaceObject(ctx, ves_io_schema_segment_connection.ObjectType, replaceReq, opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

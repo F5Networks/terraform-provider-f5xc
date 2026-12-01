@@ -4596,7 +4596,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -4734,8 +4734,8 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -4783,8 +4783,8 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -4957,6 +4957,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					dedicatedInterfaceAttributeMap["monitoring_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dedicatedInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceDedicatedInterfaceMonitoringChoiceModelAttributeMap)
 				}
 
@@ -5023,6 +5024,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					dedicatedInterfaceAttributeMap["node_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dedicatedInterfaceAttributeMap["node_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceDedicatedInterfaceNodeChoiceModelAttributeMap)
 				}
 
@@ -5098,6 +5100,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					dedicatedInterfaceAttributeMap["primary_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dedicatedInterfaceAttributeMap["primary_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceDedicatedInterfacePrimaryChoiceModelAttributeMap)
 				}
 
@@ -5196,6 +5199,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					dedicatedManagementInterfaceAttributeMap["node_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dedicatedManagementInterfaceAttributeMap["node_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceDedicatedManagementInterfaceNodeChoiceModelAttributeMap)
 				}
 
@@ -5332,6 +5336,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 										netIfaceDHCPNetTypeModel.DnsChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										netIfaceDHCPNetTypeModel.DnsChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksDnsChoiceModelAttributeMap)
 									}
 
@@ -5417,6 +5422,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 										netIfaceDHCPNetTypeModel.GatewayChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										netIfaceDHCPNetTypeModel.GatewayChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksGatewayChoiceModelAttributeMap)
 									}
 
@@ -5459,6 +5465,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 										netIfaceDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										netIfaceDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 									}
 
@@ -5670,6 +5677,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 								dhcpServerAttributeMap["interfaces_addressing_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dhcpServerAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerInterfacesAddressingChoiceModelAttributeMap)
 							}
 
@@ -5824,6 +5832,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 								staticIpAttributeMap["network_prefix_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 							}
 
@@ -5854,6 +5863,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["address_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["address_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceModelAttributeMap)
 				}
 
@@ -6011,6 +6021,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 																netIfaceDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netIfaceDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -6217,6 +6228,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 														statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 													}
 
@@ -6247,6 +6259,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 											routerAttributeMap["address_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											routerAttributeMap["address_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 										}
 
@@ -6398,6 +6411,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 															localDnsAttributeMap["local_dns_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 														}
 
@@ -6428,6 +6442,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 												netIfaceIPV6DnsConfigModel.DnsChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												netIfaceIPV6DnsConfigModel.DnsChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 											}
 
@@ -6440,11 +6455,10 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 											routerAttributeMap["dns_config"] = netIfaceIPV6DnsConfigModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											routerAttributeMap["dns_config"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 										}
@@ -6476,6 +6490,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 								ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 							}
 
@@ -6652,6 +6667,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 								staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 							}
 
@@ -6698,7 +6714,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 							if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 								priorAttrs := priorOneOfObj.Attributes()
 								priorBranchValue, ok := priorAttrs[priorBranch]
-								if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+								if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 									attrTypes := finalObj.AttributeTypes(ctx)
 									mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 									for attrName, attrType := range attrTypes {
@@ -6721,6 +6737,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["ipv6_address_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["ipv6_address_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceModelAttributeMap)
 				}
 
@@ -6796,6 +6813,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["monitoring_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceMonitoringChoiceModelAttributeMap)
 				}
 
@@ -6941,6 +6959,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["network_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceNetworkChoiceModelAttributeMap)
 				}
 
@@ -7004,6 +7023,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["node_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["node_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceNodeChoiceModelAttributeMap)
 				}
 
@@ -7079,6 +7099,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["primary_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["primary_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfacePrimaryChoiceModelAttributeMap)
 				}
 
@@ -7145,6 +7166,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["vlan_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["vlan_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceVlanChoiceModelAttributeMap)
 				}
 
@@ -7260,6 +7282,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 								l2sriovInterfaceAttributeMap["vlan_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								l2sriovInterfaceAttributeMap["vlan_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceLayer2InterfaceLayer2InterfaceChoiceL2SriovInterfaceVlanChoiceModelAttributeMap)
 							}
 
@@ -7346,6 +7369,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					layer2InterfaceAttributeMap["layer2_interface_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					layer2InterfaceAttributeMap["layer2_interface_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceLayer2InterfaceLayer2InterfaceChoiceModelAttributeMap)
 				}
 
@@ -7445,6 +7469,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					tunnelInterfaceAttributeMap["network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tunnelInterfaceAttributeMap["network_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceNetworkChoiceModelAttributeMap)
 				}
 
@@ -7487,6 +7512,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					tunnelInterfaceAttributeMap["node_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tunnelInterfaceAttributeMap["node_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceNodeChoiceModelAttributeMap)
 				}
 
@@ -7631,6 +7657,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 						netIfaceStaticIPParametersTypeModel.NetworkPrefixChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						netIfaceStaticIPParametersTypeModel.NetworkPrefixChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceStaticIpNetworkPrefixChoiceModelAttributeMap)
 					}
 
@@ -7643,11 +7670,10 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					tunnelInterfaceAttributeMap["static_ip"] = netIfaceStaticIPParametersTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					tunnelInterfaceAttributeMap["static_ip"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceStaticIpModelAttributeMap)
 				}
@@ -7693,11 +7719,10 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					tunnelInterfaceAttributeMap["tunnel"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					tunnelInterfaceAttributeMap["tunnel"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceTunnelModelAttributeMap)
 				}
@@ -7730,6 +7755,7 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.InterfaceChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceModelAttributeMap)
 	}
 
@@ -7908,20 +7934,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -8120,6 +8133,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 					dedicatedInterfaceAttributeMap["monitoring_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dedicatedInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceDedicatedInterfaceMonitoringChoiceModelAttributeMap)
 				}
 
@@ -8638,6 +8652,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 										netIfaceDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										netIfaceDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 									}
 
@@ -9007,6 +9022,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 								staticIpAttributeMap["network_prefix_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 							}
 
@@ -9198,6 +9214,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 																netIfaceDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netIfaceDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -9438,6 +9455,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 											routerAttributeMap["address_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											routerAttributeMap["address_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 										}
 
@@ -9644,11 +9662,10 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 											routerAttributeMap["dns_config"] = netIfaceIPV6DnsConfigModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											routerAttributeMap["dns_config"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 										}
@@ -9859,6 +9876,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 								staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 							}
 
@@ -9905,7 +9923,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 							if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 								priorAttrs := priorOneOfObj.Attributes()
 								priorBranchValue, ok := priorAttrs[priorBranch]
-								if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+								if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 									attrTypes := finalObj.AttributeTypes(ctx)
 									mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 									for attrName, attrType := range attrTypes {
@@ -9928,6 +9946,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 					ethernetInterfaceAttributeMap["ipv6_address_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["ipv6_address_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceModelAttributeMap)
 				}
 
@@ -10003,6 +10022,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 					ethernetInterfaceAttributeMap["monitoring_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceMonitoringChoiceModelAttributeMap)
 				}
 
@@ -10570,6 +10590,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 					layer2InterfaceAttributeMap["layer2_interface_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					layer2InterfaceAttributeMap["layer2_interface_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceLayer2InterfaceLayer2InterfaceChoiceModelAttributeMap)
 				}
 
@@ -10714,6 +10735,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 					tunnelInterfaceAttributeMap["node_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tunnelInterfaceAttributeMap["node_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceNodeChoiceModelAttributeMap)
 				}
 
@@ -10858,6 +10880,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 						netIfaceStaticIPParametersTypeModel.NetworkPrefixChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						netIfaceStaticIPParametersTypeModel.NetworkPrefixChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceStaticIpNetworkPrefixChoiceModelAttributeMap)
 					}
 
@@ -10870,11 +10893,10 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 					tunnelInterfaceAttributeMap["static_ip"] = netIfaceStaticIPParametersTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					tunnelInterfaceAttributeMap["static_ip"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceStaticIpModelAttributeMap)
 				}
@@ -10920,11 +10942,10 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 					tunnelInterfaceAttributeMap["tunnel"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					tunnelInterfaceAttributeMap["tunnel"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceTunnelModelAttributeMap)
 				}
@@ -10957,6 +10978,7 @@ func (r *ResourceF5XCNetworkInterface) Read(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.InterfaceChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceModelAttributeMap)
 	}
 
@@ -12536,7 +12558,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -12673,8 +12695,8 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -12722,8 +12744,8 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -12896,6 +12918,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					dedicatedInterfaceAttributeMap["monitoring_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dedicatedInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceDedicatedInterfaceMonitoringChoiceModelAttributeMap)
 				}
 
@@ -12962,6 +12985,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					dedicatedInterfaceAttributeMap["node_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dedicatedInterfaceAttributeMap["node_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceDedicatedInterfaceNodeChoiceModelAttributeMap)
 				}
 
@@ -13037,6 +13061,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					dedicatedInterfaceAttributeMap["primary_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dedicatedInterfaceAttributeMap["primary_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceDedicatedInterfacePrimaryChoiceModelAttributeMap)
 				}
 
@@ -13135,6 +13160,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					dedicatedManagementInterfaceAttributeMap["node_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					dedicatedManagementInterfaceAttributeMap["node_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceDedicatedManagementInterfaceNodeChoiceModelAttributeMap)
 				}
 
@@ -13271,6 +13297,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 										netIfaceDHCPNetTypeModel.DnsChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										netIfaceDHCPNetTypeModel.DnsChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksDnsChoiceModelAttributeMap)
 									}
 
@@ -13356,6 +13383,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 										netIfaceDHCPNetTypeModel.GatewayChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										netIfaceDHCPNetTypeModel.GatewayChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksGatewayChoiceModelAttributeMap)
 									}
 
@@ -13398,6 +13426,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 										netIfaceDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										netIfaceDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 									}
 
@@ -13609,6 +13638,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 								dhcpServerAttributeMap["interfaces_addressing_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dhcpServerAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerInterfacesAddressingChoiceModelAttributeMap)
 							}
 
@@ -13763,6 +13793,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 								staticIpAttributeMap["network_prefix_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 							}
 
@@ -13793,6 +13824,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["address_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["address_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceAddressChoiceModelAttributeMap)
 				}
 
@@ -13950,6 +13982,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 																netIfaceDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																netIfaceDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -14156,6 +14189,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 														statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 													} else {
 														// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 														statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 													}
 
@@ -14186,6 +14220,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 											routerAttributeMap["address_choice"] = finalObj
 										} else {
 											// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 											routerAttributeMap["address_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 										}
 
@@ -14337,6 +14372,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 															localDnsAttributeMap["local_dns_choice"] = finalObj
 														} else {
 															// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 															localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 														}
 
@@ -14367,6 +14403,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 												netIfaceIPV6DnsConfigModel.DnsChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 												netIfaceIPV6DnsConfigModel.DnsChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 											}
 
@@ -14379,11 +14416,10 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 											routerAttributeMap["dns_config"] = netIfaceIPV6DnsConfigModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
 											// The target is a types.Object, so we use types.ObjectNull.
 											routerAttributeMap["dns_config"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 										}
@@ -14415,6 +14451,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 								ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 							}
 
@@ -14591,6 +14628,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 								staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 							}
 
@@ -14637,7 +14675,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 							if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 								priorAttrs := priorOneOfObj.Attributes()
 								priorBranchValue, ok := priorAttrs[priorBranch]
-								if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+								if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 									attrTypes := finalObj.AttributeTypes(ctx)
 									mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 									for attrName, attrType := range attrTypes {
@@ -14660,6 +14698,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["ipv6_address_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["ipv6_address_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceIpv6AddressChoiceModelAttributeMap)
 				}
 
@@ -14735,6 +14774,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["monitoring_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceMonitoringChoiceModelAttributeMap)
 				}
 
@@ -14880,6 +14920,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["network_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceNetworkChoiceModelAttributeMap)
 				}
 
@@ -14943,6 +14984,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["node_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["node_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceNodeChoiceModelAttributeMap)
 				}
 
@@ -15018,6 +15060,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["primary_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["primary_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfacePrimaryChoiceModelAttributeMap)
 				}
 
@@ -15084,6 +15127,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					ethernetInterfaceAttributeMap["vlan_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					ethernetInterfaceAttributeMap["vlan_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceEthernetInterfaceVlanChoiceModelAttributeMap)
 				}
 
@@ -15199,6 +15243,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 								l2sriovInterfaceAttributeMap["vlan_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								l2sriovInterfaceAttributeMap["vlan_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceLayer2InterfaceLayer2InterfaceChoiceL2SriovInterfaceVlanChoiceModelAttributeMap)
 							}
 
@@ -15285,6 +15330,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					layer2InterfaceAttributeMap["layer2_interface_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					layer2InterfaceAttributeMap["layer2_interface_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceLayer2InterfaceLayer2InterfaceChoiceModelAttributeMap)
 				}
 
@@ -15384,6 +15430,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					tunnelInterfaceAttributeMap["network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tunnelInterfaceAttributeMap["network_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceNetworkChoiceModelAttributeMap)
 				}
 
@@ -15426,6 +15473,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					tunnelInterfaceAttributeMap["node_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					tunnelInterfaceAttributeMap["node_choice"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceNodeChoiceModelAttributeMap)
 				}
 
@@ -15570,6 +15618,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 						netIfaceStaticIPParametersTypeModel.NetworkPrefixChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						netIfaceStaticIPParametersTypeModel.NetworkPrefixChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceStaticIpNetworkPrefixChoiceModelAttributeMap)
 					}
 
@@ -15582,11 +15631,10 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					tunnelInterfaceAttributeMap["static_ip"] = netIfaceStaticIPParametersTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					tunnelInterfaceAttributeMap["static_ip"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceStaticIpModelAttributeMap)
 				}
@@ -15632,11 +15680,10 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					tunnelInterfaceAttributeMap["tunnel"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					tunnelInterfaceAttributeMap["tunnel"] = types.ObjectNull(NetworkInterfaceInterfaceChoiceTunnelInterfaceTunnelModelAttributeMap)
 				}
@@ -15669,6 +15716,7 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 		}
 	} else {
 		// The oneof field is not present in the API response, so set the Terraform object to null.
+
 		data.InterfaceChoice = types.ObjectNull(NetworkInterfaceInterfaceChoiceModelAttributeMap)
 	}
 
@@ -15738,7 +15786,7 @@ func (r *ResourceF5XCNetworkInterface) Delete(ctx context.Context, request resou
 	err = r.client.DeleteObject(ctx, ves_io_schema_network_interface.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

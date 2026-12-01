@@ -2165,8 +2165,8 @@ func (d *DataSourceF5XCSecuremeshSite) Metadata(ctx context.Context, request dat
 func (r *DataSourceF5XCSecuremeshSite) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Secure Mesh site defines a required parameters that can be used in CRUD, to create and manage an Secure Mesh site.",
-		Description:         "Secure Mesh site defines a required parameters that can be used in CRUD, to create and manage an Secure Mesh site.",
+		MarkdownDescription: "Use this data source to get information about an existing securemesh_site object.",
+		Description:         "Use this data source to get information about an existing securemesh_site object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

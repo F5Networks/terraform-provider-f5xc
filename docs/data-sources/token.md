@@ -14,12 +14,12 @@
 page_title: "f5xc_token Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  token object is used to manage site admission. User must generate token before provisioning and pass this<br>token to site during it's registration. Invalid tokens are refused and site with invalid token won't be able<br>to join F5XC network.<br>Single token can be used to register multiple sites.
+  Use this data source to get information about an existing token object.
 ---
 
 # f5xc_token (Data Source)
 
-token object is used to manage site admission. User must generate token before provisioning and pass this<br>token to site during it's registration. Invalid tokens are refused and site with invalid token won't be able<br>to join F5XC network.<br>Single token can be used to register multiple sites.
+Use this data source to get information about an existing token object.
 
 ## Example Usage
 

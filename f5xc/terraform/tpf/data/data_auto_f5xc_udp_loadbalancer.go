@@ -763,8 +763,8 @@ func (d *DataSourceF5XCUdpLoadbalancer) Metadata(ctx context.Context, request da
 func (r *DataSourceF5XCUdpLoadbalancer) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "UDP load balancer view defines a required parameters that can be used in CRUD, to create and manage UDP load balancer.<br>It can be used to create UDP load balancer.<br><br>View will create following child objects.<br><br>* Virtual-host<br>* default route<br>* clusters<br>* endpoints<br>* advertise policy",
-		Description:         "UDP load balancer view defines a required parameters that can be used in CRUD, to create and manage UDP load balancer. It can be used to create UDP load balancer. View will create following child objects. Virtual-host default route clusters endpoints advertise policy",
+		MarkdownDescription: "Use this data source to get information about an existing udp_loadbalancer object.",
+		Description:         "Use this data source to get information about an existing udp_loadbalancer object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

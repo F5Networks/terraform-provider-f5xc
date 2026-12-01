@@ -14,12 +14,12 @@
 page_title: "f5xc_v1_http_monitor Data Source - F5 XC Distributed Cloud"
 subcategory: "DNS & Edge Services"
 description: |-
-  HTTP Monitor defines an HTTP synthetic monitor.
+  Use this data source to get information about an existing v1_http_monitor object.
 ---
 
 # f5xc_v1_http_monitor (Data Source)
 
-HTTP Monitor defines an HTTP synthetic monitor.
+Use this data source to get information about an existing v1_http_monitor object.
 
 ## Example Usage
 

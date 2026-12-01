@@ -14,12 +14,12 @@
 page_title: "f5xc_app_type Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  App Type object defines a application profile type from an advanced monitoring/security point of view.<br>An App type is a set of (micro) services that interact with one another and function as an application.<br>Services can be made members of a particular AppType set by adding label ves.io/app_type=app_type.metadata.name to services.<br>App type object is the profile for one such application label. One can define various advanced security features that can<br>be enabled for a given application in this object. All services in a given namespace that are labeled with<br>same ves.io/app_type label are assumed to be a single application. In a different namespace as two different<br>instances of same application.<br>app_type object is recommended per tenant and present only in shared namespace.<br>This way advanced security modeled developed for a given application can be shared across namespaces or deployments.<br>app_setting object can be used to enable a app_type monitoring profile in a given namespace.
+  Use this data source to get information about an existing app_type object.
 ---
 
 # f5xc_app_type (Data Source)
 
-App Type object defines a application profile type from an advanced monitoring/security point of view.<br>An App type is a set of (micro) services that interact with one another and function as an application.<br>Services can be made members of a particular AppType set by adding label ves.io/app_type=app_type.metadata.name to services.<br>App type object is the profile for one such application label. One can define various advanced security features that can<br>be enabled for a given application in this object. All services in a given namespace that are labeled with<br>same ves.io/app_type label are assumed to be a single application. In a different namespace as two different<br>instances of same application.<br>app_type object is recommended per tenant and present only in shared namespace.<br>This way advanced security modeled developed for a given application can be shared across namespaces or deployments.<br>app_setting object can be used to enable a app_type monitoring profile in a given namespace.
+Use this data source to get information about an existing app_type object.
 
 ## Example Usage
 

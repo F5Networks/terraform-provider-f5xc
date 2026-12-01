@@ -14,12 +14,12 @@
 page_title: "f5xc_rate_limiter Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  A rate_limiter specifies a list of rate limit unit periods and the corresponding value of the total number of requests to be allowed in that period. It<br>also contains an optional reference to a user_identification object which determines how the user identifier for rate limiting is obtained from the input<br>fields extracted from the request.
+  Use this data source to get information about an existing rate_limiter object.
 ---
 
 # f5xc_rate_limiter (Data Source)
 
-A rate_limiter specifies a list of rate limit unit periods and the corresponding value of the total number of requests to be allowed in that period. It<br>also contains an optional reference to a user_identification object which determines how the user identifier for rate limiting is obtained from the input<br>fields extracted from the request.
+Use this data source to get information about an existing rate_limiter object.
 
 ## Example Usage
 

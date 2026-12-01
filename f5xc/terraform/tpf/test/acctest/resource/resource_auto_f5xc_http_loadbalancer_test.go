@@ -16,6 +16,7 @@ package resource
 
 import (
 	"bytes"
+	"context"
 	"crypto"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -37,6 +38,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"gopkg.volterra.us/stdlib/client/vesapi"
+	"gopkg.volterra.us/stdlib/server"
 	acctest "gopkg.volterra.us/terraform-provider-f5xc/f5xc/terraform/tpf/test/acctest"
 	httpLoadbalancerSchema "gopkg.volterra.us/terraform-provider-f5xc/pbgo/extschema/schema/views/http_loadbalancer"
 )
@@ -683,6 +686,186 @@ func TestAccResourceAutoF5XCHttpLoadbalancer_legacyRouteImportAndIgnoreChanges(t
 			},
 		},
 	})
+}
+
+// TestAccResourceAutoF5XCHttpLoadbalancer_outOfBandRouteDrift verifies that out-of-band deletion
+// of an entry in f5xc_http_loadbalancer.routes is surfaced by terraform plan and refresh.
+//
+// Why: Ensures removing coarse IsSensitiveObject routes protection on sibling load-balancer
+// resources allows Terraform to detect real backend route drift without phantom restoration.
+//
+// How: Provisions an HTTP load balancer with two routes, removes the second route out-of-band via
+// ReplaceObject in PreConfig, verifies PlanOnly detects drift and RefreshState shrinks routes to 1,
+// then re-applies the two-route config and asserts an empty plan.
+//
+// Parameters:
+//   - t: standard Go test handle
+func TestAccResourceAutoF5XCHttpLoadbalancer_outOfBandRouteDrift(t *testing.T) {
+	namespace := acctest.DefaultNamespace()
+	random := testAccRunSuffix(t)
+
+	lbName := "oob-route-lb-" + random
+	opName := "oob-route-op-" + random
+	domain := fmt.Sprintf("%s.example.com", lbName)
+	resourceName := "f5xc_http_loadbalancer.example"
+	config := testAccResourceAutoF5XCHttpLoadbalancerConfig_outOfBandRouteDrift(lbName, opName, namespace, domain)
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories(t),
+		CheckDestroy:             testAccCheckHttpLoadbalancerDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "routes.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, "routes.0.choice.simple_route.path.path_match_choice.prefix", "/oob-route-0"),
+					resource.TestCheckResourceAttr(resourceName, "routes.1.choice.simple_route.path.path_match_choice.prefix", "/oob-route-1"),
+				),
+			},
+			{
+				PreConfig: func() {
+					testAccHttpLoadbalancerDropSecondRouteOOB(t, namespace, lbName)
+				},
+				Config:             config,
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
+			},
+			{
+				RefreshState:       true,
+				ExpectNonEmptyPlan: true,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "routes.#", "1"),
+				),
+			},
+			{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "routes.#", "2"),
+				),
+			},
+			{Config: config, PlanOnly: true, ExpectNonEmptyPlan: false},
+		},
+	})
+}
+
+// testAccHttpLoadbalancerDropSecondRouteOOB deletes the second route from an HTTP load balancer
+// directly via the F5 XC API to simulate out-of-band modification.
+//
+// Why: Enables deterministic out-of-band drift testing between Terraform apply and plan steps.
+//
+// How: Skips when VCR replay is active, fetches the ReplaceRequestForm of the load balancer via
+// testAccBuildRegAPIClient, truncates Spec.Routes to its first entry, cleans backend-injected labels,
+// and calls ReplaceObject.
+//
+// Parameters:
+//   - t: standard Go test handle
+//   - namespace: target F5 XC namespace
+//   - name: HTTP load balancer object name
+func testAccHttpLoadbalancerDropSecondRouteOOB(t *testing.T, namespace, name string) {
+	t.Helper()
+	if acctest.IsVCRReplaying() {
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+
+	apiClient := testAccBuildRegAPIClient(t)
+	var callResp server.CallResponse
+	if _, err := apiClient.GetObject(
+		ctx,
+		httpLoadbalancerSchema.ObjectType,
+		namespace,
+		name,
+		vesapi.WithResponseFormat(server.ReplaceRequestForm),
+		vesapi.WithOutCallResponse(&callResp),
+	); err != nil {
+		t.Fatalf("testAccHttpLoadbalancerDropSecondRouteOOB: GetObject failed: %v", err)
+	}
+
+	getResp, ok := callResp.ProtoMsg.(*httpLoadbalancerSchema.GetResponse)
+	if !ok || getResp.GetReplaceForm() == nil || getResp.GetReplaceForm().GetSpec() == nil {
+		t.Fatalf("testAccHttpLoadbalancerDropSecondRouteOOB: unexpected GetResponse or missing ReplaceForm")
+	}
+
+	replaceReq := getResp.GetReplaceForm()
+	if len(replaceReq.GetSpec().GetRoutes()) < 2 {
+		t.Fatalf("testAccHttpLoadbalancerDropSecondRouteOOB: expected at least 2 routes, got %d", len(replaceReq.GetSpec().GetRoutes()))
+	}
+	replaceReq.Spec.Routes = replaceReq.Spec.Routes[:1]
+
+	if replaceReq.GetMetadata() != nil {
+		for _, k := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+			delete(replaceReq.Metadata.Labels, k)
+		}
+	}
+
+	if err := apiClient.ReplaceObject(ctx, httpLoadbalancerSchema.ObjectType, replaceReq); err != nil {
+		t.Fatalf("testAccHttpLoadbalancerDropSecondRouteOOB: ReplaceObject failed: %v", err)
+	}
+}
+
+// testAccResourceAutoF5XCHttpLoadbalancerConfig_outOfBandRouteDrift renders an HTTP load balancer
+// HCL configuration with two simple routes and no lifecycle.ignore_changes block.
+//
+// Why: Unlike legacyRouteImportAndIgnoreChanges, out-of-band drift detection must not suppress
+// changes to routes via lifecycle.ignore_changes.
+//
+// How: Defines two simple_route entries pointing at an inline origin pool and delegates the rest
+// of the resource block to testAccResourceAutoF5XCHttpLoadbalancerConfigBase.
+//
+// Parameters:
+//   - lbName: HTTP load balancer resource name
+//   - opName: backing origin pool name
+//   - namespace: target F5 XC namespace
+//   - domain: domain name bound to the load balancer
+//
+// Returns:
+//   - string: HCL configuration for out-of-band route drift acceptance testing
+func testAccResourceAutoF5XCHttpLoadbalancerConfig_outOfBandRouteDrift(lbName, opName, namespace, domain string) string {
+	tenant := getTestHttpLbTenant()
+	routesBlock := fmt.Sprintf(`
+  routes = [
+    {
+      choice = {
+        simple_route = {
+          path = { path_match_choice = { prefix = "/oob-route-0" } }
+          http_method = ["GET"]
+          host_rewrite_params_choice = { disable_host_rewrite = true }
+          origin_pools = [{
+            pool_choice = { pool = { name = f5xc_origin_pool.example.name, namespace = f5xc_origin_pool.example.namespace, tenant = %q } }
+            weight   = 1
+            priority = 1
+          }]
+        }
+      }
+      route_state_choice = { route_state_enabled = true }
+    },
+    {
+      choice = {
+        simple_route = {
+          path = { path_match_choice = { prefix = "/oob-route-1" } }
+          http_method = ["POST"]
+          host_rewrite_params_choice = { disable_host_rewrite = true }
+          origin_pools = [{
+            pool_choice = { pool = { name = f5xc_origin_pool.example.name, namespace = f5xc_origin_pool.example.namespace, tenant = %q } }
+            weight   = 1
+            priority = 1
+          }]
+        }
+      }
+      route_state_choice = { route_state_enabled = true }
+    }
+  ]`, tenant, tenant)
+
+	return testAccResourceAutoF5XCHttpLoadbalancerConfigBase(
+		lbName, opName, namespace, domain,
+		"do_not_advertise = true", "round_robin = true", "no_challenge = true",
+		`loadbalancer_type_choice = { http = { port_choice = { port = 8080 } } }`,
+		"disable_waf = true", "user_id_client_ip = true", "disable_malicious_user_detection = true", "disable_threat_mesh = true",
+		routesBlock, "", `description = "HTTP load balancer out-of-band route drift"`, `labels = { env = "acceptance" }`,
+	)
 }
 
 func TestAccResourceAutoF5XCHttpLoadbalancer_withRoutesAndMoreOptions(t *testing.T) {
@@ -1384,7 +1567,29 @@ func testAccResourceAutoF5XCHttpLoadbalancerConfig_httpsWithInlineCertUpdated(lb
 	)
 }
 
+// testAccResourceAutoF5XCHttpLoadbalancerConfig_httpsWithBlindfoldKey renders an
+// HTTPS load balancer HCL configuration with an inline TLS certificate and a
+// blindfold-encrypted private key.
+//
+// Why: Ensures the inline certificate_url always matches the blindfolded private
+// key when F5XC_PEM_CERT and F5XC_BLINDFOLD_SECRET (or F5XC_BLINDFOLD_KEY_B64)
+// are supplied via CI/environment variables, falling back to the built-in matched
+// fixture pair when unset.
+//
+// How: Resolves the matched (certB64, blindfoldKeyB64) pair via
+// testCertAndBlindfoldKeyB64 and injects both into the tls_certificates block.
+//
+// Parameters:
+//   - t: active Go test or benchmark handle.
+//   - lbName: HTTP load balancer resource name.
+//   - opName: origin pool resource name.
+//   - namespace: target F5 XC namespace.
+//   - domain: load balancer domain name.
+//
+// Returns:
+//   - string: HCL configuration for acceptance testing.
 func testAccResourceAutoF5XCHttpLoadbalancerConfig_httpsWithBlindfoldKey(t testing.TB, lbName, opName, namespace, domain string) string {
+	certB64, blindfoldKeyB64 := testCertAndBlindfoldKeyB64(t)
 	return testAccResourceAutoF5XCHttpLoadbalancerConfigBase(lbName, opName, namespace, domain,
 		"do_not_advertise = true",
 		"round_robin = true",
@@ -1426,7 +1631,7 @@ func testAccResourceAutoF5XCHttpLoadbalancerConfig_httpsWithBlindfoldKey(t testi
         }
       }
     }
-  }`, TestCertB64, blindFoldKeyB64(t)),
+  }`, certB64, blindfoldKeyB64),
 		"disable_waf = true",
 		"user_id_client_ip = true",
 		"disable_malicious_user_detection = true",

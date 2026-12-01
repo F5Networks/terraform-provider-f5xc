@@ -57,8 +57,8 @@ func (d *DataSourceF5XCMobileBaseConfig) Metadata(ctx context.Context, request d
 func (r *DataSourceF5XCMobileBaseConfig) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Configures Mobile SDK Base Configuration",
-		Description:         "Configures Mobile SDK Base Configuration",
+		MarkdownDescription: "Use this data source to get information about an existing mobile_base_config object.",
+		Description:         "Use this data source to get information about an existing mobile_base_config object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

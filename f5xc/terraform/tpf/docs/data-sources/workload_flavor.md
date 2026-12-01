@@ -14,12 +14,12 @@
 page_title: "f5xc_workload_flavor Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  Workload flavor is used to assign CPU, memory, and storage resources to workloads.
+  Use this data source to get information about an existing workload_flavor object.
 ---
 
 # f5xc_workload_flavor (Data Source)
 
-Workload flavor is used to assign CPU, memory, and storage resources to workloads.
+Use this data source to get information about an existing workload_flavor object.
 
 ## Example Usage
 

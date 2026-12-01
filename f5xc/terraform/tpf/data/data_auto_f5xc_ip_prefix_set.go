@@ -81,8 +81,8 @@ func (d *DataSourceF5XCIpPrefixSet) Metadata(ctx context.Context, request dataso
 func (r *DataSourceF5XCIpPrefixSet) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "An ip prefix set contains an unordered list of IP prefixes. It can can be used to whitelist or blacklist specific IP prefixes via network policy or service policy.",
-		Description:         "An ip prefix set contains an unordered list of IP prefixes. It can can be used to whitelist or blacklist specific IP prefixes via network policy or service policy.",
+		MarkdownDescription: "Use this data source to get information about an existing ip_prefix_set object.",
+		Description:         "Use this data source to get information about an existing ip_prefix_set object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

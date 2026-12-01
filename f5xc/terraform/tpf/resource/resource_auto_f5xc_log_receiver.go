@@ -1298,7 +1298,7 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -1364,8 +1364,8 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -1413,8 +1413,8 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -1499,6 +1499,7 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 					syslogAttributeMap["format_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					syslogAttributeMap["format_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogFormatChoiceModelAttributeMap)
 				}
 
@@ -1600,6 +1601,7 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 								tlsServerAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								tlsServerAttributeMap["ca_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerCaChoiceModelAttributeMap)
 							}
 
@@ -1679,12 +1681,8 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -1724,11 +1722,23 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("log_receiver_choice").AtName("syslog").AtName("mode_choice").AtName("tls_server").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -1767,7 +1777,19 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 												logReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												logReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("log_receiver_choice").AtName("syslog").AtName("mode_choice").AtName("tls_server").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														logReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														logReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -1779,13 +1801,21 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 											mtlsEnableAttributeMap["key_url"] = logReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("log_receiver_choice").AtName("syslog").AtName("mode_choice").AtName("tls_server").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -1815,6 +1845,7 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 								tlsServerAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								tlsServerAttributeMap["mtls_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceModelAttributeMap)
 							}
 
@@ -1872,6 +1903,7 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 								tlsServerAttributeMap["port_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								tlsServerAttributeMap["port_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerPortChoiceModelAttributeMap)
 							}
 
@@ -1942,6 +1974,7 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 					syslogAttributeMap["mode_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					syslogAttributeMap["mode_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceModelAttributeMap)
 				}
 
@@ -1975,6 +2008,7 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.LogReceiverChoice = types.ObjectNull(LogReceiverLogReceiverChoiceModelAttributeMap)
 	}
 
@@ -2017,6 +2051,7 @@ func (r *ResourceF5XCLogReceiver) Create(ctx context.Context, request resource.C
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.WhereChoice = types.ObjectNull(LogReceiverWhereChoiceModelAttributeMap)
 	}
 
@@ -2062,7 +2097,6 @@ func (r *ResourceF5XCLogReceiver) Read(ctx context.Context, request resource.Rea
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorLogReceiverChoice := data.LogReceiverChoice
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_log_receiver.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -2121,20 +2155,7 @@ func (r *ResourceF5XCLogReceiver) Read(ctx context.Context, request resource.Rea
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -2430,12 +2451,8 @@ func (r *ResourceF5XCLogReceiver) Read(ctx context.Context, request resource.Rea
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -2475,11 +2492,23 @@ func (r *ResourceF5XCLogReceiver) Read(ctx context.Context, request resource.Rea
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("log_receiver_choice").AtName("syslog").AtName("mode_choice").AtName("tls_server").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -2519,13 +2548,13 @@ func (r *ResourceF5XCLogReceiver) Read(ctx context.Context, request resource.Rea
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
 												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-												// secret_info_choice object from prior Terraform state so that the model reflects what the
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 												// user originally configured and Terraform does not detect a false drift.
 												{
 													savedSecretInfoChoicePath := path.Root("log_receiver_choice").AtName("syslog").AtName("mode_choice").AtName("tls_server").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
 													var savedSecretInfoChoice types.Object
 													stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 														logReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 													} else {
 														logReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
@@ -2542,13 +2571,21 @@ func (r *ResourceF5XCLogReceiver) Read(ctx context.Context, request resource.Rea
 											mtlsEnableAttributeMap["key_url"] = logReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("log_receiver_choice").AtName("syslog").AtName("mode_choice").AtName("tls_server").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -2712,6 +2749,7 @@ func (r *ResourceF5XCLogReceiver) Read(ctx context.Context, request resource.Rea
 					syslogAttributeMap["mode_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					syslogAttributeMap["mode_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceModelAttributeMap)
 				}
 
@@ -2745,6 +2783,7 @@ func (r *ResourceF5XCLogReceiver) Read(ctx context.Context, request resource.Rea
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.LogReceiverChoice = types.ObjectNull(LogReceiverLogReceiverChoiceModelAttributeMap)
 	}
 
@@ -2795,12 +2834,6 @@ func (r *ResourceF5XCLogReceiver) Read(ctx context.Context, request resource.Rea
 		}
 	}
 
-	// Restore prior state for LogReceiverChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorLogReceiverChoice.IsNull() && !priorLogReceiverChoice.IsUnknown() {
-		data.LogReceiverChoice = priorLogReceiverChoice
-	}
-
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -2825,7 +2858,6 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planLogReceiverChoice := data.LogReceiverChoice
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -3233,7 +3265,7 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -3296,8 +3328,8 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -3345,8 +3377,8 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -3431,6 +3463,7 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 					syslogAttributeMap["format_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					syslogAttributeMap["format_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogFormatChoiceModelAttributeMap)
 				}
 
@@ -3532,6 +3565,7 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 								tlsServerAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								tlsServerAttributeMap["ca_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerCaChoiceModelAttributeMap)
 							}
 
@@ -3611,12 +3645,8 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -3656,11 +3686,23 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("log_receiver_choice").AtName("syslog").AtName("mode_choice").AtName("tls_server").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -3699,7 +3741,19 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 												logReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												logReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("log_receiver_choice").AtName("syslog").AtName("mode_choice").AtName("tls_server").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														logReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														logReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -3711,13 +3765,21 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 											mtlsEnableAttributeMap["key_url"] = logReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("log_receiver_choice").AtName("syslog").AtName("mode_choice").AtName("tls_server").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -3747,6 +3809,7 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 								tlsServerAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								tlsServerAttributeMap["mtls_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerMtlsChoiceModelAttributeMap)
 							}
 
@@ -3804,6 +3867,7 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 								tlsServerAttributeMap["port_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								tlsServerAttributeMap["port_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceTlsServerPortChoiceModelAttributeMap)
 							}
 
@@ -3874,6 +3938,7 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 					syslogAttributeMap["mode_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					syslogAttributeMap["mode_choice"] = types.ObjectNull(LogReceiverLogReceiverChoiceSyslogModeChoiceModelAttributeMap)
 				}
 
@@ -3907,6 +3972,7 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.LogReceiverChoice = types.ObjectNull(LogReceiverLogReceiverChoiceModelAttributeMap)
 	}
 
@@ -3949,6 +4015,7 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.WhereChoice = types.ObjectNull(LogReceiverWhereChoiceModelAttributeMap)
 	}
 
@@ -3977,9 +4044,6 @@ func (r *ResourceF5XCLogReceiver) Update(ctx context.Context, request resource.U
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for LogReceiverChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.LogReceiverChoice = utils.ResolveUnknowns(planLogReceiverChoice, data.LogReceiverChoice)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -4021,7 +4085,7 @@ func (r *ResourceF5XCLogReceiver) Delete(ctx context.Context, request resource.D
 	err = r.client.DeleteObject(ctx, ves_io_schema_log_receiver.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

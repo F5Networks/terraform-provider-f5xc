@@ -14,12 +14,12 @@
 page_title: "f5xc_dns_proxy Data Source - F5 XC Distributed Cloud"
 subcategory: "DNS & Edge Services"
 description: |-
-  DNS Proxy view defines the required parameters that can be used in CRUD, to create and manage DNS Proxy.<br>It can be used to create DNS Proxy.<br><br>View will create the following child objects.<br><br>* Virtual-host<br>* default route<br>* clusters<br>* endpoints<br>* advertise policy
+  Use this data source to get information about an existing dns_proxy object.
 ---
 
 # f5xc_dns_proxy (Data Source)
 
-DNS Proxy view defines the required parameters that can be used in CRUD, to create and manage DNS Proxy.<br>It can be used to create DNS Proxy.<br><br>View will create the following child objects.<br><br>* Virtual-host<br>* default route<br>* clusters<br>* endpoints<br>* advertise policy
+Use this data source to get information about an existing dns_proxy object.
 
 ## Example Usage
 

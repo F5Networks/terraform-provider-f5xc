@@ -64,8 +64,8 @@ func (d *DataSourceF5XCInfraprotectFirewallRuleGroup) Metadata(ctx context.Conte
 func (r *DataSourceF5XCInfraprotectFirewallRuleGroup) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DDoS transit Firewall Rule Group",
-		Description:         "DDoS transit Firewall Rule Group",
+		MarkdownDescription: "Use this data source to get information about an existing infraprotect_firewall_rule_group object.",
+		Description:         "Use this data source to get information about an existing infraprotect_firewall_rule_group object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

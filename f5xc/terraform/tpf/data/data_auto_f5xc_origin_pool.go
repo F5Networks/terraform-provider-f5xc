@@ -1441,8 +1441,8 @@ func (d *DataSourceF5XCOriginPool) Metadata(ctx context.Context, request datasou
 func (r *DataSourceF5XCOriginPool) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Origin pool is a view to create cluster and endpoints that can be used in HTTP loadbalancer or TCP loadbalancer<br><br>It will create following child objects<br><br>* cluster<br>* endpoints<br>* healthcheck",
-		Description:         "Origin pool is a view to create cluster and endpoints that can be used in HTTP loadbalancer or TCP loadbalancer It will create following child objects cluster endpoints healthcheck",
+		MarkdownDescription: "Use this data source to get information about an existing origin_pool object.",
+		Description:         "Use this data source to get information about an existing origin_pool object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -6634,12 +6634,8 @@ func (d *DataSourceF5XCOriginPool) Read(ctx context.Context, request datasource.
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(OriginPoolTlsChoiceUseTlsMtlsChoiceUseMtlsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)

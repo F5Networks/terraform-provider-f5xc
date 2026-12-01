@@ -14,12 +14,12 @@
 page_title: "f5xc_mobile_base_config Data Source - F5 XC Distributed Cloud"
 subcategory: "System & Governance"
 description: |-
-  Configures Mobile SDK Base Configuration
+  Use this data source to get information about an existing mobile_base_config object.
 ---
 
 # f5xc_mobile_base_config (Data Source)
 
-Configures Mobile SDK Base Configuration
+Use this data source to get information about an existing mobile_base_config object.
 
 ## Example Usage
 

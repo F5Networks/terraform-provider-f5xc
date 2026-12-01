@@ -36,7 +36,7 @@ resource "f5xc_origin_pool" "example" {
   description            = "Origin pool example"
   loadbalancer_algorithm = ["ROUND_ROBIN"]
   endpoint_selection     = ["LOCAL_PREFERRED"]
-
+  
   labels = {
     "env"     = "example"
     "version" = "v1"
@@ -98,6 +98,10 @@ resource "f5xc_origin_pool" "example" {
           dns_name         = "primary.example.com"
           refresh_interval = 300
         }
+      }
+      labels = {
+        "env"     = "primary"
+        "version" = "v1"
       }
     },
     {

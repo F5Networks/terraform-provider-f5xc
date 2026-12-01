@@ -310,16 +310,29 @@ func (r *ResourceF5XCActiveNetworkPolicies) Create(ctx context.Context, request 
 	// For IsCustomRequestCase resources: the CustomAPI Create RPC returns the created Object,
 	// but we delegate state population to Read() to avoid duplicating the specToModel mapping
 	// for the custom response type. data already contains name/namespace from the plan.
-	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
-	if response.Diagnostics.HasError() {
-		return
-	}
 	{
-		readReq := resource.ReadRequest{State: response.State}
-		readResp := &resource.ReadResponse{State: response.State}
+		// Populate a temporary state copy for Read(). If Read() fails after the backend
+		// create succeeded, sanitize Unknown and WriteOnly values to null so Terraform
+		// tracks the remote object as tainted without raising an invalid-result error.
+		tempState := response.State
+		response.Diagnostics.Append(tempState.Set(ctx, &data)...)
+		if response.Diagnostics.HasError() {
+			return
+		}
+		readReq := resource.ReadRequest{State: tempState}
+		readResp := &resource.ReadResponse{State: tempState}
 		r.Read(ctx, readReq, readResp)
 		response.Diagnostics.Append(readResp.Diagnostics...)
 		if response.Diagnostics.HasError() {
+			response.State = utils.SanitizeTaintedCreateState(ctx, &tempState)
+			return
+		}
+		if readResp.State.Raw.IsNull() {
+			response.Diagnostics.AddError(
+				"Read After Create Error",
+				fmt.Sprintf("Resource %s was not found immediately after create", "active_network_policies"),
+			)
+			response.State = utils.SanitizeTaintedCreateState(ctx, &tempState)
 			return
 		}
 		response.State = readResp.State
@@ -537,7 +550,6 @@ func (r *ResourceF5XCActiveNetworkPolicies) Update(ctx context.Context, request 
 		)
 		return
 	}
-
 	_, err = r.client.CustomAPI(ctx, "POST", customUpdateURI, customUpdateRPCFQN, yamlReq)
 	if err != nil {
 		response.Diagnostics.AddError(
@@ -548,16 +560,26 @@ func (r *ResourceF5XCActiveNetworkPolicies) Update(ctx context.Context, request 
 	// For IsCustomRequestCase resources: the CustomAPI Replace RPC returns the updated Object,
 	// but we delegate state population to Read() to avoid duplicating the specToModel mapping
 	// for the custom response type. data already contains name/namespace from the plan.
-	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
-	if response.Diagnostics.HasError() {
-		return
-	}
 	{
-		readReq := resource.ReadRequest{State: response.State}
-		readResp := &resource.ReadResponse{State: response.State}
+		// Populate a temporary state copy for Read() so that if Read() fails,
+		// response.State retains the prior valid state rather than Unknown plan values.
+		tempState := response.State
+		response.Diagnostics.Append(tempState.Set(ctx, &data)...)
+		if response.Diagnostics.HasError() {
+			return
+		}
+		readReq := resource.ReadRequest{State: tempState}
+		readResp := &resource.ReadResponse{State: tempState}
 		r.Read(ctx, readReq, readResp)
 		response.Diagnostics.Append(readResp.Diagnostics...)
 		if response.Diagnostics.HasError() {
+			return
+		}
+		if readResp.State.Raw.IsNull() {
+			response.Diagnostics.AddError(
+				"Read After Update Error",
+				fmt.Sprintf("Resource %s was not found immediately after update", "active_network_policies"),
+			)
 			return
 		}
 		response.State = readResp.State
@@ -608,21 +630,24 @@ func (r *ResourceF5XCActiveNetworkPolicies) Delete(ctx context.Context, request 
 		)
 		return
 	}
-	_, err = r.client.CustomAPI(ctx, "POST", customDeleteURI, customDeleteRPCFQN, string(deleteReqBodyBytes))
-	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") {
-			response.Diagnostics.AddError(
-				"Client Error", utils.SanitizeAPIError(ctx, "delete", "active_network_policies", err),
-			)
-			return
+	deleteFn := func() error {
+		_, deleteErr := r.client.CustomAPI(ctx, "POST", customDeleteURI, customDeleteRPCFQN, string(deleteReqBodyBytes))
+		if utils.IsServerError(deleteErr) {
+			customReadCheckRPCFQN := "ves.io.schema.namespace.NamespaceCustomAPI.GetActiveNetworkPolicies"
+			customReadCheckURI := fmt.Sprintf("/public/namespaces/%s/active_network_policies", data.Namespace.ValueString())
+			if _, getErr := r.client.CustomAPI(ctx, "GET", customReadCheckURI, customReadCheckRPCFQN, ""); utils.IsNotFoundError(getErr) {
+				return nil
+			}
 		}
+		return deleteErr
 	}
+	err = utils.DeleteWithTransientRetry(ctx, "active_network_policies", deleteFn)
 
 	// needed for eywa to sync with akar
 	time.Sleep(5 * time.Millisecond)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

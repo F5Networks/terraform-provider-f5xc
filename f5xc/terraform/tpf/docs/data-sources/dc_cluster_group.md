@@ -14,12 +14,12 @@
 page_title: "f5xc_dc_cluster_group Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  A DC Cluster Group represents a collection of sites that<br>can directly communicate with each other using the underlay network.
+  Use this data source to get information about an existing dc_cluster_group object.
 ---
 
 # f5xc_dc_cluster_group (Data Source)
 
-A DC Cluster Group represents a collection of sites that<br>can directly communicate with each other using the underlay network.
+Use this data source to get information about an existing dc_cluster_group object.
 
 ## Example Usage
 

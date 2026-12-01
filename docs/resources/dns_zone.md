@@ -25,13 +25,24 @@ To get more information about f5xc_dns_zone, refer:
 
 - [API documentation](https://docs.cloud.f5.com/docs-v2/api/dns-zone)
 
+> **Note:** Do not manage inline records (`dns_type_choice.primary.rr_set_group` or `dns_type_choice.primary.default_rr_set_group`) on `f5xc_dns_zone` at the same time as standalone `f5xc_dns_zone_record` resources for the same zone. On the F5 XC backend, `f5xc_dns_zone_record` writes directly into the parent zone's `rr_set_group`. When managing records with `f5xc_dns_zone_record`, omit inline record-set attributes from `f5xc_dns_zone` and add a `lifecycle` block to prevent Terraform from detecting child records as drift and removing them on zone updates:
+>
+> ```hcl
+> lifecycle {
+>   ignore_changes = [
+>     dns_type_choice.primary.rr_set_group,
+>     dns_type_choice.primary.default_rr_set_group,
+>   ]
+> }
+> ```
+
 ## Example Usage
 
 ```terraform
 # Example: Dns Zone - Full
 
 resource "f5xc_dns_zone" "example" {
-  name        = "example-dns-zone-vvg93b-248000.example.com"
+  name        = "example-dns-zone-vvg93b-980000.example.com"
   namespace   = "system"
   description = "DNS zone example"
 
@@ -55,10 +66,10 @@ resource "f5xc_dns_zone" "example" {
           description = "public web record"
           ttl         = 300
           type_record_set_choice = {
-            a_record = {
-              name   = "www.example-dns-zone-vvg93b-248000.example.com"
-              values = ["192.168.1.10"]
-            }
+					a_record = {
+						name   = "www"
+						values = ["192.168.1.10"]
+					}
           }
         }
 
@@ -74,10 +85,10 @@ resource "f5xc_dns_zone" "example" {
               description = "app record"
               ttl         = 120
               type_record_set_choice = {
-                a_record = {
-                  name   = "app.example-dns-zone-vvg93b-248000.example.com"
-                  values = ["10.10.0.10"]
-                }
+						a_record = {
+							name   = "app"
+							values = ["10.10.0.10"]
+						}
               }
             }
           ]
@@ -92,10 +103,10 @@ resource "f5xc_dns_zone" "example" {
               description = "api record"
               ttl         = 300
               type_record_set_choice = {
-                a_record = {
-                  name   = "api.example-dns-zone-vvg93b-248000.example.com"
-                  values = ["10.10.0.20"]
-                }
+						a_record = {
+							name   = "api"
+							values = ["10.10.0.20"]
+						}
               }
             }
           ]

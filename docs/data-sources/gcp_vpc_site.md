@@ -14,12 +14,12 @@
 page_title: "f5xc_gcp_vpc_site Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  GCP VPC site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in GCP VPC.<br>It can be used to automatically site creation in the GCP VPC.
+  Use this data source to get information about an existing gcp_vpc_site object.
 ---
 
 # f5xc_gcp_vpc_site (Data Source)
 
-GCP VPC site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in GCP VPC.<br>It can be used to automatically site creation in the GCP VPC.
+Use this data source to get information about an existing gcp_vpc_site object.
 
 ## Example Usage
 

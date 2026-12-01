@@ -183,8 +183,8 @@ func (d *DataSourceF5XCBotAllowlistPolicy) Metadata(ctx context.Context, request
 func (r *DataSourceF5XCBotAllowlistPolicy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Configures Bot allowlist Policy",
-		Description:         "Configures Bot allowlist Policy",
+		MarkdownDescription: "Use this data source to get information about an existing bot_allowlist_policy object.",
+		Description:         "Use this data source to get information about an existing bot_allowlist_policy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

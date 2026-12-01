@@ -568,7 +568,7 @@ func (r *ResourceF5XCAppType) Create(ctx context.Context, request resource.Creat
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -634,8 +634,8 @@ func (r *ResourceF5XCAppType) Create(ctx context.Context, request resource.Creat
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -683,8 +683,8 @@ func (r *ResourceF5XCAppType) Create(ctx context.Context, request resource.Creat
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -734,11 +734,10 @@ func (r *ResourceF5XCAppType) Create(ctx context.Context, request resource.Creat
 			appTypeBusinessLogicMarkupSettingModel.DiscoveredApiSettings = appTypeDiscoveredAPISettingsModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			appTypeBusinessLogicMarkupSettingModel.DiscoveredApiSettings = types.ObjectNull(AppTypeBusinessLogicMarkupSettingDiscoveredApiSettingsModelAttributeMap)
 		}
@@ -787,6 +786,7 @@ func (r *ResourceF5XCAppType) Create(ctx context.Context, request resource.Creat
 			appTypeBusinessLogicMarkupSettingModel.LearnFromRedirectTrafficChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appTypeBusinessLogicMarkupSettingModel.LearnFromRedirectTrafficChoice = types.ObjectNull(AppTypeBusinessLogicMarkupSettingLearnFromRedirectTrafficModelAttributeMap)
 		}
 
@@ -956,20 +956,7 @@ func (r *ResourceF5XCAppType) Read(ctx context.Context, request resource.ReadReq
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -1045,11 +1032,10 @@ func (r *ResourceF5XCAppType) Read(ctx context.Context, request resource.ReadReq
 			appTypeBusinessLogicMarkupSettingModel.DiscoveredApiSettings = appTypeDiscoveredAPISettingsModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			appTypeBusinessLogicMarkupSettingModel.DiscoveredApiSettings = types.ObjectNull(AppTypeBusinessLogicMarkupSettingDiscoveredApiSettingsModelAttributeMap)
 		}
@@ -1098,6 +1084,7 @@ func (r *ResourceF5XCAppType) Read(ctx context.Context, request resource.ReadReq
 			appTypeBusinessLogicMarkupSettingModel.LearnFromRedirectTrafficChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appTypeBusinessLogicMarkupSettingModel.LearnFromRedirectTrafficChoice = types.ObjectNull(AppTypeBusinessLogicMarkupSettingLearnFromRedirectTrafficModelAttributeMap)
 		}
 
@@ -1391,7 +1378,7 @@ func (r *ResourceF5XCAppType) Update(ctx context.Context, request resource.Updat
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -1454,8 +1441,8 @@ func (r *ResourceF5XCAppType) Update(ctx context.Context, request resource.Updat
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -1503,8 +1490,8 @@ func (r *ResourceF5XCAppType) Update(ctx context.Context, request resource.Updat
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -1554,11 +1541,10 @@ func (r *ResourceF5XCAppType) Update(ctx context.Context, request resource.Updat
 			appTypeBusinessLogicMarkupSettingModel.DiscoveredApiSettings = appTypeDiscoveredAPISettingsModelObj
 
 		} else {
-			// The source field is nil (e.g. redacted by the API).
-			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-			// making this else-branch unreachable. The child OneOf handles the actual healing.
+			// The source field is nil (e.g. omitted or stripped by the API).
+			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+			// to heal inside specToModelNested.
 			// The target is a types.Object, so we use types.ObjectNull.
 			appTypeBusinessLogicMarkupSettingModel.DiscoveredApiSettings = types.ObjectNull(AppTypeBusinessLogicMarkupSettingDiscoveredApiSettingsModelAttributeMap)
 		}
@@ -1607,6 +1593,7 @@ func (r *ResourceF5XCAppType) Update(ctx context.Context, request resource.Updat
 			appTypeBusinessLogicMarkupSettingModel.LearnFromRedirectTrafficChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			appTypeBusinessLogicMarkupSettingModel.LearnFromRedirectTrafficChoice = types.ObjectNull(AppTypeBusinessLogicMarkupSettingLearnFromRedirectTrafficModelAttributeMap)
 		}
 
@@ -1742,7 +1729,7 @@ func (r *ResourceF5XCAppType) Delete(ctx context.Context, request resource.Delet
 	err = r.client.DeleteObject(ctx, ves_io_schema_app_type.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

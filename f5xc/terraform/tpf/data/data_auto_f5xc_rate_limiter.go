@@ -163,8 +163,8 @@ func (d *DataSourceF5XCRateLimiter) Metadata(ctx context.Context, request dataso
 func (r *DataSourceF5XCRateLimiter) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "A rate_limiter specifies a list of rate limit unit periods and the corresponding value of the total number of requests to be allowed in that period. It<br>also contains an optional reference to a user_identification object which determines how the user identifier for rate limiting is obtained from the input<br>fields extracted from the request.",
-		Description:         "A rate_limiter specifies a list of rate limit unit periods and the corresponding value of the total number of requests to be allowed in that period. It also contains an optional reference to a user_identification object which determines how the user identifier for rate limiting is obtained from the input fields extracted from the request.",
+		MarkdownDescription: "Use this data source to get information about an existing rate_limiter object.",
+		Description:         "Use this data source to get information about an existing rate_limiter object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

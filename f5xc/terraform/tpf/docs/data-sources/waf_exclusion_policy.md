@@ -14,12 +14,12 @@
 page_title: "f5xc_waf_exclusion_policy Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  WAF Exclusion Policy record
+  Use this data source to get information about an existing waf_exclusion_policy object.
 ---
 
 # f5xc_waf_exclusion_policy (Data Source)
 
-WAF Exclusion Policy record
+Use this data source to get information about an existing waf_exclusion_policy object.
 
 ## Example Usage
 

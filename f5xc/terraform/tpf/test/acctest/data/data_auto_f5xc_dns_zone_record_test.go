@@ -75,6 +75,13 @@ resource "f5xc_dns_zone" "zone" {
       }
     }
   }
+
+  lifecycle {
+    ignore_changes = [
+      dns_type_choice.primary.rr_set_group,
+      dns_type_choice.primary.default_rr_set_group,
+    ]
+  }
 }
 
 resource "f5xc_dns_zone_record" "example" {

@@ -14,12 +14,12 @@
 page_title: "f5xc_aws_tgw_site Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  AWS TGW site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in AWS VPC.<br>It can be used to automatically site creation in the AWS TGW.<br><br>View will create following child objects.<br><br>* Site
+  Use this data source to get information about an existing aws_tgw_site object.
 ---
 
 # f5xc_aws_tgw_site (Data Source)
 
-AWS TGW site view defines a required parameters that can be used in CRUD, to create and manage a volterra site in AWS VPC.<br>It can be used to automatically site creation in the AWS TGW.<br><br>View will create following child objects.<br><br>* Site
+Use this data source to get information about an existing aws_tgw_site object.
 
 ## Example Usage
 

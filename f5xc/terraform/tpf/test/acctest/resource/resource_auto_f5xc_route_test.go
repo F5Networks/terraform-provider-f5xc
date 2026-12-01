@@ -15,11 +15,16 @@
 package resource
 
 import (
+	"context"
+	"encoding/base64"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"gopkg.volterra.us/stdlib/client/vesapi"
+	"gopkg.volterra.us/stdlib/server"
 	acctest "gopkg.volterra.us/terraform-provider-f5xc/f5xc/terraform/tpf/test/acctest"
 	routeSchema "gopkg.volterra.us/terraform-provider-f5xc/pbgo/extschema/schema/route"
 )
@@ -64,15 +69,16 @@ func TestAccResourceAutoF5XCRoute_stateHealingHeaderCookieSecrets(t *testing.T) 
 
 	name := "example-route-secret-" + testAccRunSuffix(t)
 	namespace := acctest.DefaultNamespace()
-	secretURL := "string:///dGVzdC1zZWNyZXQ="
-	config := testAccResourceAutoF5XCRouteConfigWithHeaderCookieSecrets(name, namespace, secretURL)
+	secretURL := "string:///" + base64.StdEncoding.EncodeToString([]byte("route-header-cookie-secret"))
+	configInitial := testAccResourceAutoF5XCRouteConfigWithHeaderCookieSecrets(name, namespace, secretURL, false)
+	configUpdated := testAccResourceAutoF5XCRouteConfigWithHeaderCookieSecrets(name, namespace, secretURL, true)
 
 	acctest.VcrTest(t, resource.TestCase{
 		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
 		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories(t),
 		CheckDestroy:             testAccCheckRouteDestroyProducer(t),
 		Steps: []resource.TestStep{
-			{Config: config},
+			{Config: configInitial},
 			{
 				RefreshState: true,
 				Check: resource.ComposeTestCheckFunc(
@@ -80,6 +86,129 @@ func TestAccResourceAutoF5XCRoute_stateHealingHeaderCookieSecrets(t *testing.T) 
 					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.request_headers_to_add.0.value_choice.secret_value.secret_info_choice.clear_secret_info.url", secretURL),
 					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.response_cookies_to_add.0.value_choice.secret_value.secret_info_choice.clear_secret_info.url", secretURL),
 					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.response_headers_to_add.0.value_choice.secret_value.secret_info_choice.clear_secret_info.url", secretURL),
+				),
+			},
+			{Config: configInitial, PlanOnly: true, ExpectNonEmptyPlan: false},
+			{
+				Config: configUpdated,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.request_headers_to_add.0.append", "true"),
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.response_headers_to_add.0.append", "true"),
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.request_headers_to_add.0.value_choice.secret_value.secret_info_choice.clear_secret_info.url", secretURL),
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.response_headers_to_add.0.value_choice.secret_value.secret_info_choice.clear_secret_info.url", secretURL),
+				),
+			},
+			{RefreshState: true},
+			{Config: configUpdated, PlanOnly: true, ExpectNonEmptyPlan: false},
+		},
+	})
+}
+
+// TestAccResourceAutoF5XCRoute_stateHealingBlindfoldSecrets verifies that WriteOnly blindfold
+// header secrets are accepted on Create/Update and remain null in Terraform state after refresh.
+//
+// Why: Ensures replacing IsSensitiveObject with field-level NeedsStateHealing + WriteOnly handling
+// preserves zero-drift plans for blindfold_secret_info.location without leaking secrets into state.
+//
+// How: Applies an f5xc_route with blindfold_secret_info on request_headers_to_add, refreshes state,
+// asserts location is absent from state, updates a sibling flag, and verifies an empty follow-up plan.
+//
+// Parameters:
+//   - t: standard Go test handle
+func TestAccResourceAutoF5XCRoute_stateHealingBlindfoldSecrets(t *testing.T) {
+	t.Parallel()
+
+	name := "example-route-blindfold-" + testAccRunSuffix(t)
+	namespace := acctest.DefaultNamespace()
+	blindfoldLoc := "string:///" + base64.StdEncoding.EncodeToString([]byte("route-blindfold-envelope"))
+	configInitial := testAccResourceAutoF5XCRouteConfigWithBlindfoldSecret(name, namespace, blindfoldLoc, false)
+	configUpdated := testAccResourceAutoF5XCRouteConfigWithBlindfoldSecret(name, namespace, blindfoldLoc, true)
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories(t),
+		CheckDestroy:             testAccCheckRouteDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configInitial,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.request_headers_to_add.0.name", "x-state-blindfold"),
+					resource.TestCheckNoResourceAttr("f5xc_route.example", "routes.0.request_headers_to_add.0.value_choice.secret_value.secret_info_choice.blindfold_secret_info.location"),
+				),
+			},
+			{
+				RefreshState: true,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckNoResourceAttr("f5xc_route.example", "routes.0.request_headers_to_add.0.value_choice.secret_value.secret_info_choice.blindfold_secret_info.location"),
+				),
+			},
+			{Config: configInitial, PlanOnly: true, ExpectNonEmptyPlan: false},
+			{
+				Config: configUpdated,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.request_headers_to_add.0.append", "true"),
+					resource.TestCheckNoResourceAttr("f5xc_route.example", "routes.0.request_headers_to_add.0.value_choice.secret_value.secret_info_choice.blindfold_secret_info.location"),
+				),
+			},
+			{Config: configUpdated, PlanOnly: true, ExpectNonEmptyPlan: false},
+		},
+	})
+}
+
+// TestAccResourceAutoF5XCRoute_outOfBandHeaderMatchDeletionDrift verifies that deleting
+// routes[0].match[0].headers out-of-band via the F5 XC API is detected on subsequent plans.
+//
+// Why: Reproduces the WorkSafeBC drift-masking scenario where coarse IsSensitiveObject routes
+// restoration previously masked deleted match.headers conditions under prior Terraform state.
+//
+// How: Creates a Route with a Host header match and a header secret, removes match[0].headers
+// out-of-band via ReplaceObject in PreConfig, confirms PlanOnly detects non-empty drift and
+// RefreshState zeroes match[0].headers, then re-applies and verifies an idempotent empty plan.
+//
+// Parameters:
+//   - t: standard Go test handle
+func TestAccResourceAutoF5XCRoute_outOfBandHeaderMatchDeletionDrift(t *testing.T) {
+	t.Parallel()
+
+	name := "example-route-oob-drift-" + testAccRunSuffix(t)
+	namespace := acctest.DefaultNamespace()
+	secretURL := "string:///" + base64.StdEncoding.EncodeToString([]byte("route-oob-drift-secret"))
+	config := testAccResourceAutoF5XCRouteConfigWithHeaderMatchAndSecret(name, namespace, secretURL)
+
+	acctest.VcrTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.AccTestPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories(t),
+		CheckDestroy:             testAccCheckRouteDestroyProducer(t),
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.match.0.headers.#", "1"),
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.match.0.headers.0.name", "Host"),
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.request_headers_to_add.0.value_choice.secret_value.secret_info_choice.clear_secret_info.url", secretURL),
+				),
+			},
+			{
+				PreConfig: func() {
+					testAccRouteStripFirstMatchHeadersOOB(t, namespace, name)
+				},
+				Config:             config,
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
+			},
+			{
+				RefreshState:       true,
+				ExpectNonEmptyPlan: true,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.match.0.headers.#", "0"),
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.request_headers_to_add.0.value_choice.secret_value.secret_info_choice.clear_secret_info.url", secretURL),
+				),
+			},
+			{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.match.0.headers.#", "1"),
+					resource.TestCheckResourceAttr("f5xc_route.example", "routes.0.match.0.headers.0.name", "Host"),
 				),
 			},
 			{Config: config, PlanOnly: true, ExpectNonEmptyPlan: false},
@@ -306,7 +435,23 @@ resource "f5xc_route" "example" {
 `, name, namespace)
 }
 
-func testAccResourceAutoF5XCRouteConfigWithHeaderCookieSecrets(name, namespace, secretURL string) string {
+// testAccResourceAutoF5XCRouteConfigWithHeaderCookieSecrets builds an f5xc_route HCL config with
+// clear_secret_info headers and cookies across request and response directions.
+//
+// Why: Exercises field-level state healing on all four header/cookie secret lists during Create and Update.
+//
+// How: Renders an HCL resource with path/method matchers, redirect action, and secret headers/cookies,
+// toggling the header append boolean based on appendHeaders.
+//
+// Parameters:
+//   - name: route resource name
+//   - namespace: target F5 XC namespace
+//   - secretURL: string:/// secret URL value
+//   - appendHeaders: append attribute value for request/response headers
+//
+// Returns:
+//   - string: HCL configuration for acceptance testing
+func testAccResourceAutoF5XCRouteConfigWithHeaderCookieSecrets(name, namespace, secretURL string, appendHeaders bool) string {
 	return fmt.Sprintf(`
 resource "f5xc_route" "example" {
 	name      = %q
@@ -321,12 +466,167 @@ resource "f5xc_route" "example" {
 			}
 		}
 		request_cookies_to_add = [{ name = "state-req-cookie", value_choice = { secret_value = { secret_info_choice = { clear_secret_info = { url = %q } } } } }]
-		request_headers_to_add = [{ name = "x-state-request", append = false, value_choice = { secret_value = { secret_info_choice = { clear_secret_info = { url = %q } } } } }]
+		request_headers_to_add = [{ name = "x-state-request", append = %t, value_choice = { secret_value = { secret_info_choice = { clear_secret_info = { url = %q } } } } }]
 		response_cookies_to_add = [{ name = "state-resp-cookie", value_choice = { secret_value = { secret_info_choice = { clear_secret_info = { url = %q } } } } }]
-		response_headers_to_add = [{ name = "x-state-response", append = false, value_choice = { secret_value = { secret_info_choice = { clear_secret_info = { url = %q } } } } }]
+		response_headers_to_add = [{ name = "x-state-response", append = %t, value_choice = { secret_value = { secret_info_choice = { clear_secret_info = { url = %q } } } } }]
 	}]
 }
-`, name, namespace, secretURL, secretURL, secretURL, secretURL)
+`, name, namespace, secretURL, appendHeaders, secretURL, secretURL, appendHeaders, secretURL)
+}
+
+// testAccResourceAutoF5XCRouteConfigWithBlindfoldSecret builds an f5xc_route HCL config using
+// WriteOnly blindfold_secret_info on request_headers_to_add.
+//
+// Why: Supplies a reusable HCL fixture for verifying WriteOnly location nulling in acceptance tests.
+//
+// How: Embeds name, namespace, blindfold location, and appendHeaders into an f5xc_route block.
+//
+// Parameters:
+//   - name: route resource name
+//   - namespace: target F5 XC namespace
+//   - blindfoldLocation: blindfold location URI reference
+//   - appendHeaders: append flag toggled across update steps
+//
+// Returns:
+//   - string: HCL configuration for blindfold acceptance testing
+func testAccResourceAutoF5XCRouteConfigWithBlindfoldSecret(name, namespace, blindfoldLocation string, appendHeaders bool) string {
+	return fmt.Sprintf(`
+resource "f5xc_route" "example" {
+	name      = %q
+	namespace = %q
+	routes = [{
+		match = [{ path = { path_match_choice = { prefix = "/" } }, http_method = ["GET"] }]
+		route_action_choice = {
+			route_redirect = {
+				response_code = 301
+				proto_redirect = "https"
+				redirect_path_choice = { path_redirect = "/new" }
+			}
+		}
+		request_headers_to_add = [{
+			name   = "x-state-blindfold"
+			append = %t
+			value_choice = {
+				secret_value = {
+					secret_info_choice = {
+						blindfold_secret_info = {
+							location = %q
+						}
+					}
+				}
+			}
+		}]
+	}]
+}
+`, name, namespace, appendHeaders, blindfoldLocation)
+}
+
+// testAccResourceAutoF5XCRouteConfigWithHeaderMatchAndSecret builds an f5xc_route HCL config with
+// a Host header match condition alongside a secret request header.
+//
+// Why: Models the WorkSafeBC scenario combining routes[].match[].headers with a secret header.
+//
+// How: Renders an f5xc_route with a Host exact header matcher and clear_secret_info request header.
+//
+// Parameters:
+//   - name: route resource name
+//   - namespace: target F5 XC namespace
+//   - secretURL: string:/// secret URL value
+//
+// Returns:
+//   - string: HCL configuration for out-of-band header match drift testing
+func testAccResourceAutoF5XCRouteConfigWithHeaderMatchAndSecret(name, namespace, secretURL string) string {
+	return fmt.Sprintf(`
+resource "f5xc_route" "example" {
+	name      = %q
+	namespace = %q
+	routes = [{
+		match = [{
+			path = { path_match_choice = { prefix = "/" } }
+			headers = [{
+				name = "Host"
+				value_match_choice = { exact = "app.example.com" }
+			}]
+			http_method = ["GET"]
+		}]
+		route_action_choice = {
+			route_redirect = {
+				response_code = 301
+				proto_redirect = "https"
+				redirect_path_choice = { path_redirect = "/new" }
+			}
+		}
+		request_headers_to_add = [{
+			name   = "x-state-request"
+			append = false
+			value_choice = {
+				secret_value = {
+					secret_info_choice = {
+						clear_secret_info = { url = %q }
+					}
+				}
+			}
+		}]
+	}]
+}
+`, name, namespace, secretURL)
+}
+
+// testAccRouteStripFirstMatchHeadersOOB removes routes[0].match[0].headers out-of-band via the API.
+//
+// Why: Simulates a console/API user deleting a header matcher directly on the backend between
+// Terraform apply and plan steps.
+//
+// How: Skips mutation under VCR replay, fetches the Route in ReplaceRequestForm via
+// testAccBuildRegAPIClient, clears Spec.Routes[0].Match[0].Headers, strips read-only system labels,
+// and writes the modified object back via ReplaceObject.
+//
+// Parameters:
+//   - t: standard Go test handle
+//   - namespace: target F5 XC namespace
+//   - name: route object name
+func testAccRouteStripFirstMatchHeadersOOB(t *testing.T, namespace, name string) {
+	t.Helper()
+	if acctest.IsVCRReplaying() {
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+
+	apiClient := testAccBuildRegAPIClient(t)
+	var callResp server.CallResponse
+	if _, err := apiClient.GetObject(
+		ctx,
+		routeSchema.ObjectType,
+		namespace,
+		name,
+		vesapi.WithResponseFormat(server.ReplaceRequestForm),
+		vesapi.WithOutCallResponse(&callResp),
+	); err != nil {
+		t.Fatalf("testAccRouteStripFirstMatchHeadersOOB: GetObject failed: %v", err)
+	}
+
+	getResp, ok := callResp.ProtoMsg.(*routeSchema.GetResponse)
+	if !ok || getResp.GetReplaceForm() == nil || getResp.GetReplaceForm().GetSpec() == nil {
+		t.Fatalf("testAccRouteStripFirstMatchHeadersOOB: unexpected GetResponse or missing ReplaceForm")
+	}
+
+	replaceReq := getResp.GetReplaceForm()
+	if len(replaceReq.GetSpec().GetRoutes()) == 0 || len(replaceReq.GetSpec().GetRoutes()[0].GetMatch()) == 0 {
+		t.Fatalf("testAccRouteStripFirstMatchHeadersOOB: expected routes[0].match[0] to be present")
+	}
+	replaceReq.Spec.Routes[0].Match[0].Headers = nil
+
+	if replaceReq.GetMetadata() != nil {
+		for _, k := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+			delete(replaceReq.Metadata.Labels, k)
+		}
+	}
+
+	if err := apiClient.ReplaceObject(ctx, routeSchema.ObjectType, replaceReq); err != nil {
+		t.Fatalf("testAccRouteStripFirstMatchHeadersOOB: ReplaceObject failed: %v", err)
+	}
 }
 
 func testAccResourceAutoF5XCRouteConfig_withDescription(name, namespace, description string) string {

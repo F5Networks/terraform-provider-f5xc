@@ -828,14 +828,14 @@ func getClientOpts(c *ProviderConfig, policy throttlingPolicy, registry *Resourc
 //   - *VesAPIClient: The initialized VesAPI client instance.
 //   - error: Any error encountered during client initialization.
 func NewVesAPIClient(c *ProviderConfig) (*APIClient, error) {
-	throttlingPolicy, err := resolveThrottlingPolicy(c.Throttling)
+	policy, err := resolveThrottlingPolicy(c.Throttling)
 	if err != nil {
 		return nil, errors.Wrap(err, "Building throttling policy")
 	}
 	throttleRegistry := newResourceThrottleRegistry()
 
 	var clOpts []vesapi.ConfigOpt
-	clOpts, err = getClientOpts(c, throttlingPolicy, throttleRegistry)
+	clOpts, err = getClientOpts(c, policy, throttleRegistry)
 
 	if err != nil {
 		return nil, errors.Wrap(err, "Building client options")
@@ -870,7 +870,7 @@ func NewVesAPIClient(c *ProviderConfig) (*APIClient, error) {
 		authClient = NewAuthClient(c.Url, p12Auth, userAgent)
 	}
 	if authClient != nil {
-		authClient.ThrottlePolicy = throttlingPolicy
+		authClient.ThrottlePolicy = policy
 		authClient.ThrottleRegistry = throttleRegistry
 	}
 

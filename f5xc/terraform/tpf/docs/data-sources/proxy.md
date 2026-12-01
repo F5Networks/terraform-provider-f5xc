@@ -14,12 +14,12 @@
 page_title: "f5xc_proxy Data Source - F5 XC Distributed Cloud"
 subcategory: "General"
 description: |-
-  Proxy view defines a required parameters that can be used in CRUD, to create and manage a Proxy.<br><br>View will create following child objects.<br><br>* virtual_host<br>* advertise_policy<br>* service_policy_set
+  Use this data source to get information about an existing proxy object.
 ---
 
 # f5xc_proxy (Data Source)
 
-Proxy view defines a required parameters that can be used in CRUD, to create and manage a Proxy.<br><br>View will create following child objects.<br><br>* virtual_host<br>* advertise_policy<br>* service_policy_set
+Use this data source to get information about an existing proxy object.
 
 ## Example Usage
 

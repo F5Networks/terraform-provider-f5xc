@@ -145,8 +145,8 @@ func (d *DataSourceF5XCProtocolPolicer) Metadata(ctx context.Context, request da
 func (r *DataSourceF5XCProtocolPolicer) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Protocol policer has set or network protocol fields and flags to be match on<br>a layer 4 packet and corresponding rate limit to be applied, this would be<br>useful in specifying<br>* Ratelimiting TCP sessions accepted from in a given duration<br>* Ratelimiting various ICMP message type packets<br>* Ratelimiting all UDP traffic<br>* Ratelimting DNS traffic",
-		Description:         "Protocol policer has set or network protocol fields and flags to be match on a layer 4 packet and corresponding rate limit to be applied, this would be useful in specifying Ratelimiting TCP sessions accepted from in a given duration Ratelimiting various ICMP message type packets Ratelimiting all UDP traffic Ratelimting DNS traffic",
+		MarkdownDescription: "Use this data source to get information about an existing protocol_policer object.",
+		Description:         "Use this data source to get information about an existing protocol_policer object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

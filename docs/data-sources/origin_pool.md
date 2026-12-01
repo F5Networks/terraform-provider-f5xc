@@ -14,12 +14,12 @@
 page_title: "f5xc_origin_pool Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  Origin pool is a view to create cluster and endpoints that can be used in HTTP loadbalancer or TCP loadbalancer<br><br>It will create following child objects<br><br>* cluster<br>* endpoints<br>* healthcheck
+  Use this data source to get information about an existing origin_pool object.
 ---
 
 # f5xc_origin_pool (Data Source)
 
-Origin pool is a view to create cluster and endpoints that can be used in HTTP loadbalancer or TCP loadbalancer<br><br>It will create following child objects<br><br>* cluster<br>* endpoints<br>* healthcheck
+Use this data source to get information about an existing origin_pool object.
 
 ## Example Usage
 

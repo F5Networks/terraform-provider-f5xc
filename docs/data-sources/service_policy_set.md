@@ -14,12 +14,12 @@
 page_title: "f5xc_service_policy_set Data Source - F5 XC Distributed Cloud"
 subcategory: "General"
 description: |-
-  A service_policy_set object consists of an ordered list of references to service_policy objects. The policies are evaluated in the specified order against<br>a set of input fields that are extracted from or derived from an L7 request API. The evaluation of the policy set terminates when the request API matches a<br>policy which results in an 'allow' or 'deny' action. If the request API does not match a policy, the next policy in the list is evaluated. If the request API<br>does not match any of the policies in the set, the result is a 'default_deny' action.<br><br>There can be no more than one service policy set configured under a namespace. That policy set is applied to requests destined to all virtual_hosts in that<br>namespace.
+  Use this data source to get information about an existing service_policy_set object.
 ---
 
 # f5xc_service_policy_set (Data Source)
 
-A service_policy_set object consists of an ordered list of references to service_policy objects. The policies are evaluated in the specified order against<br>a set of input fields that are extracted from or derived from an L7 request API. The evaluation of the policy set terminates when the request API matches a<br>policy which results in an 'allow' or 'deny' action. If the request API does not match a policy, the next policy in the list is evaluated. If the request API<br>does not match any of the policies in the set, the result is a 'default_deny' action.<br><br>There can be no more than one service policy set configured under a namespace. That policy set is applied to requests destined to all virtual_hosts in that<br>namespace.
+Use this data source to get information about an existing service_policy_set object.
 
 ## Example Usage
 

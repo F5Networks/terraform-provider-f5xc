@@ -1035,8 +1035,8 @@ func (d *DataSourceF5XCDiscovery) Metadata(ctx context.Context, request datasour
 func (r *DataSourceF5XCDiscovery) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Service discovery in F5XC performs following<br><br>Dynamic service discovery: Resolving the load balancer endpoints for a ADC cluster<br>Dynamic VIP discovery: Publishing virtual IP to attract traffic from clients",
-		Description:         "Service discovery in F5XC performs following Dynamic service discovery: Resolving the load balancer endpoints for a ADC cluster Dynamic VIP discovery: Publishing virtual IP to attract traffic from clients",
+		MarkdownDescription: "Use this data source to get information about an existing discovery object.",
+		Description:         "Use this data source to get information about an existing discovery object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -2425,12 +2425,8 @@ func (d *DataSourceF5XCDiscovery) Read(ctx context.Context, request datasource.R
 											}
 
 											// data specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
-											}
+											// State Healing: preserve empty string — do not convert "" to null for this field.
+											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(DiscoveryDiscoveryChoiceDiscoveryCbipCbipClustersAdminCredentialsPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 											response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -3122,12 +3118,8 @@ func (d *DataSourceF5XCDiscovery) Read(ctx context.Context, request datasource.R
 											}
 
 											// data specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
-											}
+											// State Healing: preserve empty string — do not convert "" to null for this field.
+											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(DiscoveryDiscoveryChoiceDiscoveryConsulAccessInfoConnectionInfoTlsInfoKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 											response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -3342,12 +3334,8 @@ func (d *DataSourceF5XCDiscovery) Read(ctx context.Context, request datasource.R
 										}
 
 										// data specToModelNested RequiredStringField --> Url
-										if clearSecretInfoElement.GetUrl() != "" {
-											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-										} else {
-											// Empty string, set to null
-											clearSecretInfoAttributeMap["url"] = types.StringNull()
-										}
+										// State Healing: preserve empty string — do not convert "" to null for this field.
+										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 										clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(DiscoveryDiscoveryChoiceDiscoveryConsulAccessInfoHttpBasicAuthInfoPasswdUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 										response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -3692,12 +3680,8 @@ func (d *DataSourceF5XCDiscovery) Read(ctx context.Context, request datasource.R
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(DiscoveryDiscoveryChoiceDiscoveryK8SAccessInfoConfigTypeConnectionInfoTlsInfoKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -3899,12 +3883,8 @@ func (d *DataSourceF5XCDiscovery) Read(ctx context.Context, request datasource.R
 											}
 
 											// data specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
-											}
+											// State Healing: preserve empty string — do not convert "" to null for this field.
+											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(DiscoveryDiscoveryChoiceDiscoveryK8SAccessInfoConfigTypeKubeconfigUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 											response.Diagnostics.Append(clearSecretInfoObjDiags...)

@@ -14,12 +14,12 @@
 page_title: "f5xc_healthcheck Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  Health check configuration for a given cluster.
+  Use this data source to get information about an existing healthcheck object.
 ---
 
 # f5xc_healthcheck (Data Source)
 
-Health check configuration for a given cluster.
+Use this data source to get information about an existing healthcheck object.
 
 ## Example Usage
 

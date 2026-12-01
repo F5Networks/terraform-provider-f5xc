@@ -14,12 +14,12 @@
 page_title: "f5xc_appstack_site Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  App Stack site defines a required parameters that can be used in CRUD, to create and manage an App Stack site.
+  Use this data source to get information about an existing appstack_site object.
 ---
 
 # f5xc_appstack_site (Data Source)
 
-App Stack site defines a required parameters that can be used in CRUD, to create and manage an App Stack site.
+Use this data source to get information about an existing appstack_site object.
 
 ## Example Usage
 

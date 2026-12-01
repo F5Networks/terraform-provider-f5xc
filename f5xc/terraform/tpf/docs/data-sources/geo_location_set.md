@@ -14,12 +14,12 @@
 page_title: "f5xc_geo_location_set Data Source - F5 XC Distributed Cloud"
 subcategory: "Network Security & Firewalls"
 description: |-
-  Defines the geo_location_set created by user
+  Use this data source to get information about an existing geo_location_set object.
 ---
 
 # f5xc_geo_location_set (Data Source)
 
-Defines the geo_location_set created by user
+Use this data source to get information about an existing geo_location_set object.
 
 ## Example Usage
 

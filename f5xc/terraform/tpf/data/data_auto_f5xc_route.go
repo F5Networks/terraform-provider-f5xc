@@ -1580,8 +1580,8 @@ func (d *DataSourceF5XCRoute) Metadata(ctx context.Context, request datasource.M
 func (r *DataSourceF5XCRoute) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "route object is used to configuring L7 routing decision. route is made of three things<br>1. Match condition for incoming request<br>2. Actions to take if match is true<br>3. Whether custom java script processing is enabled for this route match.",
-		Description:         "route object is used to configuring L7 routing decision. route is made of three things 1. Match condition for incoming request 2. Actions to take if match is true 3. Whether custom java script processing is enabled for this route match.",
+		MarkdownDescription: "Use this data source to get information about an existing route object.",
+		Description:         "Use this data source to get information about an existing route object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -4106,12 +4106,8 @@ func (d *DataSourceF5XCRoute) Read(ctx context.Context, request datasource.ReadR
 										}
 
 										// data specToModelNested RequiredStringField --> Url
-										if clearSecretInfoElement.GetUrl() != "" {
-											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-										} else {
-											// Empty string, set to null
-											clearSecretInfoAttributeMap["url"] = types.StringNull()
-										}
+										// State Healing: preserve empty string — do not convert "" to null for this field.
+										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 										clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 										response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -4339,12 +4335,8 @@ func (d *DataSourceF5XCRoute) Read(ctx context.Context, request datasource.ReadR
 										}
 
 										// data specToModelNested RequiredStringField --> Url
-										if clearSecretInfoElement.GetUrl() != "" {
-											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-										} else {
-											// Empty string, set to null
-											clearSecretInfoAttributeMap["url"] = types.StringNull()
-										}
+										// State Healing: preserve empty string — do not convert "" to null for this field.
+										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 										clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 										response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -4986,12 +4978,8 @@ func (d *DataSourceF5XCRoute) Read(ctx context.Context, request datasource.ReadR
 										}
 
 										// data specToModelNested RequiredStringField --> Url
-										if clearSecretInfoElement.GetUrl() != "" {
-											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-										} else {
-											// Empty string, set to null
-											clearSecretInfoAttributeMap["url"] = types.StringNull()
-										}
+										// State Healing: preserve empty string — do not convert "" to null for this field.
+										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 										clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 										response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -5219,12 +5207,8 @@ func (d *DataSourceF5XCRoute) Read(ctx context.Context, request datasource.ReadR
 										}
 
 										// data specToModelNested RequiredStringField --> Url
-										if clearSecretInfoElement.GetUrl() != "" {
-											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-										} else {
-											// Empty string, set to null
-											clearSecretInfoAttributeMap["url"] = types.StringNull()
-										}
+										// State Healing: preserve empty string — do not convert "" to null for this field.
+										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 										clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(RouteRoutesResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 										response.Diagnostics.Append(clearSecretInfoObjDiags...)

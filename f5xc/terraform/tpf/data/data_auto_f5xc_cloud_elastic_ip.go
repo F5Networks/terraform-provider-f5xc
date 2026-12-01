@@ -64,8 +64,8 @@ func (d *DataSourceF5XCCloudElasticIp) Metadata(ctx context.Context, request dat
 func (r *DataSourceF5XCCloudElasticIp) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Cloud Elastic IP object represents a cloud elastic IP address that are created for a cloud site",
-		Description:         "Cloud Elastic IP object represents a cloud elastic IP address that are created for a cloud site",
+		MarkdownDescription: "Use this data source to get information about an existing cloud_elastic_ip object.",
+		Description:         "Use this data source to get information about an existing cloud_elastic_ip object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

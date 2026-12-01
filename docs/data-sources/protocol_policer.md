@@ -14,12 +14,12 @@
 page_title: "f5xc_protocol_policer Data Source - F5 XC Distributed Cloud"
 subcategory: "Networking & Connectivity"
 description: |-
-  Protocol policer has set or network protocol fields and flags to be match on<br>a layer 4 packet and corresponding rate limit to be applied, this would be<br>useful in specifying<br>* Ratelimiting TCP sessions accepted from in a given duration<br>* Ratelimiting various ICMP message type packets<br>* Ratelimiting all UDP traffic<br>* Ratelimting DNS traffic
+  Use this data source to get information about an existing protocol_policer object.
 ---
 
 # f5xc_protocol_policer (Data Source)
 
-Protocol policer has set or network protocol fields and flags to be match on<br>a layer 4 packet and corresponding rate limit to be applied, this would be<br>useful in specifying<br>* Ratelimiting TCP sessions accepted from in a given duration<br>* Ratelimiting various ICMP message type packets<br>* Ratelimiting all UDP traffic<br>* Ratelimting DNS traffic
+Use this data source to get information about an existing protocol_policer object.
 
 ## Example Usage
 

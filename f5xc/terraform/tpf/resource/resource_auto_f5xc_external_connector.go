@@ -2282,7 +2282,7 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -2348,8 +2348,8 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -2397,8 +2397,8 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -2522,11 +2522,10 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 						externalConnectorGRETunnelParametersModel.PeerIpAddress = externalConnectorIpv4AddrTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorGRETunnelParametersModel.PeerIpAddress = types.ObjectNull(ExternalConnectorConnectionTypeGreGreParametersPeerIpAddressModelAttributeMap)
 					}
@@ -2707,6 +2706,7 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 						externalConnectorGRETunnelParametersModel.TunnelSourceVnChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorGRETunnelParametersModel.TunnelSourceVnChoice = types.ObjectNull(ExternalConnectorConnectionTypeGreGreParametersTunnelSourceVnModelAttributeMap)
 					}
 
@@ -2719,11 +2719,10 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 					greAttributeMap["gre_parameters"] = externalConnectorGRETunnelParametersModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					greAttributeMap["gre_parameters"] = types.ObjectNull(ExternalConnectorConnectionTypeGreGreParametersModelAttributeMap)
 				}
@@ -2816,6 +2815,7 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.DpdChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.DpdChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersDpdChoiceModelAttributeMap)
 					}
 
@@ -2860,11 +2860,10 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.IkePhase1Profile = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorIkeParametersModel.IkePhase1Profile = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersIkePhase1ProfileModelAttributeMap)
 					}
@@ -2910,11 +2909,10 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.IkePhase2Profile = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorIkeParametersModel.IkePhase2Profile = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersIkePhase2ProfileModelAttributeMap)
 					}
@@ -2954,6 +2952,7 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.LocalIkeIdChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.LocalIkeIdChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersLocalIkeIdModelAttributeMap)
 					}
 
@@ -3001,6 +3000,7 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.ModeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.ModeChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersModeChoiceModelAttributeMap)
 					}
 
@@ -3079,11 +3079,10 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 												dualStackAttributeMap["ipv4"] = externalConnectorIpv4AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv4"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdRmIpAddressVerDualStackIpv4ModelAttributeMap)
 											}
@@ -3113,11 +3112,10 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 												dualStackAttributeMap["ipv6"] = externalConnectorIpv6AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv6"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdRmIpAddressVerDualStackIpv6ModelAttributeMap)
 											}
@@ -3207,6 +3205,7 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 									rmIpAddressAttributeMap["ver_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									rmIpAddressAttributeMap["ver_choice"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdRmIpAddressVerModelAttributeMap)
 								}
 
@@ -3246,6 +3245,7 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.RemoteIkeIdChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.RemoteIkeIdChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdModelAttributeMap)
 					}
 
@@ -3258,11 +3258,10 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 					ipsecAttributeMap["ike_parameters"] = externalConnectorIkeParametersModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ipsecAttributeMap["ike_parameters"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersModelAttributeMap)
 				}
@@ -3300,11 +3299,10 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 						externalConnectorTunnelParametersModel.PeerIpAddress = externalConnectorIpv4AddrTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorTunnelParametersModel.PeerIpAddress = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIpsecTunnelParametersPeerIpAddressModelAttributeMap)
 					}
@@ -3314,17 +3312,15 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 					{
 						apiValPsk := ipsecTunnelParametersElement.GetPsk()
 						isRedactedPsk := false
-						isRedactedPsk = strings.EqualFold(apiValPsk, "Redacted")
+						isRedactedPsk = strings.EqualFold(apiValPsk, "Redacted") || strings.EqualFold(apiValPsk, "[redacted]") || (len(apiValPsk) >= 4 && strings.Trim(apiValPsk, "*") == "")
 
 						if apiValPsk != "" && !isRedactedPsk {
 							externalConnectorTunnelParametersModel.Psk = types.StringValue(apiValPsk)
 						} else {
 							var priorValPsk types.String
-							response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("connection_type_choice").AtName("ipsec").AtName("ipsec_tunnel_parameters").AtName("psk"), &priorValPsk)...)
-							if !priorValPsk.IsNull() && !priorValPsk.IsUnknown() {
+							priorDiagsPsk := request.Plan.GetAttribute(ctx, path.Root("connection_type_choice").AtName("ipsec").AtName("ipsec_tunnel_parameters").AtName("psk"), &priorValPsk)
+							if !priorDiagsPsk.HasError() && !priorValPsk.IsNull() && !utils.ValueContainsUnknown(priorValPsk) {
 								externalConnectorTunnelParametersModel.Psk = priorValPsk
-							} else if apiValPsk != "" {
-								externalConnectorTunnelParametersModel.Psk = types.StringValue(apiValPsk)
 							} else {
 								externalConnectorTunnelParametersModel.Psk = types.StringNull()
 							}
@@ -3507,6 +3503,7 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 						externalConnectorTunnelParametersModel.TunnelSourceVnChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorTunnelParametersModel.TunnelSourceVnChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIpsecTunnelParametersTunnelSourceVnModelAttributeMap)
 					}
 
@@ -3519,11 +3516,10 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 					ipsecAttributeMap["ipsec_tunnel_parameters"] = externalConnectorTunnelParametersModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ipsecAttributeMap["ipsec_tunnel_parameters"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIpsecTunnelParametersModelAttributeMap)
 				}
@@ -3558,6 +3554,7 @@ func (r *ResourceF5XCExternalConnector) Create(ctx context.Context, request reso
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.ConnectionTypeChoice = types.ObjectNull(ExternalConnectorConnectionTypeModelAttributeMap)
 	}
 
@@ -3603,7 +3600,6 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorConnectionTypeChoice := data.ConnectionTypeChoice
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_views_external_connector.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -3662,20 +3658,7 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -3825,11 +3808,10 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 						externalConnectorGRETunnelParametersModel.PeerIpAddress = externalConnectorIpv4AddrTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorGRETunnelParametersModel.PeerIpAddress = types.ObjectNull(ExternalConnectorConnectionTypeGreGreParametersPeerIpAddressModelAttributeMap)
 					}
@@ -4010,6 +3992,7 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 						externalConnectorGRETunnelParametersModel.TunnelSourceVnChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorGRETunnelParametersModel.TunnelSourceVnChoice = types.ObjectNull(ExternalConnectorConnectionTypeGreGreParametersTunnelSourceVnModelAttributeMap)
 					}
 
@@ -4022,11 +4005,10 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 					greAttributeMap["gre_parameters"] = externalConnectorGRETunnelParametersModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					greAttributeMap["gre_parameters"] = types.ObjectNull(ExternalConnectorConnectionTypeGreGreParametersModelAttributeMap)
 				}
@@ -4119,6 +4101,7 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 						externalConnectorIkeParametersModel.DpdChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.DpdChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersDpdChoiceModelAttributeMap)
 					}
 
@@ -4163,11 +4146,10 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 						externalConnectorIkeParametersModel.IkePhase1Profile = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorIkeParametersModel.IkePhase1Profile = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersIkePhase1ProfileModelAttributeMap)
 					}
@@ -4213,11 +4195,10 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 						externalConnectorIkeParametersModel.IkePhase2Profile = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorIkeParametersModel.IkePhase2Profile = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersIkePhase2ProfileModelAttributeMap)
 					}
@@ -4257,6 +4238,7 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 						externalConnectorIkeParametersModel.LocalIkeIdChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.LocalIkeIdChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersLocalIkeIdModelAttributeMap)
 					}
 
@@ -4385,11 +4367,10 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 												dualStackAttributeMap["ipv4"] = externalConnectorIpv4AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv4"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdRmIpAddressVerDualStackIpv4ModelAttributeMap)
 											}
@@ -4419,11 +4400,10 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 												dualStackAttributeMap["ipv6"] = externalConnectorIpv6AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv6"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdRmIpAddressVerDualStackIpv6ModelAttributeMap)
 											}
@@ -4513,6 +4493,7 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 									rmIpAddressAttributeMap["ver_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									rmIpAddressAttributeMap["ver_choice"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdRmIpAddressVerModelAttributeMap)
 								}
 
@@ -4552,6 +4533,7 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 						externalConnectorIkeParametersModel.RemoteIkeIdChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.RemoteIkeIdChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdModelAttributeMap)
 					}
 
@@ -4564,11 +4546,10 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 					ipsecAttributeMap["ike_parameters"] = externalConnectorIkeParametersModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ipsecAttributeMap["ike_parameters"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersModelAttributeMap)
 				}
@@ -4606,11 +4587,10 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 						externalConnectorTunnelParametersModel.PeerIpAddress = externalConnectorIpv4AddrTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorTunnelParametersModel.PeerIpAddress = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIpsecTunnelParametersPeerIpAddressModelAttributeMap)
 					}
@@ -4620,17 +4600,15 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 					{
 						apiValPsk := ipsecTunnelParametersElement.GetPsk()
 						isRedactedPsk := false
-						isRedactedPsk = strings.EqualFold(apiValPsk, "Redacted")
+						isRedactedPsk = strings.EqualFold(apiValPsk, "Redacted") || strings.EqualFold(apiValPsk, "[redacted]") || (len(apiValPsk) >= 4 && strings.Trim(apiValPsk, "*") == "")
 
 						if apiValPsk != "" && !isRedactedPsk {
 							externalConnectorTunnelParametersModel.Psk = types.StringValue(apiValPsk)
 						} else {
 							var priorValPsk types.String
-							response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("connection_type_choice").AtName("ipsec").AtName("ipsec_tunnel_parameters").AtName("psk"), &priorValPsk)...)
-							if !priorValPsk.IsNull() && !priorValPsk.IsUnknown() {
+							priorDiagsPsk := request.State.GetAttribute(ctx, path.Root("connection_type_choice").AtName("ipsec").AtName("ipsec_tunnel_parameters").AtName("psk"), &priorValPsk)
+							if !priorDiagsPsk.HasError() && !priorValPsk.IsNull() && !utils.ValueContainsUnknown(priorValPsk) {
 								externalConnectorTunnelParametersModel.Psk = priorValPsk
-							} else if apiValPsk != "" {
-								externalConnectorTunnelParametersModel.Psk = types.StringValue(apiValPsk)
 							} else {
 								externalConnectorTunnelParametersModel.Psk = types.StringNull()
 							}
@@ -4829,11 +4807,10 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 					ipsecAttributeMap["ipsec_tunnel_parameters"] = externalConnectorTunnelParametersModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ipsecAttributeMap["ipsec_tunnel_parameters"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIpsecTunnelParametersModelAttributeMap)
 				}
@@ -4868,13 +4845,8 @@ func (r *ResourceF5XCExternalConnector) Read(ctx context.Context, request resour
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
-		data.ConnectionTypeChoice = types.ObjectNull(ExternalConnectorConnectionTypeModelAttributeMap)
-	}
 
-	// Restore prior state for ConnectionTypeChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorConnectionTypeChoice.IsNull() && !priorConnectionTypeChoice.IsUnknown() {
-		data.ConnectionTypeChoice = priorConnectionTypeChoice
+		data.ConnectionTypeChoice = types.ObjectNull(ExternalConnectorConnectionTypeModelAttributeMap)
 	}
 
 	if response.Diagnostics.HasError() {
@@ -4901,7 +4873,6 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planConnectionTypeChoice := data.ConnectionTypeChoice
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -5647,7 +5618,7 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -5710,8 +5681,8 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -5759,8 +5730,8 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -5884,11 +5855,10 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 						externalConnectorGRETunnelParametersModel.PeerIpAddress = externalConnectorIpv4AddrTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-						// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-						// because the API may always return a non-nil struct (with REDACTED values) for this field,
-						// making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorGRETunnelParametersModel.PeerIpAddress = types.ObjectNull(ExternalConnectorConnectionTypeGreGreParametersPeerIpAddressModelAttributeMap)
 					}
@@ -6069,6 +6039,7 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 						externalConnectorGRETunnelParametersModel.TunnelSourceVnChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorGRETunnelParametersModel.TunnelSourceVnChoice = types.ObjectNull(ExternalConnectorConnectionTypeGreGreParametersTunnelSourceVnModelAttributeMap)
 					}
 
@@ -6081,11 +6052,10 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 					greAttributeMap["gre_parameters"] = externalConnectorGRETunnelParametersModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					greAttributeMap["gre_parameters"] = types.ObjectNull(ExternalConnectorConnectionTypeGreGreParametersModelAttributeMap)
 				}
@@ -6178,6 +6148,7 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.DpdChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.DpdChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersDpdChoiceModelAttributeMap)
 					}
 
@@ -6222,11 +6193,10 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.IkePhase1Profile = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorIkeParametersModel.IkePhase1Profile = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersIkePhase1ProfileModelAttributeMap)
 					}
@@ -6272,11 +6242,10 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.IkePhase2Profile = objectRefTypeModelModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorIkeParametersModel.IkePhase2Profile = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersIkePhase2ProfileModelAttributeMap)
 					}
@@ -6316,6 +6285,7 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.LocalIkeIdChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.LocalIkeIdChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersLocalIkeIdModelAttributeMap)
 					}
 
@@ -6363,6 +6333,7 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.ModeChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.ModeChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersModeChoiceModelAttributeMap)
 					}
 
@@ -6441,11 +6412,10 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 												dualStackAttributeMap["ipv4"] = externalConnectorIpv4AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv4"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdRmIpAddressVerDualStackIpv4ModelAttributeMap)
 											}
@@ -6475,11 +6445,10 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 												dualStackAttributeMap["ipv6"] = externalConnectorIpv6AddrTypeModelObj
 
 											} else {
-												// The source field is nil (e.g. redacted by the API).
-												// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-												// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-												// because the API may always return a non-nil struct (with REDACTED values) for this field,
-												// making this else-branch unreachable. The child OneOf handles the actual healing.
+												// The source field is nil (e.g. omitted or stripped by the API).
+												// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+												// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+												// to heal inside specToModelNested.
 												// The target is a types.Object, so we use types.ObjectNull.
 												dualStackAttributeMap["ipv6"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdRmIpAddressVerDualStackIpv6ModelAttributeMap)
 											}
@@ -6569,6 +6538,7 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 									rmIpAddressAttributeMap["ver_choice"] = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 									rmIpAddressAttributeMap["ver_choice"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdRmIpAddressVerModelAttributeMap)
 								}
 
@@ -6608,6 +6578,7 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 						externalConnectorIkeParametersModel.RemoteIkeIdChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorIkeParametersModel.RemoteIkeIdChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersRemoteIkeIdModelAttributeMap)
 					}
 
@@ -6620,11 +6591,10 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 					ipsecAttributeMap["ike_parameters"] = externalConnectorIkeParametersModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ipsecAttributeMap["ike_parameters"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIkeParametersModelAttributeMap)
 				}
@@ -6662,11 +6632,10 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 						externalConnectorTunnelParametersModel.PeerIpAddress = externalConnectorIpv4AddrTypeModelObj
 
 					} else {
-						// The source field is nil (e.g. redacted by the API).
-						// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-						// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-						// here because the API may always return a non-nil struct (with REDACTED values) for this
-						// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+						// The source field is nil (e.g. omitted or stripped by the API).
+						// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+						// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+						// to heal inside specToModelNested.
 						// The target is a types.Object, so we use types.ObjectNull.
 						externalConnectorTunnelParametersModel.PeerIpAddress = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIpsecTunnelParametersPeerIpAddressModelAttributeMap)
 					}
@@ -6676,17 +6645,15 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 					{
 						apiValPsk := ipsecTunnelParametersElement.GetPsk()
 						isRedactedPsk := false
-						isRedactedPsk = strings.EqualFold(apiValPsk, "Redacted")
+						isRedactedPsk = strings.EqualFold(apiValPsk, "Redacted") || strings.EqualFold(apiValPsk, "[redacted]") || (len(apiValPsk) >= 4 && strings.Trim(apiValPsk, "*") == "")
 
 						if apiValPsk != "" && !isRedactedPsk {
 							externalConnectorTunnelParametersModel.Psk = types.StringValue(apiValPsk)
 						} else {
 							var priorValPsk types.String
-							response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("connection_type_choice").AtName("ipsec").AtName("ipsec_tunnel_parameters").AtName("psk"), &priorValPsk)...)
-							if !priorValPsk.IsNull() && !priorValPsk.IsUnknown() {
+							priorDiagsPsk := request.Plan.GetAttribute(ctx, path.Root("connection_type_choice").AtName("ipsec").AtName("ipsec_tunnel_parameters").AtName("psk"), &priorValPsk)
+							if !priorDiagsPsk.HasError() && !priorValPsk.IsNull() && !utils.ValueContainsUnknown(priorValPsk) {
 								externalConnectorTunnelParametersModel.Psk = priorValPsk
-							} else if apiValPsk != "" {
-								externalConnectorTunnelParametersModel.Psk = types.StringValue(apiValPsk)
 							} else {
 								externalConnectorTunnelParametersModel.Psk = types.StringNull()
 							}
@@ -6869,6 +6836,7 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 						externalConnectorTunnelParametersModel.TunnelSourceVnChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						externalConnectorTunnelParametersModel.TunnelSourceVnChoice = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIpsecTunnelParametersTunnelSourceVnModelAttributeMap)
 					}
 
@@ -6881,11 +6849,10 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 					ipsecAttributeMap["ipsec_tunnel_parameters"] = externalConnectorTunnelParametersModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					ipsecAttributeMap["ipsec_tunnel_parameters"] = types.ObjectNull(ExternalConnectorConnectionTypeIpsecIpsecTunnelParametersModelAttributeMap)
 				}
@@ -6920,6 +6887,7 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.ConnectionTypeChoice = types.ObjectNull(ExternalConnectorConnectionTypeModelAttributeMap)
 	}
 
@@ -6948,9 +6916,6 @@ func (r *ResourceF5XCExternalConnector) Update(ctx context.Context, request reso
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for ConnectionTypeChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.ConnectionTypeChoice = utils.ResolveUnknowns(planConnectionTypeChoice, data.ConnectionTypeChoice)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -6992,7 +6957,7 @@ func (r *ResourceF5XCExternalConnector) Delete(ctx context.Context, request reso
 	err = r.client.DeleteObject(ctx, ves_io_schema_views_external_connector.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

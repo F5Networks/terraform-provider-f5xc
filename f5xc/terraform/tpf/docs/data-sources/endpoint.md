@@ -14,12 +14,12 @@
 page_title: "f5xc_endpoint Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  Endpoint object represent the actual endpoint that provides the service (Origin Server).<br>Sometimes due to dynamic discovery of the endpoints, single endpoint object may result in<br>multiple actual discovered endpoints
+  Use this data source to get information about an existing endpoint object.
 ---
 
 # f5xc_endpoint (Data Source)
 
-Endpoint object represent the actual endpoint that provides the service (Origin Server).<br>Sometimes due to dynamic discovery of the endpoints, single endpoint object may result in<br>multiple actual discovered endpoints
+Use this data source to get information about an existing endpoint object.
 
 ## Example Usage
 

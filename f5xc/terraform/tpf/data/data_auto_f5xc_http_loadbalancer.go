@@ -15210,8 +15210,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Metadata(ctx context.Context, request d
 func (r *DataSourceF5XCHttpLoadbalancer) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "HTTP Load Balancer view defines a required parameters that can be used in CRUD, to create and manage HTTP Load Balancer.<br>It can be used to create HTTP Load Balancer and HTTPS Load Balancer.<br><br>View will create following child objects.<br><br>* virtual_host<br>* routes<br>* clusters<br>* endpoints<br>* advertise_policy",
-		Description:         "HTTP Load Balancer view defines a required parameters that can be used in CRUD, to create and manage HTTP Load Balancer. It can be used to create HTTP Load Balancer and HTTPS Load Balancer. View will create following child objects. virtual_host routes clusters endpoints advertise_policy",
+		MarkdownDescription: "Use this data source to get information about an existing http_loadbalancer object.",
+		Description:         "Use this data source to get information about an existing http_loadbalancer object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -36289,12 +36289,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 															}
 
 															// data specToModelNested RequiredStringField --> Url
-															if clearSecretInfoElement.GetUrl() != "" {
-																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-															} else {
-																// Empty string, set to null
-																clearSecretInfoAttributeMap["url"] = types.StringNull()
-															}
+															// State Healing: preserve empty string — do not convert "" to null for this field.
+															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 															clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerApiDiscoveryChoiceEnableApiDiscoveryApiCrawlerApiCrawlerApiCrawlerConfigDomainsSimpleLoginPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 															response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -39693,12 +39689,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 															}
 
 															// data specToModelNested RequiredStringField --> Url
-															if clearSecretInfoElement.GetUrl() != "" {
-																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-															} else {
-																// Empty string, set to null
-																clearSecretInfoAttributeMap["url"] = types.StringNull()
-															}
+															// State Healing: preserve empty string — do not convert "" to null for this field.
+															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 															clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerApiTestingChoiceApiTestingDomainsCredentialsCredentialsChoiceApiKeyValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 															response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -39874,12 +39866,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 															}
 
 															// data specToModelNested RequiredStringField --> Url
-															if clearSecretInfoElement.GetUrl() != "" {
-																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-															} else {
-																// Empty string, set to null
-																clearSecretInfoAttributeMap["url"] = types.StringNull()
-															}
+															// State Healing: preserve empty string — do not convert "" to null for this field.
+															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 															clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerApiTestingChoiceApiTestingDomainsCredentialsCredentialsChoiceBasicAuthPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 															response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -40063,12 +40051,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 															}
 
 															// data specToModelNested RequiredStringField --> Url
-															if clearSecretInfoElement.GetUrl() != "" {
-																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-															} else {
-																// Empty string, set to null
-																clearSecretInfoAttributeMap["url"] = types.StringNull()
-															}
+															// State Healing: preserve empty string — do not convert "" to null for this field.
+															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 															clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerApiTestingChoiceApiTestingDomainsCredentialsCredentialsChoiceBearerTokenTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 															response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -40244,12 +40228,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 															}
 
 															// data specToModelNested RequiredStringField --> Url
-															if clearSecretInfoElement.GetUrl() != "" {
-																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-															} else {
-																// Empty string, set to null
-																clearSecretInfoAttributeMap["url"] = types.StringNull()
-															}
+															// State Healing: preserve empty string — do not convert "" to null for this field.
+															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 															clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerApiTestingChoiceApiTestingDomainsCredentialsCredentialsChoiceLoginEndpointJsonPayloadSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 															response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -53553,12 +53533,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 					jwksConfigElement := jwksConfigOptionsWrapper.JwksConfig
 
 					// data specToModelNested StringField --> Cleartext
-					if jwksConfigElement.GetCleartext() != "" {
-						jwksConfigAttributeMap["cleartext"] = types.StringValue(jwksConfigElement.GetCleartext())
-					} else {
-						// Empty string, set to null
-						jwksConfigAttributeMap["cleartext"] = types.StringNull()
-					}
+					// State Healing: preserve empty string — do not convert "" to null for this field.
+					jwksConfigAttributeMap["cleartext"] = types.StringValue(jwksConfigElement.GetCleartext())
 
 					jwksConfigObj, jwksConfigObjDiags := types.ObjectValue(HttpLoadbalancerJwtValidationJwksConfigurationJwksConfigModelAttributeMap, jwksConfigAttributeMap)
 					response.Diagnostics.Append(jwksConfigObjDiags...)
@@ -56045,12 +56021,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerLoadbalancerTypeHttpsTlsCertificatesChoiceTlsParametersTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -58150,12 +58122,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 										}
 
 										// data specToModelNested RequiredStringField --> Url
-										if clearSecretInfoElement.GetUrl() != "" {
-											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-										} else {
-											// Empty string, set to null
-											clearSecretInfoAttributeMap["url"] = types.StringNull()
-										}
+										// State Healing: preserve empty string — do not convert "" to null for this field.
+										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 										clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 										response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -58383,12 +58351,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 										}
 
 										// data specToModelNested RequiredStringField --> Url
-										if clearSecretInfoElement.GetUrl() != "" {
-											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-										} else {
-											// Empty string, set to null
-											clearSecretInfoAttributeMap["url"] = types.StringNull()
-										}
+										// State Healing: preserve empty string — do not convert "" to null for this field.
+										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 										clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 										response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -59030,12 +58994,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 										}
 
 										// data specToModelNested RequiredStringField --> Url
-										if clearSecretInfoElement.GetUrl() != "" {
-											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-										} else {
-											// Empty string, set to null
-											clearSecretInfoAttributeMap["url"] = types.StringNull()
-										}
+										// State Healing: preserve empty string — do not convert "" to null for this field.
+										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 										clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 										response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -59263,12 +59223,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 										}
 
 										// data specToModelNested RequiredStringField --> Url
-										if clearSecretInfoElement.GetUrl() != "" {
-											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-										} else {
-											// Empty string, set to null
-											clearSecretInfoAttributeMap["url"] = types.StringNull()
-										}
+										// State Healing: preserve empty string — do not convert "" to null for this field.
+										clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 										clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 										response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -67067,12 +67023,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 															}
 
 															// data specToModelNested RequiredStringField --> Url
-															if clearSecretInfoElement.GetUrl() != "" {
-																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-															} else {
-																// Empty string, set to null
-																clearSecretInfoAttributeMap["url"] = types.StringNull()
-															}
+															// State Healing: preserve empty string — do not convert "" to null for this field.
+															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 															clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerRoutesChoiceSimpleRouteAdvancedOptionsRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 															response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -67300,12 +67252,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 															}
 
 															// data specToModelNested RequiredStringField --> Url
-															if clearSecretInfoElement.GetUrl() != "" {
-																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-															} else {
-																// Empty string, set to null
-																clearSecretInfoAttributeMap["url"] = types.StringNull()
-															}
+															// State Healing: preserve empty string — do not convert "" to null for this field.
+															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 															clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerRoutesChoiceSimpleRouteAdvancedOptionsRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 															response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -67947,12 +67895,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 															}
 
 															// data specToModelNested RequiredStringField --> Url
-															if clearSecretInfoElement.GetUrl() != "" {
-																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-															} else {
-																// Empty string, set to null
-																clearSecretInfoAttributeMap["url"] = types.StringNull()
-															}
+															// State Healing: preserve empty string — do not convert "" to null for this field.
+															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 															clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerRoutesChoiceSimpleRouteAdvancedOptionsResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 															response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -68180,12 +68124,8 @@ func (d *DataSourceF5XCHttpLoadbalancer) Read(ctx context.Context, request datas
 															}
 
 															// data specToModelNested RequiredStringField --> Url
-															if clearSecretInfoElement.GetUrl() != "" {
-																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-															} else {
-																// Empty string, set to null
-																clearSecretInfoAttributeMap["url"] = types.StringNull()
-															}
+															// State Healing: preserve empty string — do not convert "" to null for this field.
+															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 															clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(HttpLoadbalancerRoutesChoiceSimpleRouteAdvancedOptionsResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 															response.Diagnostics.Append(clearSecretInfoObjDiags...)

@@ -333,8 +333,8 @@ func (d *DataSourceF5XCAlertPolicy) Metadata(ctx context.Context, request dataso
 func (r *DataSourceF5XCAlertPolicy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Alert Policy is used to specify a set of routes to match the incoming alert and the set of receivers to<br>send the alert notification if there is a match.<br>An Alert policy object defines a node in the Alert policy routing tree. An incoming alert matches the<br>routes defined in the alert policy in order till a match is found. If the action defined in the matching route is send,<br>then the alert is sent to all the receivers associated with the alert policy, else the alert is not sent<br>to any receiver.",
-		Description:         "Alert Policy is used to specify a set of routes to match the incoming alert and the set of receivers to send the alert notification if there is a match. An Alert policy object defines a node in the Alert policy routing tree. An incoming alert matches the routes defined in the alert policy in order till a match is found. If the action defined in the matching route is send, then the alert is sent to all the receivers associated with the alert policy, else the alert is not sent to any receiver.",
+		MarkdownDescription: "Use this data source to get information about an existing alert_policy object.",
+		Description:         "Use this data source to get information about an existing alert_policy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

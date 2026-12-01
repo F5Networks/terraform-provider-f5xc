@@ -425,8 +425,8 @@ func (d *DataSourceF5XCCloudLink) Metadata(ctx context.Context, request datasour
 func (r *DataSourceF5XCCloudLink) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "CloudLink is used to establish private connectivity from customer network to Cloud Sites or private connectivity from<br>F5 XC Regional Edge(RE) to customer Cloud Sites",
-		Description:         "CloudLink is used to establish private connectivity from customer network to Cloud Sites or private connectivity from F5 XC Regional Edge(RE) to customer Cloud Sites",
+		MarkdownDescription: "Use this data source to get information about an existing cloud_link object.",
+		Description:         "Use this data source to get information about an existing cloud_link object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -1187,12 +1187,8 @@ func (d *DataSourceF5XCCloudLink) Read(ctx context.Context, request datasource.R
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(CloudLinkCloudProviderAwsCloudLinkTypeByocConnectionsAuthKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)

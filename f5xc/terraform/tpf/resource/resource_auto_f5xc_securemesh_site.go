@@ -4366,7 +4366,7 @@ func (r *ResourceF5XCSecuremeshSite) Schema(ctx context.Context, request resourc
 																				),
 																			},
 																			PlanModifiers: []planmodifier.Int64{
-																				int64planmodifier.UseStateForUnknown(),
+																				int64planmodifier.UseNonNullStateForUnknown(),
 																			},
 																		},
 																		"network_choice": schema.SingleNestedAttribute{
@@ -4533,7 +4533,7 @@ func (r *ResourceF5XCSecuremeshSite) Schema(ctx context.Context, request resourc
 																				int64validator.Between(0, 255),
 																			},
 																			PlanModifiers: []planmodifier.Int64{
-																				int64planmodifier.UseStateForUnknown(),
+																				int64planmodifier.UseNonNullStateForUnknown(),
 																			},
 																		},
 																		"vlan_choice": schema.SingleNestedAttribute{
@@ -8284,9 +8284,6 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 									return
 								}
 								delete(mapOfString, "ves.io/config-propagation-destination")
-								delete(mapOfString, "ves.io/app_type")
-								delete(mapOfString, "ves.io/api-scope")
-								delete(mapOfString, "ves.io/provider")
 								if len(mapOfString) == 0 {
 									mapOfString = nil
 								}
@@ -8520,9 +8517,6 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
-						delete(mapOfString, "ves.io/provider")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -9014,9 +9008,6 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
-						delete(mapOfString, "ves.io/provider")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -9746,7 +9737,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -9812,8 +9803,8 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -9861,8 +9852,8 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -9975,6 +9966,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 							securemeshSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							securemeshSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(SecuremeshSiteBlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -10049,6 +10041,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BlockedServicesChoice = types.ObjectNull(SecuremeshSiteBlockedServicesChoiceModelAttributeMap)
 	}
 
@@ -10157,6 +10150,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 							securemeshSiteFleetBondDeviceTypeModel.LacpChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							securemeshSiteFleetBondDeviceTypeModel.LacpChoice = types.ObjectNull(SecuremeshSiteBondChoiceBondDeviceListBondDevicesLacpChoiceModelAttributeMap)
 						}
 
@@ -10229,6 +10223,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BondChoice = types.ObjectNull(SecuremeshSiteBondChoiceModelAttributeMap)
 	}
 
@@ -10343,6 +10338,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = types.ObjectNull(SecuremeshSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceEnableUpgradeDrainDrainMaxUnavailableChoiceModelAttributeMap)
 					}
 
@@ -10376,6 +10372,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 			securemeshSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(SecuremeshSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -10477,6 +10474,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogsReceiverChoice = types.ObjectNull(SecuremeshSiteLogsReceiverChoiceModelAttributeMap)
 	}
 
@@ -10657,6 +10655,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["forward_proxy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["forward_proxy_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigForwardProxyChoiceModelAttributeMap)
 				}
 
@@ -10750,11 +10749,10 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -10821,11 +10819,10 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -10857,6 +10854,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 										securemeshSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -10914,6 +10912,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["global_network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["global_network_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceModelAttributeMap)
 				}
 
@@ -10999,6 +10998,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 										securemeshSiteIfaceModel.DcClusterGroupConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteIfaceModel.DcClusterGroupConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesDcClusterGroupConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -11083,6 +11083,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -11134,6 +11135,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													dedicatedInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["node_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -11181,6 +11183,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													dedicatedInterfaceAttributeMap["primary_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["primary_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfacePrimaryChoiceModelAttributeMap)
 												}
 
@@ -11264,6 +11267,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													dedicatedManagementInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedManagementInterfaceAttributeMap["node_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedManagementInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -11370,6 +11374,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																		securemeshSiteDHCPNetTypeModel.DnsChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		securemeshSiteDHCPNetTypeModel.DnsChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksDnsChoiceModelAttributeMap)
 																	}
 
@@ -11427,6 +11432,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																		securemeshSiteDHCPNetTypeModel.GatewayChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		securemeshSiteDHCPNetTypeModel.GatewayChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksGatewayChoiceModelAttributeMap)
 																	}
 
@@ -11467,6 +11473,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																		securemeshSiteDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		securemeshSiteDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																	}
 
@@ -11650,6 +11657,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																dhcpServerAttributeMap["interfaces_addressing_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																dhcpServerAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerInterfacesAddressingChoiceModelAttributeMap)
 															}
 
@@ -11802,6 +11810,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																staticIpAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -11832,6 +11841,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["address_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceModelAttributeMap)
 												}
 
@@ -11968,6 +11978,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																								securemeshSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																							} else {
 																								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																								securemeshSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																							}
 
@@ -12146,6 +12157,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																						statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																					}
 
@@ -12176,6 +12188,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																			routerAttributeMap["address_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																		}
 
@@ -12297,6 +12310,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																							localDnsAttributeMap["local_dns_choice"] = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																						}
 
@@ -12327,6 +12341,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																				securemeshSiteIPV6DnsConfigModel.DnsChoice = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				securemeshSiteIPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																			}
 
@@ -12339,11 +12354,10 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																			routerAttributeMap["dns_config"] = securemeshSiteIPV6DnsConfigModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
 																			// The target is a types.Object, so we use types.ObjectNull.
 																			routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																		}
@@ -12375,6 +12389,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 															}
 
@@ -12536,6 +12551,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -12582,7 +12598,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 															if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 																priorAttrs := priorOneOfObj.Attributes()
 																priorBranchValue, ok := priorAttrs[priorBranch]
-																if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+																if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 																	attrTypes := finalObj.AttributeTypes(ctx)
 																	mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 																	for attrName, attrType := range attrTypes {
@@ -12605,6 +12621,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceModelAttributeMap)
 												}
 
@@ -12652,6 +12669,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -12747,6 +12765,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["network_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["network_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceNetworkChoiceModelAttributeMap)
 												}
 
@@ -12795,6 +12814,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["node_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -12842,6 +12862,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["primary_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["primary_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfacePrimaryChoiceModelAttributeMap)
 												}
 
@@ -12893,6 +12914,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["vlan_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["vlan_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceVlanChoiceModelAttributeMap)
 												}
 
@@ -12923,6 +12945,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 										securemeshSiteIfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteIfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceModelAttributeMap)
 									}
 
@@ -12935,9 +12958,6 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
-										delete(filteredMap, "ves.io/provider")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -13000,6 +13020,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["interface_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["interface_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceModelAttributeMap)
 				}
 
@@ -13180,6 +13201,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["network_policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["network_policy_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigNetworkPolicyChoiceModelAttributeMap)
 				}
 
@@ -13227,6 +13249,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["site_mesh_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["site_mesh_group_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSiteMeshGroupChoiceModelAttributeMap)
 				}
 
@@ -13339,6 +13362,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 								sliConfigAttributeMap["dc_cluster_group_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sliConfigAttributeMap["dc_cluster_group_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigDcClusterGroupChoiceModelAttributeMap)
 							}
 
@@ -13351,9 +13375,6 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 									filteredMap[k] = v
 								}
 								delete(filteredMap, "ves.io/config-propagation-destination")
-								delete(filteredMap, "ves.io/app_type")
-								delete(filteredMap, "ves.io/api-scope")
-								delete(filteredMap, "ves.io/provider")
 								if len(filteredMap) > 0 {
 									labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 									response.Diagnostics.Append(labelsDiags...)
@@ -13608,6 +13629,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -13656,6 +13678,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 								sliConfigAttributeMap["static_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sliConfigAttributeMap["static_route_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigStaticRouteChoiceModelAttributeMap)
 							}
 
@@ -13727,9 +13750,9 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 														}
 														// Semantic List Reconciliation: reconcile backend list order against client representation.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -13740,9 +13763,9 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													} else {
 														// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -13904,6 +13927,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -13953,6 +13977,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 								sliConfigAttributeMap["static_v6_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sliConfigAttributeMap["static_v6_route_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigStaticV6RouteChoiceModelAttributeMap)
 							}
 
@@ -13999,6 +14024,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["sli_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["sli_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceModelAttributeMap)
 				}
 
@@ -14111,6 +14137,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 								sloConfigAttributeMap["dc_cluster_group_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["dc_cluster_group_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigDcClusterGroupChoiceModelAttributeMap)
 							}
 
@@ -14123,9 +14150,6 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 									filteredMap[k] = v
 								}
 								delete(filteredMap, "ves.io/config-propagation-destination")
-								delete(filteredMap, "ves.io/app_type")
-								delete(filteredMap, "ves.io/api-scope")
-								delete(filteredMap, "ves.io/provider")
 								if len(filteredMap) > 0 {
 									labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 									response.Diagnostics.Append(labelsDiags...)
@@ -14380,6 +14404,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -14428,6 +14453,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 								sloConfigAttributeMap["static_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["static_route_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticRouteChoiceModelAttributeMap)
 							}
 
@@ -14499,9 +14525,9 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 														}
 														// Semantic List Reconciliation: reconcile backend list order against client representation.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -14512,9 +14538,9 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													} else {
 														// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -14676,6 +14702,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -14725,6 +14752,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 								sloConfigAttributeMap["static_v6_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["static_v6_route_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticV6RouteChoiceModelAttributeMap)
 							}
 
@@ -14771,6 +14799,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["slo_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["slo_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceModelAttributeMap)
 				}
 
@@ -14830,6 +14859,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NetworkCfgChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceModelAttributeMap)
 	}
 
@@ -14882,6 +14912,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 			securemeshSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = types.ObjectNull(SecuremeshSiteOfflineSurvivabilityModeOfflineSurvivabilityModeChoiceModelAttributeMap)
 		}
 
@@ -14953,6 +14984,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 			securemeshSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = types.ObjectNull(SecuremeshSiteOsOperatingSystemVersionChoiceModelAttributeMap)
 		}
 
@@ -15039,6 +15071,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(SecuremeshSitePerformanceEnhancementModePerfModeChoicePerfModeL3EnhancedPerfModeChoiceModelAttributeMap)
 					}
 
@@ -15078,6 +15111,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 			securemeshSitePerformanceEnhancementModeTypeModel.PerfModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSitePerformanceEnhancementModeTypeModel.PerfModeChoice = types.ObjectNull(SecuremeshSitePerformanceEnhancementModePerfModeChoiceModelAttributeMap)
 		}
 
@@ -15145,6 +15179,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 			securemeshSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = types.ObjectNull(SecuremeshSiteSwVolterraSwVersionChoiceModelAttributeMap)
 		}
 
@@ -15227,6 +15262,7 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 			securemeshSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = types.ObjectNull(SecuremeshSiteWafSignaturesSignaturesUpdateModeChoiceModelAttributeMap)
 		}
 
@@ -15363,20 +15399,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -15515,6 +15538,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 							securemeshSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							securemeshSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(SecuremeshSiteBlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -15935,6 +15959,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 			securemeshSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(SecuremeshSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -16319,11 +16344,10 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -16390,11 +16414,10 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -16426,6 +16449,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 										securemeshSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -16658,6 +16682,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -17058,6 +17083,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 																		securemeshSiteDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		securemeshSiteDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																	}
 
@@ -17397,6 +17423,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 																staticIpAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -17567,6 +17594,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 																								securemeshSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																							} else {
 																								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																								securemeshSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																							}
 
@@ -17779,6 +17807,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 																			routerAttributeMap["address_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																		}
 
@@ -17955,11 +17984,10 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 																			routerAttributeMap["dns_config"] = securemeshSiteIPV6DnsConfigModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
 																			// The target is a types.Object, so we use types.ObjectNull.
 																			routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																		}
@@ -18155,6 +18183,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -18201,7 +18230,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 															if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 																priorAttrs := priorOneOfObj.Attributes()
 																priorBranchValue, ok := priorAttrs[priorBranch]
-																if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+																if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 																	attrTypes := finalObj.AttributeTypes(ctx)
 																	mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 																	for attrName, attrType := range attrTypes {
@@ -18224,6 +18253,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceModelAttributeMap)
 												}
 
@@ -18271,6 +18301,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													ethernetInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -18555,6 +18586,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 										securemeshSiteIfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteIfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceModelAttributeMap)
 									}
 
@@ -18567,9 +18599,6 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
-										delete(filteredMap, "ves.io/provider")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -18996,9 +19025,6 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 									filteredMap[k] = v
 								}
 								delete(filteredMap, "ves.io/config-propagation-destination")
-								delete(filteredMap, "ves.io/app_type")
-								delete(filteredMap, "ves.io/api-scope")
-								delete(filteredMap, "ves.io/provider")
 								if len(filteredMap) > 0 {
 									labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 									response.Diagnostics.Append(labelsDiags...)
@@ -19253,6 +19279,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -19375,9 +19402,9 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 														}
 														// Semantic List Reconciliation: reconcile backend list order against client representation.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -19388,9 +19415,9 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													} else {
 														// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -19552,6 +19579,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -19650,6 +19678,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 					customNetworkConfigAttributeMap["sli_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["sli_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceModelAttributeMap)
 				}
 
@@ -19777,9 +19806,6 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 									filteredMap[k] = v
 								}
 								delete(filteredMap, "ves.io/config-propagation-destination")
-								delete(filteredMap, "ves.io/app_type")
-								delete(filteredMap, "ves.io/api-scope")
-								delete(filteredMap, "ves.io/provider")
 								if len(filteredMap) > 0 {
 									labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 									response.Diagnostics.Append(labelsDiags...)
@@ -20034,6 +20060,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -20156,9 +20183,9 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 														}
 														// Semantic List Reconciliation: reconcile backend list order against client representation.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, listValue)
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -20169,9 +20196,9 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													} else {
 														// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.State.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForRead(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -20333,6 +20360,7 @@ func (r *ResourceF5XCSecuremeshSite) Read(ctx context.Context, request resource.
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -22947,9 +22975,6 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 									return
 								}
 								delete(mapOfString, "ves.io/config-propagation-destination")
-								delete(mapOfString, "ves.io/app_type")
-								delete(mapOfString, "ves.io/api-scope")
-								delete(mapOfString, "ves.io/provider")
 								if len(mapOfString) == 0 {
 									mapOfString = nil
 								}
@@ -23183,9 +23208,6 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
-						delete(mapOfString, "ves.io/provider")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -23677,9 +23699,6 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 							return
 						}
 						delete(mapOfString, "ves.io/config-propagation-destination")
-						delete(mapOfString, "ves.io/app_type")
-						delete(mapOfString, "ves.io/api-scope")
-						delete(mapOfString, "ves.io/provider")
 						if len(mapOfString) == 0 {
 							mapOfString = nil
 						}
@@ -24409,7 +24428,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -24472,8 +24491,8 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -24521,8 +24540,8 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -24635,6 +24654,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 							securemeshSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							securemeshSiteFleetBlockedServicesModel.BlockedServicesValueTypeChoice = types.ObjectNull(SecuremeshSiteBlockedServicesChoiceBlockedServicesBlockedSeviceBlockedServicesValueTypeChoiceModelAttributeMap)
 						}
 
@@ -24709,6 +24729,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BlockedServicesChoice = types.ObjectNull(SecuremeshSiteBlockedServicesChoiceModelAttributeMap)
 	}
 
@@ -24817,6 +24838,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 							securemeshSiteFleetBondDeviceTypeModel.LacpChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							securemeshSiteFleetBondDeviceTypeModel.LacpChoice = types.ObjectNull(SecuremeshSiteBondChoiceBondDeviceListBondDevicesLacpChoiceModelAttributeMap)
 						}
 
@@ -24889,6 +24911,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.BondChoice = types.ObjectNull(SecuremeshSiteBondChoiceModelAttributeMap)
 	}
 
@@ -25003,6 +25026,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						enableUpgradeDrainAttributeMap["drain_max_unavailable_choice"] = types.ObjectNull(SecuremeshSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceEnableUpgradeDrainDrainMaxUnavailableChoiceModelAttributeMap)
 					}
 
@@ -25036,6 +25060,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 			securemeshSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteK8sUpgradeDrainModel.KubernetesUpgradeDrainEnableChoice = types.ObjectNull(SecuremeshSiteKubernetesUpgradeDrainKubernetesUpgradeDrainEnableChoiceModelAttributeMap)
 		}
 
@@ -25137,6 +25162,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.LogsReceiverChoice = types.ObjectNull(SecuremeshSiteLogsReceiverChoiceModelAttributeMap)
 	}
 
@@ -25317,6 +25343,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["forward_proxy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["forward_proxy_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigForwardProxyChoiceModelAttributeMap)
 				}
 
@@ -25410,11 +25437,10 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													sliToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sliToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSliToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -25481,11 +25507,10 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													sloToGlobalDrAttributeMap["global_vn"] = objectRefTypeModelModelObj
 
 												} else {
-													// The source field is nil (e.g. redacted by the API).
-													// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-													// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-													// here because the API may always return a non-nil struct (with REDACTED values) for this
-													// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+													// The source field is nil (e.g. omitted or stripped by the API).
+													// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+													// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+													// to heal inside specToModelNested.
 													// The target is a types.Object, so we use types.ObjectNull.
 													sloToGlobalDrAttributeMap["global_vn"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceSloToGlobalDrGlobalVnModelAttributeMap)
 												}
@@ -25517,6 +25542,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 										securemeshSiteGlobalNetConnTypeModel.ConnectionChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteGlobalNetConnTypeModel.ConnectionChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceGlobalNetworkListGlobalNetworkConnectionsConnectionChoiceModelAttributeMap)
 									}
 
@@ -25574,6 +25600,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["global_network_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["global_network_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigGlobalNetworkChoiceModelAttributeMap)
 				}
 
@@ -25659,6 +25686,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 										securemeshSiteIfaceModel.DcClusterGroupConnectivityInterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteIfaceModel.DcClusterGroupConnectivityInterfaceChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesDcClusterGroupConnectivityInterfaceChoiceModelAttributeMap)
 									}
 
@@ -25743,6 +25771,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -25794,6 +25823,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													dedicatedInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["node_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -25841,6 +25871,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													dedicatedInterfaceAttributeMap["primary_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedInterfaceAttributeMap["primary_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedInterfacePrimaryChoiceModelAttributeMap)
 												}
 
@@ -25924,6 +25955,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													dedicatedManagementInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													dedicatedManagementInterfaceAttributeMap["node_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceDedicatedManagementInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -26030,6 +26062,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																		securemeshSiteDHCPNetTypeModel.DnsChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		securemeshSiteDHCPNetTypeModel.DnsChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksDnsChoiceModelAttributeMap)
 																	}
 
@@ -26087,6 +26120,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																		securemeshSiteDHCPNetTypeModel.GatewayChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		securemeshSiteDHCPNetTypeModel.GatewayChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksGatewayChoiceModelAttributeMap)
 																	}
 
@@ -26127,6 +26161,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																		securemeshSiteDHCPNetTypeModel.NetworkPrefixChoice = finalObj
 																	} else {
 																		// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																		securemeshSiteDHCPNetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																	}
 
@@ -26310,6 +26345,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																dhcpServerAttributeMap["interfaces_addressing_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																dhcpServerAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceDhcpServerInterfacesAddressingChoiceModelAttributeMap)
 															}
 
@@ -26462,6 +26498,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																staticIpAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceStaticIpNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -26492,6 +26529,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["address_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceAddressChoiceModelAttributeMap)
 												}
 
@@ -26628,6 +26666,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																								securemeshSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = finalObj
 																							} else {
 																								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																								securemeshSiteDHCPIPV6NetTypeModel.NetworkPrefixChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulDhcpNetworksNetworkPrefixChoiceModelAttributeMap)
 																							}
 
@@ -26806,6 +26845,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																						statefulAttributeMap["interfaces_addressing_choice"] = finalObj
 																					} else {
 																						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																						statefulAttributeMap["interfaces_addressing_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceStatefulInterfacesAddressingChoiceModelAttributeMap)
 																					}
 
@@ -26836,6 +26876,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																			routerAttributeMap["address_choice"] = finalObj
 																		} else {
 																			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																			routerAttributeMap["address_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterAddressChoiceModelAttributeMap)
 																		}
 
@@ -26957,6 +26998,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																							localDnsAttributeMap["local_dns_choice"] = finalObj
 																						} else {
 																							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																							localDnsAttributeMap["local_dns_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceLocalDnsLocalDnsChoiceModelAttributeMap)
 																						}
 
@@ -26987,6 +27029,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																				securemeshSiteIPV6DnsConfigModel.DnsChoice = finalObj
 																			} else {
 																				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																				securemeshSiteIPV6DnsConfigModel.DnsChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigDnsChoiceModelAttributeMap)
 																			}
 
@@ -26999,11 +27042,10 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																			routerAttributeMap["dns_config"] = securemeshSiteIPV6DnsConfigModelObj
 
 																		} else {
-																			// The source field is nil (e.g. redacted by the API).
-																			// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-																			// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-																			// because the API may always return a non-nil struct (with REDACTED values) for this field,
-																			// making this else-branch unreachable. The child OneOf handles the actual healing.
+																			// The source field is nil (e.g. omitted or stripped by the API).
+																			// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+																			// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+																			// to heal inside specToModelNested.
 																			// The target is a types.Object, so we use types.ObjectNull.
 																			routerAttributeMap["dns_config"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceRouterDnsConfigModelAttributeMap)
 																		}
@@ -27035,6 +27077,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																ipv6AutoConfigAttributeMap["autoconfig_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																ipv6AutoConfigAttributeMap["autoconfig_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceIpv6AutoConfigAutoconfigChoiceModelAttributeMap)
 															}
 
@@ -27196,6 +27239,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = finalObj
 															} else {
 																// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 																staticIpv6AddressAttributeMap["network_prefix_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceStaticIpv6AddressNetworkPrefixChoiceModelAttributeMap)
 															}
 
@@ -27242,7 +27286,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 															if priorBranch != "" && apiBranch != "" && priorBranch != apiBranch {
 																priorAttrs := priorOneOfObj.Attributes()
 																priorBranchValue, ok := priorAttrs[priorBranch]
-																if ok && !priorBranchValue.IsNull() && !priorBranchValue.IsUnknown() {
+																if ok && !priorBranchValue.IsNull() && !utils.ValueContainsUnknown(priorBranchValue) {
 																	attrTypes := finalObj.AttributeTypes(ctx)
 																	mergedAttrs := make(map[string]attr.Value, len(attrTypes))
 																	for attrName, attrType := range attrTypes {
@@ -27265,6 +27309,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["ipv6_address_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceIpv6AddressChoiceModelAttributeMap)
 												}
 
@@ -27312,6 +27357,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["monitoring_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["monitoring_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceMonitoringChoiceModelAttributeMap)
 												}
 
@@ -27407,6 +27453,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["network_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["network_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceNetworkChoiceModelAttributeMap)
 												}
 
@@ -27455,6 +27502,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["node_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["node_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceNodeChoiceModelAttributeMap)
 												}
 
@@ -27502,6 +27550,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["primary_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["primary_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfacePrimaryChoiceModelAttributeMap)
 												}
 
@@ -27553,6 +27602,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													ethernetInterfaceAttributeMap["vlan_choice"] = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													ethernetInterfaceAttributeMap["vlan_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceEthernetInterfaceVlanChoiceModelAttributeMap)
 												}
 
@@ -27583,6 +27633,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 										securemeshSiteIfaceModel.InterfaceChoice = finalObj
 									} else {
 										// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 										securemeshSiteIfaceModel.InterfaceChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceInterfaceListInterfacesInterfaceChoiceModelAttributeMap)
 									}
 
@@ -27595,9 +27646,6 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 											filteredMap[k] = v
 										}
 										delete(filteredMap, "ves.io/config-propagation-destination")
-										delete(filteredMap, "ves.io/app_type")
-										delete(filteredMap, "ves.io/api-scope")
-										delete(filteredMap, "ves.io/provider")
 										if len(filteredMap) > 0 {
 											labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 											response.Diagnostics.Append(labelsDiags...)
@@ -27660,6 +27708,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["interface_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["interface_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigInterfaceChoiceModelAttributeMap)
 				}
 
@@ -27840,6 +27889,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["network_policy_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["network_policy_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigNetworkPolicyChoiceModelAttributeMap)
 				}
 
@@ -27887,6 +27937,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["site_mesh_group_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["site_mesh_group_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSiteMeshGroupChoiceModelAttributeMap)
 				}
 
@@ -27999,6 +28050,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 								sliConfigAttributeMap["dc_cluster_group_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sliConfigAttributeMap["dc_cluster_group_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigDcClusterGroupChoiceModelAttributeMap)
 							}
 
@@ -28011,9 +28063,6 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 									filteredMap[k] = v
 								}
 								delete(filteredMap, "ves.io/config-propagation-destination")
-								delete(filteredMap, "ves.io/app_type")
-								delete(filteredMap, "ves.io/api-scope")
-								delete(filteredMap, "ves.io/provider")
 								if len(filteredMap) > 0 {
 									labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 									response.Diagnostics.Append(labelsDiags...)
@@ -28268,6 +28317,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -28316,6 +28366,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 								sliConfigAttributeMap["static_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sliConfigAttributeMap["static_route_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigStaticRouteChoiceModelAttributeMap)
 							}
 
@@ -28387,9 +28438,9 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 														}
 														// Semantic List Reconciliation: reconcile backend list order against client representation.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -28400,9 +28451,9 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													} else {
 														// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("sli_choice").AtName("sli_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -28564,6 +28615,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -28613,6 +28665,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 								sliConfigAttributeMap["static_v6_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sliConfigAttributeMap["static_v6_route_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceSliConfigStaticV6RouteChoiceModelAttributeMap)
 							}
 
@@ -28659,6 +28712,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["sli_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["sli_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSliChoiceModelAttributeMap)
 				}
 
@@ -28771,6 +28825,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 								sloConfigAttributeMap["dc_cluster_group_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["dc_cluster_group_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigDcClusterGroupChoiceModelAttributeMap)
 							}
 
@@ -28783,9 +28838,6 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 									filteredMap[k] = v
 								}
 								delete(filteredMap, "ves.io/config-propagation-destination")
-								delete(filteredMap, "ves.io/app_type")
-								delete(filteredMap, "ves.io/api-scope")
-								delete(filteredMap, "ves.io/provider")
 								if len(filteredMap) > 0 {
 									labelsMap, labelsDiags := types.MapValueFrom(ctx, types.StringType, filteredMap)
 									response.Diagnostics.Append(labelsDiags...)
@@ -29040,6 +29092,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticRouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticRouteChoiceStaticRoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -29088,6 +29141,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 								sloConfigAttributeMap["static_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["static_route_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticRouteChoiceModelAttributeMap)
 							}
 
@@ -29159,9 +29213,9 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 														}
 														// Semantic List Reconciliation: reconcile backend list order against client representation.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, listValue)
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -29172,9 +29226,9 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													} else {
 														// Semantic List Reconciliation: preserve explicitly configured empty list when API returns no entries.
 														var priorValIpPrefixes types.List
-														response.Diagnostics.Append(request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)...)
-														if response.Diagnostics.HasError() {
-															return
+														priorDiagsIpPrefixes := request.Plan.GetAttribute(ctx, path.Root("network_cfg_choice").AtName("custom_network_config").AtName("slo_choice").AtName("slo_config").AtName("static_v6_route_choice").AtName("static_v6_routes").AtName("static_routes").AtListIndex(i).AtName("ip_prefixes"), &priorValIpPrefixes)
+														if priorDiagsIpPrefixes.HasError() {
+															priorValIpPrefixes = types.ListNull(types.StringType)
 														}
 														reconciledListIpPrefixes, reconcileDiagsIpPrefixes := utils.ReconcileListForApply(ctx, priorValIpPrefixes, types.ListNull(types.StringType))
 														response.Diagnostics.Append(reconcileDiagsIpPrefixes...)
@@ -29336,6 +29390,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = finalObj
 												} else {
 													// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 													securemeshSiteStaticV6RouteViewTypeModel.NextHopChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticV6RouteChoiceStaticV6RoutesStaticRoutesNextHopChoiceModelAttributeMap)
 												}
 
@@ -29385,6 +29440,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 								sloConfigAttributeMap["static_v6_route_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								sloConfigAttributeMap["static_v6_route_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceSloConfigStaticV6RouteChoiceModelAttributeMap)
 							}
 
@@ -29431,6 +29487,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 					customNetworkConfigAttributeMap["slo_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					customNetworkConfigAttributeMap["slo_choice"] = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceCustomNetworkConfigSloChoiceModelAttributeMap)
 				}
 
@@ -29490,6 +29547,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.NetworkCfgChoice = types.ObjectNull(SecuremeshSiteNetworkCfgChoiceModelAttributeMap)
 	}
 
@@ -29542,6 +29600,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 			securemeshSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteOfflineSurvivabilityModeTypeModel.OfflineSurvivabilityModeChoice = types.ObjectNull(SecuremeshSiteOfflineSurvivabilityModeOfflineSurvivabilityModeChoiceModelAttributeMap)
 		}
 
@@ -29613,6 +29672,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 			securemeshSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteOperatingSystemTypeModel.OperatingSystemVersionChoice = types.ObjectNull(SecuremeshSiteOsOperatingSystemVersionChoiceModelAttributeMap)
 		}
 
@@ -29699,6 +29759,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						perfModeL3EnhancedAttributeMap["perf_mode_choice"] = types.ObjectNull(SecuremeshSitePerformanceEnhancementModePerfModeChoicePerfModeL3EnhancedPerfModeChoiceModelAttributeMap)
 					}
 
@@ -29738,6 +29799,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 			securemeshSitePerformanceEnhancementModeTypeModel.PerfModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSitePerformanceEnhancementModeTypeModel.PerfModeChoice = types.ObjectNull(SecuremeshSitePerformanceEnhancementModePerfModeChoiceModelAttributeMap)
 		}
 
@@ -29805,6 +29867,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 			securemeshSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteVolterraSoftwareTypeModel.VolterraSwVersionChoice = types.ObjectNull(SecuremeshSiteSwVolterraSwVersionChoiceModelAttributeMap)
 		}
 
@@ -29887,6 +29950,7 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 			securemeshSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			securemeshSiteLiveSignaturesUpdateModel.SignaturesUpdateModeChoice = types.ObjectNull(SecuremeshSiteWafSignaturesSignaturesUpdateModeChoiceModelAttributeMap)
 		}
 
@@ -29989,7 +30053,7 @@ func (r *ResourceF5XCSecuremeshSite) Delete(ctx context.Context, request resourc
 	err = r.client.DeleteObject(ctx, ves_io_schema_views_securemesh_site.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

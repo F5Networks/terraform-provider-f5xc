@@ -164,7 +164,7 @@ func (r *ResourceF5xcHttpLoadbalancerServicePolicyAttachments) Create(ctx contex
 	}
 
 	var parentObj map[string]any
-	if err := json.Unmarshal(respBytes, &parentObj); err != nil {
+	if err = json.Unmarshal(respBytes, &parentObj); err != nil {
 		response.Diagnostics.AddError("Unmarshal Target Resource Error", fmt.Sprintf("Failed to parse http_loadbalancer JSON: %s", err.Error()))
 		return
 	}
@@ -253,7 +253,7 @@ func (r *ResourceF5xcHttpLoadbalancerServicePolicyAttachments) Read(ctx context.
 	}
 
 	var parentObj map[string]any
-	if err := json.Unmarshal(respBytes, &parentObj); err != nil {
+	if err = json.Unmarshal(respBytes, &parentObj); err != nil {
 		response.Diagnostics.AddError("Unmarshal Target Resource Error", fmt.Sprintf("Failed to parse http_loadbalancer JSON: %s", err.Error()))
 		return
 	}
@@ -317,7 +317,7 @@ func (r *ResourceF5xcHttpLoadbalancerServicePolicyAttachments) Update(ctx contex
 	}
 
 	var parentObj map[string]any
-	if err := json.Unmarshal(respBytes, &parentObj); err != nil {
+	if err = json.Unmarshal(respBytes, &parentObj); err != nil {
 		response.Diagnostics.AddError("Unmarshal Target Resource Error", fmt.Sprintf("Failed to parse http_loadbalancer JSON: %s", err.Error()))
 		return
 	}
@@ -388,7 +388,7 @@ func (r *ResourceF5xcHttpLoadbalancerServicePolicyAttachments) Delete(ctx contex
 	}
 
 	var parentObj map[string]any
-	if err := json.Unmarshal(respBytes, &parentObj); err != nil {
+	if err = json.Unmarshal(respBytes, &parentObj); err != nil {
 		response.Diagnostics.AddError("Unmarshal Target Resource Error", fmt.Sprintf("Failed to parse http_loadbalancer JSON: %s", err.Error()))
 		return
 	}

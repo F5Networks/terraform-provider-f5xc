@@ -14,12 +14,12 @@
 page_title: "f5xc_secret_policy Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  A Secret Policy defines who gets access to a secret.<br>A secret_policy object consists of an unordered list of predicates and a list of secret policy rules.<br>The predicates are evaluated against a set of input fields that are extracted from or derived from client TLS certificate.<br>Any predicates that are not specified in a policy are implicitly considered to be true.<br>The rules in the policy are also evaluated against the input fields.<br>They are treated as an ordered or unordered list depending on the value of the rule combining algorithm.<br>A policy is considered a match if all predicates in the policy evaluate to true and the one of the rules in the policy is also matched.<br><br>If the configured rule combining algorithm is FIRST_MATCH, the rules in the policy are evaluated sequentially till a matching rule is identified.<br>If the rule combining algorithm is ALLOW_OVERRIDES all rules with an ALLOW action are evaluated prior to rules with a DENY action.<br>If it is DENY_OVERRIDES, all rules with a DENY action are evaluated prior to rules with a ALLOW action.
+  Use this data source to get information about an existing secret_policy object.
 ---
 
 # f5xc_secret_policy (Data Source)
 
-A Secret Policy defines who gets access to a secret.<br>A secret_policy object consists of an unordered list of predicates and a list of secret policy rules.<br>The predicates are evaluated against a set of input fields that are extracted from or derived from client TLS certificate.<br>Any predicates that are not specified in a policy are implicitly considered to be true.<br>The rules in the policy are also evaluated against the input fields.<br>They are treated as an ordered or unordered list depending on the value of the rule combining algorithm.<br>A policy is considered a match if all predicates in the policy evaluate to true and the one of the rules in the policy is also matched.<br><br>If the configured rule combining algorithm is FIRST_MATCH, the rules in the policy are evaluated sequentially till a matching rule is identified.<br>If the rule combining algorithm is ALLOW_OVERRIDES all rules with an ALLOW action are evaluated prior to rules with a DENY action.<br>If it is DENY_OVERRIDES, all rules with a DENY action are evaluated prior to rules with a ALLOW action.
+Use this data source to get information about an existing secret_policy object.
 
 ## Example Usage
 

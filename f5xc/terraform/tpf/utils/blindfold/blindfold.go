@@ -215,7 +215,7 @@ func Blindfold(plaintext []byte, key *KeyData, policy *PolicyData) (string, erro
 
 	// 1. AES-256-GCM encrypt plaintext.
 	aesKey := make([]byte, 32)
-	if _, err := rand.Read(aesKey); err != nil {
+	if _, err = rand.Read(aesKey); err != nil {
 		return "", fmt.Errorf("blindfold: aes key gen: %w", err)
 	}
 	block, err := aes.NewCipher(aesKey)
@@ -227,7 +227,7 @@ func Blindfold(plaintext []byte, key *KeyData, policy *PolicyData) (string, erro
 		return "", fmt.Errorf("blindfold: gcm: %w", err)
 	}
 	nonce := make([]byte, gcm.NonceSize())
-	if _, err := rand.Read(nonce); err != nil {
+	if _, err = rand.Read(nonce); err != nil {
 		return "", fmt.Errorf("blindfold: nonce gen: %w", err)
 	}
 	encMsg := gcm.Seal(nil, nonce, plaintext, nil)
@@ -237,7 +237,7 @@ func Blindfold(plaintext []byte, key *KeyData, policy *PolicyData) (string, erro
 	binary.BigEndian.PutUint32(paddedKey[:blindfoldMagicSize], blindfoldMagicNumber)
 	copy(paddedKey[blindfoldMagicSize:blindfoldMagicSize+12], nonce)
 	copy(paddedKey[blindfoldMagicSize+12:blindfoldMagicSize+12+32], aesKey)
-	if _, err := rand.Read(paddedKey[blindfoldMagicSize+blindfoldKeyLenAES256:]); err != nil {
+	if _, err = rand.Read(paddedKey[blindfoldMagicSize+blindfoldKeyLenAES256:]); err != nil {
 		return "", fmt.Errorf("blindfold: padding: %w", err)
 	}
 

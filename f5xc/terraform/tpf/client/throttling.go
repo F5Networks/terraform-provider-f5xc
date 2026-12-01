@@ -366,7 +366,7 @@ func doRequestWithThrottling(
 		}
 		// Check right before send so a 429 published by any concurrent goroutine
 		// stops unsent requests immediately, not just at the next loop iteration.
-		if err := registry.wait(ctx, resourceKey); err != nil {
+		if err = registry.wait(ctx, resourceKey); err != nil {
 			return nil, err
 		}
 		resp, err := send(attemptReq)

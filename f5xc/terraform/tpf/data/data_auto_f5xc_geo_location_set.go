@@ -91,8 +91,8 @@ func (d *DataSourceF5XCGeoLocationSet) Metadata(ctx context.Context, request dat
 func (r *DataSourceF5XCGeoLocationSet) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Defines the geo_location_set created by user",
-		Description:         "Defines the geo_location_set created by user",
+		MarkdownDescription: "Use this data source to get information about an existing geo_location_set object.",
+		Description:         "Use this data source to get information about an existing geo_location_set object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

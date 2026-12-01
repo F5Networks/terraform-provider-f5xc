@@ -665,8 +665,8 @@ func (d *DataSourceF5XCCluster) Metadata(ctx context.Context, request datasource
 func (r *DataSourceF5XCCluster) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "cluster object represent common set of endpoints (providers of service) that can serve given route for virtual_host<br>Cluster has list of references to Endpoint which forms the set<br>Cluster has common properties for this collection<br>* Reference to healthcheck object<br>* load balancer algorithm<br>* Circuit breaker based on<br>* Number of concurrent connections<br>* Outstanding requests<br>* Number of retries<br>* Subset of endpoints<br>* TLS parameter for the endpoints<br>* Protocol Timeouts",
-		Description:         "cluster object represent common set of endpoints (providers of service) that can serve given route for virtual_host Cluster has list of references to Endpoint which forms the set Cluster has common properties for this collection Reference to healthcheck object load balancer algorithm Circuit breaker based on Number of concurrent connections Outstanding requests Number of retries Subset of endpoints TLS parameter for the endpoints Protocol Timeouts",
+		MarkdownDescription: "Use this data source to get information about an existing cluster object.",
+		Description:         "Use this data source to get information about an existing cluster object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -3080,12 +3080,8 @@ func (d *DataSourceF5XCCluster) Read(ctx context.Context, request datasource.Rea
 											}
 
 											// data specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
-											}
+											// State Healing: preserve empty string — do not convert "" to null for this field.
+											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ClusterTlsParametersTlsParamsChoiceCommonParamsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 											response.Diagnostics.Append(clearSecretInfoObjDiags...)

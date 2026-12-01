@@ -10,15 +10,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"reflect"
 	"regexp"
 	"strings"
 	"time"
 
 	"github.com/gogo/protobuf/jsonpb"
-	"github.com/gogo/protobuf/proto"
 	"gopkg.volterra.us/stdlib/client/vesapi"
-	"gopkg.volterra.us/stdlib/server"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 
@@ -367,16 +364,29 @@ func (r *ResourceF5XCRole) Create(ctx context.Context, request resource.CreateRe
 	// For IsCustomRequestCase resources: the CustomAPI Create RPC returns the created Object,
 	// but we delegate state population to Read() to avoid duplicating the specToModel mapping
 	// for the custom response type. data already contains name/namespace from the plan.
-	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
-	if response.Diagnostics.HasError() {
-		return
-	}
 	{
-		readReq := resource.ReadRequest{State: response.State}
-		readResp := &resource.ReadResponse{State: response.State}
+		// Populate a temporary state copy for Read(). If Read() fails after the backend
+		// create succeeded, sanitize Unknown and WriteOnly values to null so Terraform
+		// tracks the remote object as tainted without raising an invalid-result error.
+		tempState := response.State
+		response.Diagnostics.Append(tempState.Set(ctx, &data)...)
+		if response.Diagnostics.HasError() {
+			return
+		}
+		readReq := resource.ReadRequest{State: tempState}
+		readResp := &resource.ReadResponse{State: tempState}
 		r.Read(ctx, readReq, readResp)
 		response.Diagnostics.Append(readResp.Diagnostics...)
 		if response.Diagnostics.HasError() {
+			response.State = utils.SanitizeTaintedCreateState(ctx, &tempState)
+			return
+		}
+		if readResp.State.Raw.IsNull() {
+			response.Diagnostics.AddError(
+				"Read After Create Error",
+				fmt.Sprintf("Resource %s was not found immediately after create", "role"),
+			)
+			response.State = utils.SanitizeTaintedCreateState(ctx, &tempState)
 			return
 		}
 		response.State = readResp.State
@@ -413,144 +423,86 @@ func (r *ResourceF5XCRole) Read(ctx context.Context, request resource.ReadReques
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
 
-	// CustomAPI Read: CustomList
-	customReadRPCFQN := "ves.io.schema.role.CustomAPI.CustomList"
-	customReadURI := fmt.Sprintf("/public/custom/namespaces/%s/roles", data.Namespace.ValueString())
-	// IsCustomRequestCase + IsListResponse: capture the CustomList response to extract spec fields
-	// (e.g. api_groups) that are NOT present in the standard GetResponse spec.
-	customListMsg, err := r.client.CustomAPI(ctx, "GET", customReadURI, customReadRPCFQN, "")
+	// CustomAPI Read: CustomGet
+	customReadRPCFQN := "ves.io.schema.role.CustomAPI.CustomGet"
+	customReadURI := fmt.Sprintf("/public/custom/namespaces/%s/roles/%s", data.Namespace.ValueString(), data.Name.ValueString())
+	// IsCustomRequestCase + targeted CustomGet with embedded Object: fetch metadata,
+	// system_metadata, spec, and custom fields in a single CustomGet call (no GetObject).
+	customReadMsg, err := r.client.CustomAPI(ctx, "GET", customReadURI, customReadRPCFQN, "")
 	if err != nil {
+		if utils.IsNotFoundError(err) {
+			// Resource no longer exists remotely — remove from Terraform state
+			response.State.RemoveResource(ctx)
+			return
+		}
 		response.Diagnostics.AddError(
 			"Client Error", utils.SanitizeAPIError(ctx, "read", "role", err),
 		)
 		return
 	}
-	// Parse the CustomList response {"items": [{"name": "...", <spec fields>, ...}]}
-	// to find the item matching data.Name and use it as the spec source for IsCustomRequestCase.
-	var customListItemRawMap map[string]interface{}
-	if customListMsg != nil {
-		var listBuf bytes.Buffer
-		listMarshaler := &jsonpb.Marshaler{OrigName: true}
-		if marshalErr := listMarshaler.Marshal(&listBuf, customListMsg); marshalErr == nil {
-			var listRsp map[string]interface{}
-			if jsonErr := json.Unmarshal(listBuf.Bytes(), &listRsp); jsonErr == nil {
-				if items, ok := listRsp["items"].([]interface{}); ok {
-					for _, item := range items {
-						if itemMap, ok := item.(map[string]interface{}); ok {
-							if name, ok := itemMap["name"].(string); ok && name == data.Name.ValueString() {
-								customListItemRawMap = itemMap
-								break
+	readResp, ok := customReadMsg.(*ves_io_schema_role.CustomGetResponse)
+	if !ok {
+		response.Diagnostics.AddError("Type Assertion Error", fmt.Sprintf("Failed to cast read response to *ves_io_schema_role.CustomGetResponse, got: %T", customReadMsg))
+		return
+	}
+	if readResp.GetObject() == nil {
+		response.Diagnostics.AddError("Client Error", fmt.Sprintf("Read response for %s did not include an object payload", "role"))
+		return
+	}
+	// IsCustomRequestCase + targeted CustomGet with embedded Object: hydrate metadata,
+	// system_metadata, and spec directly from the single CustomGet response.
+	metaData := readResp.GetObject().GetMetadata()
+	systemMetaData := readResp.GetObject().GetSystemMetadata()
+	var specData ves_io_schema_role.CustomCreateRequest
+	var rawSpecMap map[string]interface{}
+	{
+		var customBuf bytes.Buffer
+		customMarshaler := &jsonpb.Marshaler{OrigName: true}
+		if marshalErr := customMarshaler.Marshal(&customBuf, readResp); marshalErr == nil {
+			var customRsp map[string]interface{}
+			if jsonErr := json.Unmarshal(customBuf.Bytes(), &customRsp); jsonErr == nil {
+				readRspRawSpecMap := make(map[string]interface{})
+				if objMap, ok := customRsp["object"].(map[string]interface{}); ok {
+					if specMap, ok := objMap["spec"].(map[string]interface{}); ok {
+						if gcSpecMap, ok := specMap["gc_spec"].(map[string]interface{}); ok {
+							for k, v := range gcSpecMap {
+								readRspRawSpecMap[k] = v
+							}
+						}
+						for k, v := range specMap {
+							if k == "gc_spec" {
+								continue
+							}
+							if _, exists := readRspRawSpecMap[k]; !exists {
+								readRspRawSpecMap[k] = v
 							}
 						}
 					}
 				}
-			}
-		}
-	}
-	if customListItemRawMap == nil {
-		// Resource no longer exists in the remote list — remove from Terraform state
-		response.State.RemoveResource(ctx)
-		return
-	}
-	readGetRspType := strings.Replace(ves_io_schema_role.ObjectType, "Object", "GetResponse", 1)
-	readGetProtoMsgType := proto.MessageType(readGetRspType).Elem()
-	readCallRsp := &server.CallResponse{
-		ProtoMsg: reflect.New(readGetProtoMsgType).Interface().(proto.Message),
-	}
-	opts := []vesapi.CallOpt{
-		vesapi.WithOutCallResponse(readCallRsp),
-	}
-
-	httpResp, err := r.client.GetObject(ctx, ves_io_schema_role.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
-	if err != nil {
-		response.Diagnostics.AddError(
-			"Client Error", utils.SanitizeAPIError(ctx, "read after CustomAPI call", "role", err),
-		)
-		return
-	}
-	// Write back the response to the model
-	metaData := httpResp.GetObjMetadata()
-	var specData ves_io_schema_role.CustomCreateRequest
-	var rawSpecMap map[string]interface{}
-
-	var readRspRawSpecMap map[string]interface{}
-	if readCallRsp.ProtoMsg != nil {
-		var rspBuf bytes.Buffer
-		rspMarshaler := &jsonpb.Marshaler{OrigName: true}
-		if marshalErr := rspMarshaler.Marshal(&rspBuf, readCallRsp.ProtoMsg); marshalErr == nil {
-			var fullRspMap map[string]interface{}
-			if jsonErr := json.Unmarshal(rspBuf.Bytes(), &fullRspMap); jsonErr == nil {
-				// Path 2b: GetResponse envelope – spec is under "object.spec"
-				if objMap, ok := fullRspMap["object"].(map[string]interface{}); ok {
-					if specMap, ok := objMap["spec"].(map[string]interface{}); ok && len(specMap) > 0 {
-						readRspRawSpecMap = specMap
+				for k, v := range customRsp {
+					if k == "object" {
+						continue
+					}
+					if _, exists := readRspRawSpecMap[k]; !exists {
+						readRspRawSpecMap[k] = v
 					}
 				}
-				// Path 2a fallback: spec directly at top level (CreateResponse envelope)
-				if readRspRawSpecMap == nil {
-					if specMap, ok := fullRspMap["spec"].(map[string]interface{}); ok && len(specMap) > 0 {
-						readRspRawSpecMap = specMap
+				if len(readRspRawSpecMap) > 0 {
+					rawSpecMap = readRspRawSpecMap
+					unmarshaler := &jsonpb.Unmarshaler{AllowUnknownFields: true}
+					if specBytes, marshalErr := json.Marshal(rawSpecMap); marshalErr == nil {
+						if err := unmarshaler.Unmarshal(bytes.NewReader(specBytes), &specData); err != nil {
+							response.Diagnostics.AddError("Unmarshal Error", fmt.Sprintf("Failed to unmarshal read spec: %s", err))
+							return
+						}
+					} else {
+						response.Diagnostics.AddError("Marshal Error", fmt.Sprintf("Failed to marshal readRspRawSpecMap: %s", marshalErr))
+						return
 					}
 				}
 			}
 		}
 	}
-	// IsCustomRequestCase + IsListResponse: if customListItemRawMap was populated from the CustomList
-	// response, merge it into readRspRawSpecMap so that fields like api_groups (which are present in
-	// the CustomList item but NOT in the GetResponse spec) are included in the spec used for state.
-	if customListItemRawMap != nil {
-		if readRspRawSpecMap == nil {
-			readRspRawSpecMap = make(map[string]interface{})
-		}
-		for k, v := range customListItemRawMap {
-			// Only add keys that are missing from the GetResponse spec (don't overwrite existing spec fields)
-			if _, exists := readRspRawSpecMap[k]; !exists {
-				readRspRawSpecMap[k] = v
-			}
-		}
-	}
-	if readRspRawSpecMap != nil {
-		rawSpecMap = readRspRawSpecMap
-		unmarshaler := &jsonpb.Unmarshaler{AllowUnknownFields: true}
-		if specBytes, marshalErr := json.Marshal(rawSpecMap); marshalErr == nil {
-			if err := unmarshaler.Unmarshal(bytes.NewReader(specBytes), &specData); err != nil {
-				response.Diagnostics.AddError("Unmarshal Error", fmt.Sprintf("Failed to unmarshal read spec: %s", err))
-				return
-			}
-		} else {
-			response.Diagnostics.AddError("Marshal Error", fmt.Sprintf("Failed to marshal readRspRawSpecMap: %s", marshalErr))
-			return
-		}
-	} else if objSpec := httpResp.GetObjSpec(); objSpec != nil {
-
-		var buf bytes.Buffer
-		marshaler := &jsonpb.Marshaler{OrigName: true}
-		specMsg, ok := interface{}(objSpec).(proto.Message)
-		if !ok {
-			response.Diagnostics.AddError("Internal Error", "objSpec is not a proto message")
-			return
-		}
-		if err := marshaler.Marshal(&buf, specMsg); err != nil {
-			response.Diagnostics.AddError("Marshal Error", fmt.Sprintf("Failed to marshal: %s", err))
-			return
-		}
-		if err := json.Unmarshal(buf.Bytes(), &rawSpecMap); err != nil {
-			response.Diagnostics.AddError("JSON Unmarshal Error", fmt.Sprintf("Failed to unmarshal spec map: %s", err))
-			return
-		}
-		unmarshaler := &jsonpb.Unmarshaler{AllowUnknownFields: true}
-		specBytes := buf.Bytes()
-		if gcSpec, ok := rawSpecMap["gc_spec"]; ok {
-			if gcSpecBytes, err := json.Marshal(gcSpec); err == nil {
-				specBytes = gcSpecBytes
-			}
-		}
-		if err := unmarshaler.Unmarshal(bytes.NewReader(specBytes), &specData); err != nil {
-			response.Diagnostics.AddError("Unmarshal Error", fmt.Sprintf("Failed to unmarshal: %s", err))
-			return
-		}
-	}
-	systemMetaData := httpResp.GetObjSystemMetadata()
 
 	tflog.Info(ctx, fmt.Sprintf("meta_type: %v", metaData))
 	tflog.Info(ctx, fmt.Sprintf("spec_type: %v", specData))
@@ -593,7 +545,13 @@ func (r *ResourceF5XCRole) Read(ctx context.Context, request resource.ReadReques
 			}
 			data.Annotations = annotationsMap
 		} else {
-			data.Annotations = types.MapNull(types.StringType)
+			var priorValAnnotations types.Map
+			priorDiagsAnnotations := request.State.GetAttribute(ctx, path.Root("annotations"), &priorValAnnotations)
+			if !priorDiagsAnnotations.HasError() && !priorValAnnotations.IsNull() && !utils.ValueContainsUnknown(priorValAnnotations) {
+				data.Annotations = priorValAnnotations
+			} else {
+				data.Annotations = types.MapNull(types.StringType)
+			}
 		}
 	}
 
@@ -604,8 +562,8 @@ func (r *ResourceF5XCRole) Read(ctx context.Context, request resource.ReadReques
 			data.Description = types.StringValue(apiValDescription)
 		} else {
 			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
+			priorDiagsDescription := request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)
+			if !priorDiagsDescription.HasError() && !priorValDescription.IsNull() && !utils.ValueContainsUnknown(priorValDescription) {
 				data.Description = priorValDescription
 			} else {
 				data.Description = types.StringValue(apiValDescription)
@@ -649,7 +607,13 @@ func (r *ResourceF5XCRole) Read(ctx context.Context, request resource.ReadReques
 			}
 			data.Labels = labelsMap
 		} else {
-			data.Labels = types.MapNull(types.StringType)
+			var priorValLabels types.Map
+			priorDiagsLabels := request.State.GetAttribute(ctx, path.Root("labels"), &priorValLabels)
+			if !priorDiagsLabels.HasError() && !priorValLabels.IsNull() && !utils.ValueContainsUnknown(priorValLabels) {
+				data.Labels = priorValLabels
+			} else {
+				data.Labels = types.MapNull(types.StringType)
+			}
 		}
 	}
 
@@ -755,7 +719,6 @@ func (r *ResourceF5XCRole) Update(ctx context.Context, request resource.UpdateRe
 		)
 		return
 	}
-
 	_, err = r.client.CustomAPI(ctx, "PUT", customUpdateURI, customUpdateRPCFQN, yamlReq)
 	if err != nil {
 		response.Diagnostics.AddError(
@@ -766,16 +729,26 @@ func (r *ResourceF5XCRole) Update(ctx context.Context, request resource.UpdateRe
 	// For IsCustomRequestCase resources: the CustomAPI Replace RPC returns the updated Object,
 	// but we delegate state population to Read() to avoid duplicating the specToModel mapping
 	// for the custom response type. data already contains name/namespace from the plan.
-	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
-	if response.Diagnostics.HasError() {
-		return
-	}
 	{
-		readReq := resource.ReadRequest{State: response.State}
-		readResp := &resource.ReadResponse{State: response.State}
+		// Populate a temporary state copy for Read() so that if Read() fails,
+		// response.State retains the prior valid state rather than Unknown plan values.
+		tempState := response.State
+		response.Diagnostics.Append(tempState.Set(ctx, &data)...)
+		if response.Diagnostics.HasError() {
+			return
+		}
+		readReq := resource.ReadRequest{State: tempState}
+		readResp := &resource.ReadResponse{State: tempState}
 		r.Read(ctx, readReq, readResp)
 		response.Diagnostics.Append(readResp.Diagnostics...)
 		if response.Diagnostics.HasError() {
+			return
+		}
+		if readResp.State.Raw.IsNull() {
+			response.Diagnostics.AddError(
+				"Read After Update Error",
+				fmt.Sprintf("Resource %s was not found immediately after update", "role"),
+			)
 			return
 		}
 		response.State = readResp.State
@@ -818,7 +791,7 @@ func (r *ResourceF5XCRole) Delete(ctx context.Context, request resource.DeleteRe
 	err = r.client.DeleteObject(ctx, ves_io_schema_role.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

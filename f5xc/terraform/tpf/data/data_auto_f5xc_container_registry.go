@@ -116,8 +116,8 @@ func (d *DataSourceF5XCContainerRegistry) Metadata(ctx context.Context, request 
 func (r *DataSourceF5XCContainerRegistry) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Container registry is the container or docker registry information",
-		Description:         "Container registry is the container or docker registry information",
+		MarkdownDescription: "Use this data source to get information about an existing container_registry object.",
+		Description:         "Use this data source to get information about an existing container_registry object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -452,12 +452,8 @@ func (d *DataSourceF5XCContainerRegistry) Read(ctx context.Context, request data
 					}
 
 					// data specToModelNested RequiredStringField --> Url
-					if clearSecretInfoElement.GetUrl() != "" {
-						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-					} else {
-						// Empty string, set to null
-						clearSecretInfoAttributeMap["url"] = types.StringNull()
-					}
+					// State Healing: preserve empty string — do not convert "" to null for this field.
+					clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 					clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ContainerRegistryPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 					response.Diagnostics.Append(clearSecretInfoObjDiags...)

@@ -14,12 +14,12 @@
 page_title: "f5xc_cdn_loadbalancer Data Source - F5 XC Distributed Cloud"
 subcategory: "App Security & Load Balancing"
 description: |-
-  CDN Loadbalancer view defines a required parameters that can be used in CRUD, to create and manage CDN loadbalancer.<br>It can be used to create CDN loadbalancer and HTTPS loadbalancer.<br><br>View will create following child objects.<br><br>* Virtual-host<br>* routes<br>* endpoints<br>* advertise policy
+  Use this data source to get information about an existing cdn_loadbalancer object.
 ---
 
 # f5xc_cdn_loadbalancer (Data Source)
 
-CDN Loadbalancer view defines a required parameters that can be used in CRUD, to create and manage CDN loadbalancer.<br>It can be used to create CDN loadbalancer and HTTPS loadbalancer.<br><br>View will create following child objects.<br><br>* Virtual-host<br>* routes<br>* endpoints<br>* advertise policy
+Use this data source to get information about an existing cdn_loadbalancer object.
 
 ## Example Usage
 

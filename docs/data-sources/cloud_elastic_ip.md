@@ -14,12 +14,12 @@
 page_title: "f5xc_cloud_elastic_ip Data Source - F5 XC Distributed Cloud"
 subcategory: "Cloud & Infrastructure Sites"
 description: |-
-  Cloud Elastic IP object represents a cloud elastic IP address that are created for a cloud site
+  Use this data source to get information about an existing cloud_elastic_ip object.
 ---
 
 # f5xc_cloud_elastic_ip (Data Source)
 
-Cloud Elastic IP object represents a cloud elastic IP address that are created for a cloud site
+Use this data source to get information about an existing cloud_elastic_ip object.
 
 ## Example Usage
 

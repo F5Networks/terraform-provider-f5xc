@@ -66,8 +66,8 @@ func (d *DataSourceF5XCIrule) Metadata(ctx context.Context, request datasource.M
 func (r *DataSourceF5XCIrule) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "iRule object defines the iRule that can be used in CRUD, to create and manage iRule for manipulating the application traffic.",
-		Description:         "iRule object defines the iRule that can be used in CRUD, to create and manage iRule for manipulating the application traffic.",
+		MarkdownDescription: "Use this data source to get information about an existing irule object.",
+		Description:         "Use this data source to get information about an existing irule object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

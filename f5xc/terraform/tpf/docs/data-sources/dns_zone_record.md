@@ -14,12 +14,12 @@
 page_title: "f5xc_dns_zone_record Data Source - F5 XC Distributed Cloud"
 subcategory: "DNS & Edge Services"
 description: |-
-  F5XC DNS Management RRSet API APIs to create, update or delete individual records of a DNS zone without having to send the whole DNS zone information.
+  Use this data source to get information about an existing dns_zone_record object.
 ---
 
 # f5xc_dns_zone_record (Data Source)
 
-F5XC DNS Management RRSet API APIs to create, update or delete individual records of a DNS zone without having to send the whole DNS zone information.
+Use this data source to get information about an existing dns_zone_record object.
 
 ## Example Usage
 

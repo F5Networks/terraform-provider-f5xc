@@ -1,5 +1,18 @@
 # Example: Bgp - Full
 
+resource "f5xc_bgp_routing_policy" "example" {
+  name      = "example-bgp-policy"
+  namespace = "system"
+
+  rules = [{
+    action = {
+      action_type_choice = {
+        allow = true
+      }
+    }
+  }]
+}
+
 resource "f5xc_bgp" "example" {
   name        = "example-bgp"
   namespace   = "system"
@@ -86,7 +99,24 @@ resource "f5xc_bgp" "example" {
         passive_mode_disabled = true
       }
       enable_choice = {
-        routing_policies = {}
+        routing_policies = {
+          route_policy = [
+            {
+              node_choice = {
+                all_nodes = true
+              }
+              direction_choice = {
+                inbound = true
+              }
+              object_refs = [
+                {
+                  name      = f5xc_bgp_routing_policy.example.name
+                  namespace = f5xc_bgp_routing_policy.example.namespace
+                }
+              ]
+            }
+          ]
+        }
       }
     }
   ]

@@ -164,7 +164,7 @@ func (r *ResourceF5xcSecuremeshSiteV2ForwardProxyPolicyAttachments) Create(ctx c
 	}
 
 	var parentObj map[string]any
-	if err := json.Unmarshal(respBytes, &parentObj); err != nil {
+	if err = json.Unmarshal(respBytes, &parentObj); err != nil {
 		response.Diagnostics.AddError("Unmarshal Target Resource Error", fmt.Sprintf("Failed to parse securemesh_site_v2 JSON: %s", err.Error()))
 		return
 	}
@@ -253,7 +253,7 @@ func (r *ResourceF5xcSecuremeshSiteV2ForwardProxyPolicyAttachments) Read(ctx con
 	}
 
 	var parentObj map[string]any
-	if err := json.Unmarshal(respBytes, &parentObj); err != nil {
+	if err = json.Unmarshal(respBytes, &parentObj); err != nil {
 		response.Diagnostics.AddError("Unmarshal Target Resource Error", fmt.Sprintf("Failed to parse securemesh_site_v2 JSON: %s", err.Error()))
 		return
 	}
@@ -317,7 +317,7 @@ func (r *ResourceF5xcSecuremeshSiteV2ForwardProxyPolicyAttachments) Update(ctx c
 	}
 
 	var parentObj map[string]any
-	if err := json.Unmarshal(respBytes, &parentObj); err != nil {
+	if err = json.Unmarshal(respBytes, &parentObj); err != nil {
 		response.Diagnostics.AddError("Unmarshal Target Resource Error", fmt.Sprintf("Failed to parse securemesh_site_v2 JSON: %s", err.Error()))
 		return
 	}
@@ -388,7 +388,7 @@ func (r *ResourceF5xcSecuremeshSiteV2ForwardProxyPolicyAttachments) Delete(ctx c
 	}
 
 	var parentObj map[string]any
-	if err := json.Unmarshal(respBytes, &parentObj); err != nil {
+	if err = json.Unmarshal(respBytes, &parentObj); err != nil {
 		response.Diagnostics.AddError("Unmarshal Target Resource Error", fmt.Sprintf("Failed to parse securemesh_site_v2 JSON: %s", err.Error()))
 		return
 	}

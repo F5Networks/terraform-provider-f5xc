@@ -144,8 +144,8 @@ func (d *DataSourceF5XCHealthcheck) Metadata(ctx context.Context, request dataso
 func (r *DataSourceF5XCHealthcheck) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Health check configuration for a given cluster.",
-		Description:         "Health check configuration for a given cluster.",
+		MarkdownDescription: "Use this data source to get information about an existing healthcheck object.",
+		Description:         "Use this data source to get information about an existing healthcheck object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

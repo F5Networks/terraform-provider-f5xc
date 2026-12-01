@@ -1230,7 +1230,7 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -1296,8 +1296,8 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -1345,8 +1345,8 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -1509,6 +1509,7 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 							keyPatternAttributeMap["type_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							keyPatternAttributeMap["type_choice"] = types.ObjectNull(DataTypeRulesPatternChoiceKeyPatternTypeChoiceModelAttributeMap)
 						}
 
@@ -1623,6 +1624,7 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 								dataTypeRulePatternTypeModel.TypeChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dataTypeRulePatternTypeModel.TypeChoice = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternKeyPatternTypeChoiceModelAttributeMap)
 							}
 
@@ -1635,11 +1637,10 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 							keyValuePatternAttributeMap["key_pattern"] = dataTypeRulePatternTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							keyValuePatternAttributeMap["key_pattern"] = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternKeyPatternModelAttributeMap)
 						}
@@ -1734,6 +1735,7 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 								dataTypeRulePatternTypeModel.TypeChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dataTypeRulePatternTypeModel.TypeChoice = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternValuePatternTypeChoiceModelAttributeMap)
 							}
 
@@ -1746,11 +1748,10 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 							keyValuePatternAttributeMap["value_pattern"] = dataTypeRulePatternTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							keyValuePatternAttributeMap["value_pattern"] = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternValuePatternModelAttributeMap)
 						}
@@ -1858,6 +1859,7 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 							valuePatternAttributeMap["type_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							valuePatternAttributeMap["type_choice"] = types.ObjectNull(DataTypeRulesPatternChoiceValuePatternTypeChoiceModelAttributeMap)
 						}
 
@@ -1888,6 +1890,7 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 				dataTypeDetectionRuleModel.PatternChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				dataTypeDetectionRuleModel.PatternChoice = types.ObjectNull(DataTypeRulesPatternChoiceModelAttributeMap)
 			}
 
@@ -1957,6 +1960,7 @@ func (r *ResourceF5XCDataType) Create(ctx context.Context, request resource.Crea
 			dataTypeOriginTypeModel.TypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dataTypeOriginTypeModel.TypeChoice = types.ObjectNull(DataTypeTypeTypeChoiceModelAttributeMap)
 		}
 
@@ -2074,20 +2078,7 @@ func (r *ResourceF5XCDataType) Read(ctx context.Context, request resource.ReadRe
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -2276,6 +2267,7 @@ func (r *ResourceF5XCDataType) Read(ctx context.Context, request resource.ReadRe
 							keyPatternAttributeMap["type_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							keyPatternAttributeMap["type_choice"] = types.ObjectNull(DataTypeRulesPatternChoiceKeyPatternTypeChoiceModelAttributeMap)
 						}
 
@@ -2390,6 +2382,7 @@ func (r *ResourceF5XCDataType) Read(ctx context.Context, request resource.ReadRe
 								dataTypeRulePatternTypeModel.TypeChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dataTypeRulePatternTypeModel.TypeChoice = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternKeyPatternTypeChoiceModelAttributeMap)
 							}
 
@@ -2402,11 +2395,10 @@ func (r *ResourceF5XCDataType) Read(ctx context.Context, request resource.ReadRe
 							keyValuePatternAttributeMap["key_pattern"] = dataTypeRulePatternTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							keyValuePatternAttributeMap["key_pattern"] = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternKeyPatternModelAttributeMap)
 						}
@@ -2501,6 +2493,7 @@ func (r *ResourceF5XCDataType) Read(ctx context.Context, request resource.ReadRe
 								dataTypeRulePatternTypeModel.TypeChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dataTypeRulePatternTypeModel.TypeChoice = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternValuePatternTypeChoiceModelAttributeMap)
 							}
 
@@ -2513,11 +2506,10 @@ func (r *ResourceF5XCDataType) Read(ctx context.Context, request resource.ReadRe
 							keyValuePatternAttributeMap["value_pattern"] = dataTypeRulePatternTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							keyValuePatternAttributeMap["value_pattern"] = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternValuePatternModelAttributeMap)
 						}
@@ -2625,6 +2617,7 @@ func (r *ResourceF5XCDataType) Read(ctx context.Context, request resource.ReadRe
 							valuePatternAttributeMap["type_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							valuePatternAttributeMap["type_choice"] = types.ObjectNull(DataTypeRulesPatternChoiceValuePatternTypeChoiceModelAttributeMap)
 						}
 
@@ -2655,6 +2648,7 @@ func (r *ResourceF5XCDataType) Read(ctx context.Context, request resource.ReadRe
 				dataTypeDetectionRuleModel.PatternChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				dataTypeDetectionRuleModel.PatternChoice = types.ObjectNull(DataTypeRulesPatternChoiceModelAttributeMap)
 			}
 
@@ -3201,7 +3195,7 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -3264,8 +3258,8 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -3313,8 +3307,8 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -3477,6 +3471,7 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 							keyPatternAttributeMap["type_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							keyPatternAttributeMap["type_choice"] = types.ObjectNull(DataTypeRulesPatternChoiceKeyPatternTypeChoiceModelAttributeMap)
 						}
 
@@ -3591,6 +3586,7 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 								dataTypeRulePatternTypeModel.TypeChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dataTypeRulePatternTypeModel.TypeChoice = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternKeyPatternTypeChoiceModelAttributeMap)
 							}
 
@@ -3603,11 +3599,10 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 							keyValuePatternAttributeMap["key_pattern"] = dataTypeRulePatternTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							keyValuePatternAttributeMap["key_pattern"] = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternKeyPatternModelAttributeMap)
 						}
@@ -3702,6 +3697,7 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 								dataTypeRulePatternTypeModel.TypeChoice = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								dataTypeRulePatternTypeModel.TypeChoice = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternValuePatternTypeChoiceModelAttributeMap)
 							}
 
@@ -3714,11 +3710,10 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 							keyValuePatternAttributeMap["value_pattern"] = dataTypeRulePatternTypeModelObj
 
 						} else {
-							// The source field is nil (e.g. redacted by the API).
-							// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-							// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-							// here because the API may always return a non-nil struct (with REDACTED values) for this
-							// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+							// The source field is nil (e.g. omitted or stripped by the API).
+							// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+							// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+							// to heal inside specToModelNested.
 							// The target is a types.Object, so we use types.ObjectNull.
 							keyValuePatternAttributeMap["value_pattern"] = types.ObjectNull(DataTypeRulesPatternChoiceKeyValuePatternValuePatternModelAttributeMap)
 						}
@@ -3826,6 +3821,7 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 							valuePatternAttributeMap["type_choice"] = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							valuePatternAttributeMap["type_choice"] = types.ObjectNull(DataTypeRulesPatternChoiceValuePatternTypeChoiceModelAttributeMap)
 						}
 
@@ -3856,6 +3852,7 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 				dataTypeDetectionRuleModel.PatternChoice = finalObj
 			} else {
 				// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 				dataTypeDetectionRuleModel.PatternChoice = types.ObjectNull(DataTypeRulesPatternChoiceModelAttributeMap)
 			}
 
@@ -3925,6 +3922,7 @@ func (r *ResourceF5XCDataType) Update(ctx context.Context, request resource.Upda
 			dataTypeOriginTypeModel.TypeChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 			dataTypeOriginTypeModel.TypeChoice = types.ObjectNull(DataTypeTypeTypeChoiceModelAttributeMap)
 		}
 
@@ -4008,7 +4006,7 @@ func (r *ResourceF5XCDataType) Delete(ctx context.Context, request resource.Dele
 	err = r.client.DeleteObject(ctx, ves_io_schema_data_type.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

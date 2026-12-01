@@ -57,8 +57,8 @@ func (d *DataSourceF5XCUserGroup) Metadata(ctx context.Context, request datasour
 func (r *DataSourceF5XCUserGroup) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Represents group for a given tenant",
-		Description:         "Represents group for a given tenant",
+		MarkdownDescription: "Use this data source to get information about an existing user_group object.",
+		Description:         "Use this data source to get information about an existing user_group object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

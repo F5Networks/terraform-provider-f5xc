@@ -1,7 +1,7 @@
 # Example: Dns Zone Record - Full
 
 resource "f5xc_dns_zone" "zone" {
-  name      = "example-dns-zone-91b5rt-454000.example.com"
+  name      = "example-dns-zone-91b5rt-184000.example.com"
   namespace = "system"
 
   dns_type_choice = {
@@ -10,6 +10,13 @@ resource "f5xc_dns_zone" "zone" {
         default_soa_parameters = true
       }
     }
+  }
+
+  lifecycle {
+    ignore_changes = [
+      dns_type_choice.primary.rr_set_group,
+      dns_type_choice.primary.default_rr_set_group,
+    ]
   }
 }
 

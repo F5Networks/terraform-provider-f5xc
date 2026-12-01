@@ -629,7 +629,7 @@ func (r *ResourceF5XCContainerRegistry) Create(ctx context.Context, request reso
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -695,8 +695,8 @@ func (r *ResourceF5XCContainerRegistry) Create(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -744,8 +744,8 @@ func (r *ResourceF5XCContainerRegistry) Create(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -813,12 +813,8 @@ func (r *ResourceF5XCContainerRegistry) Create(ctx context.Context, request reso
 					}
 
 					// resource specToModelNested RequiredStringField --> Location
-					if blindfoldSecretInfoElement.GetLocation() != "" {
-						blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-					} else {
-						// Empty string, set to null
-						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-					}
+					// Write-only attribute must remain null in Terraform state.
+					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 					// resource specToModelNested StringField --> StoreProvider
 					if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -858,11 +854,23 @@ func (r *ResourceF5XCContainerRegistry) Create(ctx context.Context, request reso
 					}
 
 					// resource specToModelNested RequiredStringField --> Url
-					if clearSecretInfoElement.GetUrl() != "" {
-						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-					} else {
-						// Empty string, set to null
-						clearSecretInfoAttributeMap["url"] = types.StringNull()
+					// State Healing: preserve prior value when API returns empty or redacted for this field.
+					{
+						apiValUrl := clearSecretInfoElement.GetUrl()
+						isRedactedUrl := false
+						isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+						if apiValUrl != "" && !isRedactedUrl {
+							clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+						} else {
+							var priorValUrl types.String
+							priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+							if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+								clearSecretInfoAttributeMap["url"] = priorValUrl
+							} else {
+								clearSecretInfoAttributeMap["url"] = types.StringNull()
+							}
+						}
 					}
 
 					clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ContainerRegistryPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -901,7 +909,19 @@ func (r *ResourceF5XCContainerRegistry) Create(ctx context.Context, request reso
 			containerRegistrySecretTypeModel.SecretInfoChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
-			containerRegistrySecretTypeModel.SecretInfoChoice = types.ObjectNull(ContainerRegistryPasswordSecretInfoOneofModelAttributeMap)
+			// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+			// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+			// user originally configured and Terraform does not detect a false drift.
+			{
+				savedSecretInfoChoicePath := path.Root("password").AtName("secret_info_choice")
+				var savedSecretInfoChoice types.Object
+				stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+				if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+					containerRegistrySecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+				} else {
+					containerRegistrySecretTypeModel.SecretInfoChoice = types.ObjectNull(ContainerRegistryPasswordSecretInfoOneofModelAttributeMap)
+				}
+			}
 		}
 
 		passwordObj, passwordDiags := utils.GoStructToObjectValue(
@@ -915,7 +935,17 @@ func (r *ResourceF5XCContainerRegistry) Create(ctx context.Context, request reso
 		}
 		data.Password = passwordObj
 	} else {
-		data.Password = types.ObjectNull(ContainerRegistryPasswordModelAttributeMap)
+		// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+		{
+			savedPointerObjectPath := path.Root("password")
+			var savedPointerObject types.Object
+			stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+			if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+				data.Password = savedPointerObject
+			} else {
+				data.Password = types.ObjectNull(ContainerRegistryPasswordModelAttributeMap)
+			}
+		}
 	}
 
 	// resource SpecToModelRoot RequiredStringField --> Registry
@@ -976,7 +1006,6 @@ func (r *ResourceF5XCContainerRegistry) Read(ctx context.Context, request resour
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorPassword := data.Password
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_container_registry.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -1035,20 +1064,7 @@ func (r *ResourceF5XCContainerRegistry) Read(ctx context.Context, request resour
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -1142,12 +1158,8 @@ func (r *ResourceF5XCContainerRegistry) Read(ctx context.Context, request resour
 					}
 
 					// resource specToModelNested RequiredStringField --> Location
-					if blindfoldSecretInfoElement.GetLocation() != "" {
-						blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-					} else {
-						// Empty string, set to null
-						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-					}
+					// Write-only attribute must remain null in Terraform state.
+					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 					// resource specToModelNested StringField --> StoreProvider
 					if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -1187,11 +1199,23 @@ func (r *ResourceF5XCContainerRegistry) Read(ctx context.Context, request resour
 					}
 
 					// resource specToModelNested RequiredStringField --> Url
-					if clearSecretInfoElement.GetUrl() != "" {
-						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-					} else {
-						// Empty string, set to null
-						clearSecretInfoAttributeMap["url"] = types.StringNull()
+					// State Healing: preserve prior value when API returns empty or redacted for this field.
+					{
+						apiValUrl := clearSecretInfoElement.GetUrl()
+						isRedactedUrl := false
+						isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+						if apiValUrl != "" && !isRedactedUrl {
+							clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+						} else {
+							var priorValUrl types.String
+							priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+							if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+								clearSecretInfoAttributeMap["url"] = priorValUrl
+							} else {
+								clearSecretInfoAttributeMap["url"] = types.StringNull()
+							}
+						}
 					}
 
 					clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ContainerRegistryPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -1231,13 +1255,13 @@ func (r *ResourceF5XCContainerRegistry) Read(ctx context.Context, request resour
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
 			// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-			// secret_info_choice object from prior Terraform state so that the model reflects what the
+			// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 			// user originally configured and Terraform does not detect a false drift.
 			{
 				savedSecretInfoChoicePath := path.Root("password").AtName("secret_info_choice")
 				var savedSecretInfoChoice types.Object
 				stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-				if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+				if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 					containerRegistrySecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 				} else {
 					containerRegistrySecretTypeModel.SecretInfoChoice = types.ObjectNull(ContainerRegistryPasswordSecretInfoOneofModelAttributeMap)
@@ -1256,15 +1280,13 @@ func (r *ResourceF5XCContainerRegistry) Read(ctx context.Context, request resour
 		}
 		data.Password = passwordObj
 	} else {
-		// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-		// secret_info_choice object from prior Terraform state so that the model reflects what the
-		// user originally configured and Terraform does not detect a false drift.
+		// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
 		{
-			savedSecretInfoChoicePath := path.Root("password").AtName("secret_info_choice")
-			var savedSecretInfoChoice types.Object
-			stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-			if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
-				data.Password = savedSecretInfoChoice
+			savedPointerObjectPath := path.Root("password")
+			var savedPointerObject types.Object
+			stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+			if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+				data.Password = savedPointerObject
 			} else {
 				data.Password = types.ObjectNull(ContainerRegistryPasswordModelAttributeMap)
 			}
@@ -1285,12 +1307,6 @@ func (r *ResourceF5XCContainerRegistry) Read(ctx context.Context, request resour
 	} else {
 		// Empty string, set to null
 		data.UserName = types.StringNull()
-	}
-
-	// Restore prior state for Password. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorPassword.IsNull() && !priorPassword.IsUnknown() {
-		data.Password = priorPassword
 	}
 
 	if response.Diagnostics.HasError() {
@@ -1317,7 +1333,6 @@ func (r *ResourceF5XCContainerRegistry) Update(ctx context.Context, request reso
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planPassword := data.Password
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -1513,7 +1528,7 @@ func (r *ResourceF5XCContainerRegistry) Update(ctx context.Context, request reso
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -1576,8 +1591,8 @@ func (r *ResourceF5XCContainerRegistry) Update(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -1625,8 +1640,8 @@ func (r *ResourceF5XCContainerRegistry) Update(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -1694,12 +1709,8 @@ func (r *ResourceF5XCContainerRegistry) Update(ctx context.Context, request reso
 					}
 
 					// resource specToModelNested RequiredStringField --> Location
-					if blindfoldSecretInfoElement.GetLocation() != "" {
-						blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-					} else {
-						// Empty string, set to null
-						blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-					}
+					// Write-only attribute must remain null in Terraform state.
+					blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 					// resource specToModelNested StringField --> StoreProvider
 					if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -1739,11 +1750,23 @@ func (r *ResourceF5XCContainerRegistry) Update(ctx context.Context, request reso
 					}
 
 					// resource specToModelNested RequiredStringField --> Url
-					if clearSecretInfoElement.GetUrl() != "" {
-						clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-					} else {
-						// Empty string, set to null
-						clearSecretInfoAttributeMap["url"] = types.StringNull()
+					// State Healing: preserve prior value when API returns empty or redacted for this field.
+					{
+						apiValUrl := clearSecretInfoElement.GetUrl()
+						isRedactedUrl := false
+						isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+						if apiValUrl != "" && !isRedactedUrl {
+							clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+						} else {
+							var priorValUrl types.String
+							priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+							if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+								clearSecretInfoAttributeMap["url"] = priorValUrl
+							} else {
+								clearSecretInfoAttributeMap["url"] = types.StringNull()
+							}
+						}
 					}
 
 					clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ContainerRegistryPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -1782,7 +1805,19 @@ func (r *ResourceF5XCContainerRegistry) Update(ctx context.Context, request reso
 			containerRegistrySecretTypeModel.SecretInfoChoice = finalObj
 		} else {
 			// The OneOf field is nil in the source spec, so set the Terraform object to null.
-			containerRegistrySecretTypeModel.SecretInfoChoice = types.ObjectNull(ContainerRegistryPasswordSecretInfoOneofModelAttributeMap)
+			// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+			// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+			// user originally configured and Terraform does not detect a false drift.
+			{
+				savedSecretInfoChoicePath := path.Root("password").AtName("secret_info_choice")
+				var savedSecretInfoChoice types.Object
+				stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+				if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+					containerRegistrySecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+				} else {
+					containerRegistrySecretTypeModel.SecretInfoChoice = types.ObjectNull(ContainerRegistryPasswordSecretInfoOneofModelAttributeMap)
+				}
+			}
 		}
 
 		passwordObj, passwordDiags := utils.GoStructToObjectValue(
@@ -1796,7 +1831,17 @@ func (r *ResourceF5XCContainerRegistry) Update(ctx context.Context, request reso
 		}
 		data.Password = passwordObj
 	} else {
-		data.Password = types.ObjectNull(ContainerRegistryPasswordModelAttributeMap)
+		// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+		{
+			savedPointerObjectPath := path.Root("password")
+			var savedPointerObject types.Object
+			stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+			if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+				data.Password = savedPointerObject
+			} else {
+				data.Password = types.ObjectNull(ContainerRegistryPasswordModelAttributeMap)
+			}
+		}
 	}
 
 	// resource SpecToModelRoot RequiredStringField --> Registry
@@ -1840,9 +1885,6 @@ func (r *ResourceF5XCContainerRegistry) Update(ctx context.Context, request reso
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for Password. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.Password = utils.ResolveUnknowns(planPassword, data.Password)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -1884,7 +1926,7 @@ func (r *ResourceF5XCContainerRegistry) Delete(ctx context.Context, request reso
 	err = r.client.DeleteObject(ctx, ves_io_schema_container_registry.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

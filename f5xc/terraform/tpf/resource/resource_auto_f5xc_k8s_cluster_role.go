@@ -867,8 +867,8 @@ func (r *ResourceF5XCK8SClusterRole) Create(ctx context.Context, request resourc
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -916,8 +916,8 @@ func (r *ResourceF5XCK8SClusterRole) Create(ctx context.Context, request resourc
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -1161,6 +1161,7 @@ func (r *ResourceF5XCK8SClusterRole) Create(ctx context.Context, request resourc
 							k8SClusterRolePolicyRuleTypeModel.ResourceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8SClusterRolePolicyRuleTypeModel.ResourceChoice = types.ObjectNull(K8sClusterRoleRuleChoicePolicyRuleListPolicyRuleResourceChoiceModelAttributeMap)
 						}
 
@@ -1222,6 +1223,7 @@ func (r *ResourceF5XCK8SClusterRole) Create(ctx context.Context, request resourc
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.RuleChoice = types.ObjectNull(K8sClusterRoleRuleChoiceModelAttributeMap)
 	}
 
@@ -1325,20 +1327,7 @@ func (r *ResourceF5XCK8SClusterRole) Read(ctx context.Context, request resource.
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -1608,6 +1597,7 @@ func (r *ResourceF5XCK8SClusterRole) Read(ctx context.Context, request resource.
 							k8SClusterRolePolicyRuleTypeModel.ResourceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8SClusterRolePolicyRuleTypeModel.ResourceChoice = types.ObjectNull(K8sClusterRoleRuleChoicePolicyRuleListPolicyRuleResourceChoiceModelAttributeMap)
 						}
 
@@ -1669,6 +1659,7 @@ func (r *ResourceF5XCK8SClusterRole) Read(ctx context.Context, request resource.
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.RuleChoice = types.ObjectNull(K8sClusterRoleRuleChoiceModelAttributeMap)
 	}
 
@@ -2033,8 +2024,8 @@ func (r *ResourceF5XCK8SClusterRole) Update(ctx context.Context, request resourc
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -2082,8 +2073,8 @@ func (r *ResourceF5XCK8SClusterRole) Update(ctx context.Context, request resourc
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -2327,6 +2318,7 @@ func (r *ResourceF5XCK8SClusterRole) Update(ctx context.Context, request resourc
 							k8SClusterRolePolicyRuleTypeModel.ResourceChoice = finalObj
 						} else {
 							// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 							k8SClusterRolePolicyRuleTypeModel.ResourceChoice = types.ObjectNull(K8sClusterRoleRuleChoicePolicyRuleListPolicyRuleResourceChoiceModelAttributeMap)
 						}
 
@@ -2388,6 +2380,7 @@ func (r *ResourceF5XCK8SClusterRole) Update(ctx context.Context, request resourc
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.RuleChoice = types.ObjectNull(K8sClusterRoleRuleChoiceModelAttributeMap)
 	}
 
@@ -2457,7 +2450,7 @@ func (r *ResourceF5XCK8SClusterRole) Delete(ctx context.Context, request resourc
 	err = r.client.DeleteObject(ctx, ves_io_schema_k8s_cluster_role.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

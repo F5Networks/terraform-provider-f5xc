@@ -10791,7 +10791,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -10857,8 +10857,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -10906,8 +10906,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -11015,6 +11015,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.FilterChoice = types.ObjectNull(GlobalLogReceiverFilterChoiceModelAttributeMap)
 	}
 
@@ -11103,6 +11104,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					requestLogsAttributeMap["sampling_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					requestLogsAttributeMap["sampling_choice"] = types.ObjectNull(GlobalLogReceiverLogTypeRequestLogsSamplingChoiceModelAttributeMap)
 				}
 
@@ -11145,6 +11147,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.LogTypeChoice = types.ObjectNull(GlobalLogReceiverLogTypeModelAttributeMap)
 	}
 
@@ -11212,11 +11215,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					awsCloudWatchReceiverAttributeMap["aws_cred"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsCloudWatchReceiverAttributeMap["aws_cred"] = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverAwsCredModelAttributeMap)
 				}
@@ -11282,6 +11284,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -11330,6 +11333,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -11378,6 +11382,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -11390,11 +11395,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					awsCloudWatchReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsCloudWatchReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchModelAttributeMap)
 				}
@@ -11460,6 +11464,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -11472,11 +11477,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					awsCloudWatchReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsCloudWatchReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverCompressionModelAttributeMap)
 				}
@@ -11556,12 +11560,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -11601,11 +11601,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("azure_event_hubs_receiver").AtName("connection_string").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -11644,7 +11656,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("azure_event_hubs_receiver").AtName("connection_string").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -11656,13 +11680,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					azureEventHubsReceiverAttributeMap["connection_string"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					azureEventHubsReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("azure_event_hubs_receiver").AtName("connection_string")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							azureEventHubsReceiverAttributeMap["connection_string"] = savedPointerObject
+						} else {
+							azureEventHubsReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredStringField --> Instance
@@ -11755,6 +11787,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -11803,6 +11836,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -11851,6 +11885,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -11863,11 +11898,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					azureReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					azureReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchModelAttributeMap)
 				}
@@ -11933,6 +11967,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -11945,11 +11980,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					azureReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					azureReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverCompressionModelAttributeMap)
 				}
@@ -11992,12 +12026,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -12037,11 +12067,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("azure_receiver").AtName("connection_string").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverAzureReceiverConnectionStringSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -12080,7 +12122,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("azure_receiver").AtName("connection_string").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -12092,13 +12146,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					azureReceiverAttributeMap["connection_string"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					azureReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("azure_receiver").AtName("connection_string")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							azureReceiverAttributeMap["connection_string"] = savedPointerObject
+						} else {
+							azureReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredStringField --> ContainerName
@@ -12171,6 +12233,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverFilenameOptionsFolderModelAttributeMap)
 					}
 
@@ -12183,11 +12246,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					azureReceiverAttributeMap["filename_options"] = globalLogReceiverFilenameOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					azureReceiverAttributeMap["filename_options"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverFilenameOptionsModelAttributeMap)
 				}
@@ -12266,6 +12328,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -12314,6 +12377,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -12362,6 +12426,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -12374,11 +12439,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					datadogReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					datadogReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchModelAttributeMap)
 				}
@@ -12444,6 +12508,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -12456,11 +12521,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					datadogReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					datadogReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverCompressionModelAttributeMap)
 				}
@@ -12503,12 +12567,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -12548,11 +12608,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("datadog_receiver").AtName("datadog_api_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -12591,7 +12663,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeySecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("datadog_api_key").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeySecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -12603,13 +12687,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					datadogReceiverAttributeMap["datadog_api_key"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					datadogReceiverAttributeMap["datadog_api_key"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeyModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("datadog_api_key")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							datadogReceiverAttributeMap["datadog_api_key"] = savedPointerObject
+						} else {
+							datadogReceiverAttributeMap["datadog_api_key"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeyModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredOneOfField --> EndpointChoice
@@ -12659,6 +12751,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					datadogReceiverAttributeMap["endpoint_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					datadogReceiverAttributeMap["endpoint_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverEndpointChoiceModelAttributeMap)
 				}
 
@@ -12737,6 +12830,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["ca_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsCaChoiceModelAttributeMap)
 							}
 
@@ -12816,12 +12910,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -12861,11 +12951,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("datadog_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -12904,7 +13006,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 												globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -12916,13 +13030,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -12952,6 +13074,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["mtls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 							}
 
@@ -12999,6 +13122,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -13046,6 +13170,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -13076,6 +13201,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					datadogReceiverAttributeMap["tls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					datadogReceiverAttributeMap["tls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceModelAttributeMap)
 				}
 
@@ -13153,6 +13279,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -13201,6 +13328,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -13249,6 +13377,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -13261,11 +13390,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					gcpBucketReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchModelAttributeMap)
 				}
@@ -13339,6 +13467,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -13351,11 +13480,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					gcpBucketReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverCompressionModelAttributeMap)
 				}
@@ -13422,6 +13550,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverFilenameOptionsFolderModelAttributeMap)
 					}
 
@@ -13434,11 +13563,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					gcpBucketReceiverAttributeMap["filename_options"] = globalLogReceiverFilenameOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["filename_options"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverFilenameOptionsModelAttributeMap)
 				}
@@ -13484,11 +13612,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					gcpBucketReceiverAttributeMap["gcp_cred"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["gcp_cred"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverGcpCredModelAttributeMap)
 				}
@@ -13573,12 +13700,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -13618,11 +13741,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_basic").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -13661,7 +13796,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 									globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
-									globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordSecretInfoOneofModelAttributeMap)
+									// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+									// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+									// user originally configured and Terraform does not detect a false drift.
+									{
+										savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_basic").AtName("password").AtName("secret_info_choice")
+										var savedSecretInfoChoice types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+											globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+										} else {
+											globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordSecretInfoOneofModelAttributeMap)
+										}
+									}
 								}
 
 								// This field needs to be converted to a types.ObjectValue before assignment.
@@ -13673,13 +13820,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								authBasicAttributeMap["password"] = globalLogReceiverSecretTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
-								// The target is a types.Object, so we use types.ObjectNull.
-								authBasicAttributeMap["password"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordModelAttributeMap)
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
+								// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+								{
+									savedPointerObjectPath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_basic").AtName("password")
+									var savedPointerObject types.Object
+									stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+									if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+										authBasicAttributeMap["password"] = savedPointerObject
+									} else {
+										authBasicAttributeMap["password"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordModelAttributeMap)
+									}
+								}
 							}
 
 							// resource specToModelNested StringField --> UserName
@@ -13754,12 +13909,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -13799,11 +13950,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_token").AtName("token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -13842,7 +14005,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 									globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
-									globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenSecretInfoOneofModelAttributeMap)
+									// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+									// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+									// user originally configured and Terraform does not detect a false drift.
+									{
+										savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_token").AtName("token").AtName("secret_info_choice")
+										var savedSecretInfoChoice types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+											globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+										} else {
+											globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenSecretInfoOneofModelAttributeMap)
+										}
+									}
 								}
 
 								// This field needs to be converted to a types.ObjectValue before assignment.
@@ -13854,13 +14029,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								authTokenAttributeMap["token"] = globalLogReceiverSecretTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
-								// The target is a types.Object, so we use types.ObjectNull.
-								authTokenAttributeMap["token"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenModelAttributeMap)
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
+								// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+								{
+									savedPointerObjectPath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_token").AtName("token")
+									var savedPointerObject types.Object
+									stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+									if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+										authTokenAttributeMap["token"] = savedPointerObject
+									} else {
+										authTokenAttributeMap["token"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenModelAttributeMap)
+									}
+								}
 							}
 
 							authTokenObj, authTokenObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenModelAttributeMap, authTokenAttributeMap)
@@ -13890,6 +14073,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					httpReceiverAttributeMap["auth_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					httpReceiverAttributeMap["auth_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceModelAttributeMap)
 				}
 
@@ -13946,6 +14130,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -13994,6 +14179,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -14042,6 +14228,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -14054,11 +14241,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					httpReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchModelAttributeMap)
 				}
@@ -14124,6 +14310,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -14136,11 +14323,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					httpReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverCompressionModelAttributeMap)
 				}
@@ -14220,6 +14406,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["ca_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsCaChoiceModelAttributeMap)
 							}
 
@@ -14299,12 +14486,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -14344,11 +14527,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("http_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -14387,7 +14582,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 												globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("http_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -14399,13 +14606,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("http_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -14435,6 +14650,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["mtls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 							}
 
@@ -14482,6 +14698,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -14529,6 +14746,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -14559,6 +14777,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					httpReceiverAttributeMap["tls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					httpReceiverAttributeMap["tls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceModelAttributeMap)
 				}
 
@@ -14644,6 +14863,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -14692,6 +14912,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -14740,6 +14961,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -14752,11 +14974,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					kafkaReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					kafkaReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchModelAttributeMap)
 				}
@@ -14836,6 +15057,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -14848,11 +15070,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					kafkaReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					kafkaReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverCompressionModelAttributeMap)
 				}
@@ -14940,6 +15161,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["ca_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsCaChoiceModelAttributeMap)
 							}
 
@@ -15019,12 +15241,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -15064,11 +15282,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("kafka_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -15107,7 +15337,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 												globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("kafka_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -15119,13 +15361,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("kafka_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -15155,6 +15405,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["mtls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 							}
 
@@ -15202,6 +15453,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -15249,6 +15501,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -15279,6 +15532,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					kafkaReceiverAttributeMap["tls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					kafkaReceiverAttributeMap["tls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceModelAttributeMap)
 				}
 
@@ -15341,12 +15595,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -15386,11 +15636,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("new_relic_receiver").AtName("api_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverNewRelicReceiverApiKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -15429,7 +15691,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeySecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("new_relic_receiver").AtName("api_key").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeySecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -15441,13 +15715,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					newRelicReceiverAttributeMap["api_key"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					newRelicReceiverAttributeMap["api_key"] = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeyModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("new_relic_receiver").AtName("api_key")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							newRelicReceiverAttributeMap["api_key"] = savedPointerObject
+						} else {
+							newRelicReceiverAttributeMap["api_key"] = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeyModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested OneOfField --> EndpointChoice
@@ -15494,6 +15776,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					newRelicReceiverAttributeMap["endpoint_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					newRelicReceiverAttributeMap["endpoint_choice"] = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverEndpointChoiceModelAttributeMap)
 				}
 
@@ -15571,6 +15854,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -15619,6 +15903,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -15667,6 +15952,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -15679,11 +15965,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					qradarReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					qradarReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchModelAttributeMap)
 				}
@@ -15749,6 +16034,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -15761,11 +16047,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					qradarReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					qradarReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverCompressionModelAttributeMap)
 				}
@@ -15845,6 +16130,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["ca_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsCaChoiceModelAttributeMap)
 							}
 
@@ -15924,12 +16210,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -15969,11 +16251,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("qradar_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -16012,7 +16306,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 												globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("qradar_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -16024,13 +16330,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("qradar_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -16060,6 +16374,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["mtls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 							}
 
@@ -16107,6 +16422,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -16154,6 +16470,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -16184,6 +16501,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					qradarReceiverAttributeMap["tls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					qradarReceiverAttributeMap["tls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceModelAttributeMap)
 				}
 
@@ -16257,11 +16575,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					s3ReceiverAttributeMap["aws_cred"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["aws_cred"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverAwsCredModelAttributeMap)
 				}
@@ -16327,6 +16644,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -16375,6 +16693,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -16423,6 +16742,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -16435,11 +16755,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					s3ReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchModelAttributeMap)
 				}
@@ -16513,6 +16832,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -16525,11 +16845,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					s3ReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverCompressionModelAttributeMap)
 				}
@@ -16596,6 +16915,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverFilenameOptionsFolderModelAttributeMap)
 					}
 
@@ -16608,11 +16928,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					s3ReceiverAttributeMap["filename_options"] = globalLogReceiverFilenameOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["filename_options"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverFilenameOptionsModelAttributeMap)
 				}
@@ -16691,6 +17010,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -16739,6 +17059,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -16787,6 +17108,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -16799,11 +17121,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					splunkReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					splunkReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchModelAttributeMap)
 				}
@@ -16869,6 +17190,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -16881,11 +17203,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					splunkReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					splunkReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverCompressionModelAttributeMap)
 				}
@@ -16936,12 +17257,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -16981,11 +17298,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("splunk_receiver").AtName("splunk_hec_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17024,7 +17353,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("splunk_hec_token").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -17036,13 +17377,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					splunkReceiverAttributeMap["splunk_hec_token"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					splunkReceiverAttributeMap["splunk_hec_token"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("splunk_hec_token")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							splunkReceiverAttributeMap["splunk_hec_token"] = savedPointerObject
+						} else {
+							splunkReceiverAttributeMap["splunk_hec_token"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredOneOfField --> TlsChoice
@@ -17120,6 +17469,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["ca_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsCaChoiceModelAttributeMap)
 							}
 
@@ -17199,12 +17549,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -17244,11 +17590,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("splunk_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17287,7 +17645,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 												globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -17299,13 +17669,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -17335,6 +17713,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["mtls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 							}
 
@@ -17382,6 +17761,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -17429,6 +17809,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -17459,6 +17840,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					splunkReceiverAttributeMap["tls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					splunkReceiverAttributeMap["tls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceModelAttributeMap)
 				}
 
@@ -17521,12 +17903,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -17566,11 +17944,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("sumo_logic_receiver").AtName("url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSumoLogicReceiverUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -17609,7 +17999,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("sumo_logic_receiver").AtName("url").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -17621,13 +18023,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 					sumoLogicReceiverAttributeMap["url"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					sumoLogicReceiverAttributeMap["url"] = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("sumo_logic_receiver").AtName("url")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							sumoLogicReceiverAttributeMap["url"] = savedPointerObject
+						} else {
+							sumoLogicReceiverAttributeMap["url"] = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlModelAttributeMap)
+						}
+					}
 				}
 
 				sumoLogicReceiverObj, sumoLogicReceiverObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSumoLogicReceiverModelAttributeMap, sumoLogicReceiverAttributeMap)
@@ -17660,6 +18070,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Create(ctx context.Context, request reso
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.ReceiverChoice = types.ObjectNull(GlobalLogReceiverReceiverModelAttributeMap)
 	}
 
@@ -17705,7 +18116,6 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
-	priorReceiverChoice := data.ReceiverChoice
 
 	httpResp, err := r.client.GetObject(ctx, ves_io_schema_global_log_receiver.ObjectType, data.Namespace.ValueString(), data.Name.ValueString())
 	if err != nil {
@@ -17764,20 +18174,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 	}
 
 	// resource SpecToModelRoot Meta StringField --> Description
-	{
-		apiValDescription := metaData.GetDescription()
-		if apiValDescription != "" {
-			data.Description = types.StringValue(apiValDescription)
-		} else {
-			var priorValDescription types.String
-			response.Diagnostics.Append(request.State.GetAttribute(ctx, path.Root("description"), &priorValDescription)...)
-			if !priorValDescription.IsNull() && !priorValDescription.IsUnknown() {
-				data.Description = priorValDescription
-			} else {
-				data.Description = types.StringValue(apiValDescription)
-			}
-		}
-	}
+	data.Description = types.StringValue(metaData.GetDescription())
 
 	// resource SpecToModelRoot Meta MapOfStringField --> Labels
 	// Labels/Annotations are Optional+Computed. The MapMergeModifier handles plan-level
@@ -18131,11 +18528,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					awsCloudWatchReceiverAttributeMap["aws_cred"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsCloudWatchReceiverAttributeMap["aws_cred"] = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverAwsCredModelAttributeMap)
 				}
@@ -18201,6 +18597,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -18249,6 +18646,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -18297,6 +18695,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -18309,11 +18708,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					awsCloudWatchReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsCloudWatchReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchModelAttributeMap)
 				}
@@ -18395,11 +18793,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					awsCloudWatchReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsCloudWatchReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverCompressionModelAttributeMap)
 				}
@@ -18479,12 +18876,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -18524,11 +18917,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("azure_event_hubs_receiver").AtName("connection_string").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -18568,13 +18973,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
 						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-						// secret_info_choice object from prior Terraform state so that the model reflects what the
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 						// user originally configured and Terraform does not detect a false drift.
 						{
 							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("azure_event_hubs_receiver").AtName("connection_string").AtName("secret_info_choice")
 							var savedSecretInfoChoice types.Object
 							stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 							} else {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringSecretInfoOneofModelAttributeMap)
@@ -18591,13 +18996,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					azureEventHubsReceiverAttributeMap["connection_string"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					azureEventHubsReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("azure_event_hubs_receiver").AtName("connection_string")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							azureEventHubsReceiverAttributeMap["connection_string"] = savedPointerObject
+						} else {
+							azureEventHubsReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredStringField --> Instance
@@ -18690,6 +19103,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -18738,6 +19152,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -18786,6 +19201,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -18798,11 +19214,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					azureReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					azureReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchModelAttributeMap)
 				}
@@ -18884,11 +19299,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					azureReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					azureReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverCompressionModelAttributeMap)
 				}
@@ -18931,12 +19345,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -18976,11 +19386,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("azure_receiver").AtName("connection_string").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverAzureReceiverConnectionStringSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -19020,13 +19442,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
 						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-						// secret_info_choice object from prior Terraform state so that the model reflects what the
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 						// user originally configured and Terraform does not detect a false drift.
 						{
 							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("azure_receiver").AtName("connection_string").AtName("secret_info_choice")
 							var savedSecretInfoChoice types.Object
 							stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 							} else {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringSecretInfoOneofModelAttributeMap)
@@ -19043,13 +19465,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					azureReceiverAttributeMap["connection_string"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					azureReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("azure_receiver").AtName("connection_string")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							azureReceiverAttributeMap["connection_string"] = savedPointerObject
+						} else {
+							azureReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredStringField --> ContainerName
@@ -19122,6 +19552,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverFilenameOptionsFolderModelAttributeMap)
 					}
 
@@ -19134,11 +19565,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					azureReceiverAttributeMap["filename_options"] = globalLogReceiverFilenameOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					azureReceiverAttributeMap["filename_options"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverFilenameOptionsModelAttributeMap)
 				}
@@ -19217,6 +19647,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -19265,6 +19696,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -19313,6 +19745,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -19325,11 +19758,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					datadogReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					datadogReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchModelAttributeMap)
 				}
@@ -19411,11 +19843,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					datadogReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					datadogReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverCompressionModelAttributeMap)
 				}
@@ -19458,12 +19889,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -19503,11 +19930,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("datadog_receiver").AtName("datadog_api_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -19547,13 +19986,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
 						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-						// secret_info_choice object from prior Terraform state so that the model reflects what the
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 						// user originally configured and Terraform does not detect a false drift.
 						{
 							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("datadog_api_key").AtName("secret_info_choice")
 							var savedSecretInfoChoice types.Object
 							stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 							} else {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeySecretInfoOneofModelAttributeMap)
@@ -19570,13 +20009,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					datadogReceiverAttributeMap["datadog_api_key"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					datadogReceiverAttributeMap["datadog_api_key"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeyModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("datadog_api_key")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							datadogReceiverAttributeMap["datadog_api_key"] = savedPointerObject
+						} else {
+							datadogReceiverAttributeMap["datadog_api_key"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeyModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredOneOfField --> EndpointChoice
@@ -19626,6 +20073,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					datadogReceiverAttributeMap["endpoint_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					datadogReceiverAttributeMap["endpoint_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverEndpointChoiceModelAttributeMap)
 				}
 
@@ -19786,12 +20234,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -19831,11 +20275,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("datadog_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -19875,13 +20331,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
 												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-												// secret_info_choice object from prior Terraform state so that the model reflects what the
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 												// user originally configured and Terraform does not detect a false drift.
 												{
 													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
 													var savedSecretInfoChoice types.Object
 													stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 													} else {
 														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
@@ -19898,13 +20354,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -19984,6 +20448,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -20031,6 +20496,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -20141,6 +20607,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -20189,6 +20656,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -20237,6 +20705,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -20249,11 +20718,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					gcpBucketReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchModelAttributeMap)
 				}
@@ -20343,11 +20811,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					gcpBucketReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverCompressionModelAttributeMap)
 				}
@@ -20414,6 +20881,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverFilenameOptionsFolderModelAttributeMap)
 					}
 
@@ -20426,11 +20894,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					gcpBucketReceiverAttributeMap["filename_options"] = globalLogReceiverFilenameOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["filename_options"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverFilenameOptionsModelAttributeMap)
 				}
@@ -20476,11 +20943,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					gcpBucketReceiverAttributeMap["gcp_cred"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["gcp_cred"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverGcpCredModelAttributeMap)
 				}
@@ -20565,12 +21031,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -20610,11 +21072,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_basic").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -20654,13 +21128,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
 									// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-									// secret_info_choice object from prior Terraform state so that the model reflects what the
+									// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 									// user originally configured and Terraform does not detect a false drift.
 									{
 										savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_basic").AtName("password").AtName("secret_info_choice")
 										var savedSecretInfoChoice types.Object
 										stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 											globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 										} else {
 											globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordSecretInfoOneofModelAttributeMap)
@@ -20677,13 +21151,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								authBasicAttributeMap["password"] = globalLogReceiverSecretTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
-								// The target is a types.Object, so we use types.ObjectNull.
-								authBasicAttributeMap["password"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordModelAttributeMap)
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
+								// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+								{
+									savedPointerObjectPath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_basic").AtName("password")
+									var savedPointerObject types.Object
+									stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+									if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+										authBasicAttributeMap["password"] = savedPointerObject
+									} else {
+										authBasicAttributeMap["password"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordModelAttributeMap)
+									}
+								}
 							}
 
 							// resource specToModelNested StringField --> UserName
@@ -20758,12 +21240,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -20803,11 +21281,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_token").AtName("token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -20847,13 +21337,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
 									// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-									// secret_info_choice object from prior Terraform state so that the model reflects what the
+									// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 									// user originally configured and Terraform does not detect a false drift.
 									{
 										savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_token").AtName("token").AtName("secret_info_choice")
 										var savedSecretInfoChoice types.Object
 										stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 											globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 										} else {
 											globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenSecretInfoOneofModelAttributeMap)
@@ -20870,13 +21360,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								authTokenAttributeMap["token"] = globalLogReceiverSecretTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
-								// The target is a types.Object, so we use types.ObjectNull.
-								authTokenAttributeMap["token"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenModelAttributeMap)
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
+								// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+								{
+									savedPointerObjectPath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_token").AtName("token")
+									var savedPointerObject types.Object
+									stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+									if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+										authTokenAttributeMap["token"] = savedPointerObject
+									} else {
+										authTokenAttributeMap["token"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenModelAttributeMap)
+									}
+								}
 							}
 
 							authTokenObj, authTokenObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenModelAttributeMap, authTokenAttributeMap)
@@ -20966,6 +21464,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -21014,6 +21513,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -21062,6 +21562,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -21074,11 +21575,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					httpReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchModelAttributeMap)
 				}
@@ -21160,11 +21660,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					httpReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverCompressionModelAttributeMap)
 				}
@@ -21326,12 +21825,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -21371,11 +21866,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("http_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -21415,13 +21922,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
 												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-												// secret_info_choice object from prior Terraform state so that the model reflects what the
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 												// user originally configured and Terraform does not detect a false drift.
 												{
 													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("http_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
 													var savedSecretInfoChoice types.Object
 													stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 													} else {
 														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
@@ -21438,13 +21945,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("http_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -21524,6 +22039,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -21571,6 +22087,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -21689,6 +22206,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -21737,6 +22255,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -21785,6 +22304,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -21797,11 +22317,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					kafkaReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					kafkaReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchModelAttributeMap)
 				}
@@ -21897,11 +22416,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					kafkaReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					kafkaReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverCompressionModelAttributeMap)
 				}
@@ -22071,12 +22589,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -22116,11 +22630,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("kafka_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -22160,13 +22686,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
 												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-												// secret_info_choice object from prior Terraform state so that the model reflects what the
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 												// user originally configured and Terraform does not detect a false drift.
 												{
 													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("kafka_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
 													var savedSecretInfoChoice types.Object
 													stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 													} else {
 														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
@@ -22183,13 +22709,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("kafka_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -22269,6 +22803,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -22316,6 +22851,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -22411,12 +22947,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -22456,11 +22988,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("new_relic_receiver").AtName("api_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverNewRelicReceiverApiKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -22500,13 +23044,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
 						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-						// secret_info_choice object from prior Terraform state so that the model reflects what the
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 						// user originally configured and Terraform does not detect a false drift.
 						{
 							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("new_relic_receiver").AtName("api_key").AtName("secret_info_choice")
 							var savedSecretInfoChoice types.Object
 							stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 							} else {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeySecretInfoOneofModelAttributeMap)
@@ -22523,13 +23067,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					newRelicReceiverAttributeMap["api_key"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					newRelicReceiverAttributeMap["api_key"] = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeyModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("new_relic_receiver").AtName("api_key")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							newRelicReceiverAttributeMap["api_key"] = savedPointerObject
+						} else {
+							newRelicReceiverAttributeMap["api_key"] = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeyModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested OneOfField --> EndpointChoice
@@ -22656,6 +23208,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -22704,6 +23257,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -22752,6 +23306,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -22764,11 +23319,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					qradarReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					qradarReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchModelAttributeMap)
 				}
@@ -22850,11 +23404,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					qradarReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					qradarReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverCompressionModelAttributeMap)
 				}
@@ -23016,12 +23569,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -23061,11 +23610,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("qradar_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -23105,13 +23666,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
 												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-												// secret_info_choice object from prior Terraform state so that the model reflects what the
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 												// user originally configured and Terraform does not detect a false drift.
 												{
 													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("qradar_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
 													var savedSecretInfoChoice types.Object
 													stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 													} else {
 														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
@@ -23128,13 +23689,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("qradar_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -23214,6 +23783,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -23261,6 +23831,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -23367,11 +23938,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					s3ReceiverAttributeMap["aws_cred"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["aws_cred"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverAwsCredModelAttributeMap)
 				}
@@ -23437,6 +24007,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -23485,6 +24056,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -23533,6 +24105,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -23545,11 +24118,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					s3ReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchModelAttributeMap)
 				}
@@ -23639,11 +24211,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					s3ReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverCompressionModelAttributeMap)
 				}
@@ -23710,6 +24281,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverFilenameOptionsFolderModelAttributeMap)
 					}
 
@@ -23722,11 +24294,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					s3ReceiverAttributeMap["filename_options"] = globalLogReceiverFilenameOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["filename_options"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverFilenameOptionsModelAttributeMap)
 				}
@@ -23805,6 +24376,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -23853,6 +24425,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -23901,6 +24474,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -23913,11 +24487,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					splunkReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					splunkReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchModelAttributeMap)
 				}
@@ -23999,11 +24572,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					splunkReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					splunkReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverCompressionModelAttributeMap)
 				}
@@ -24054,12 +24626,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -24099,11 +24667,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("splunk_receiver").AtName("splunk_hec_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -24143,13 +24723,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
 						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-						// secret_info_choice object from prior Terraform state so that the model reflects what the
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 						// user originally configured and Terraform does not detect a false drift.
 						{
 							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("splunk_hec_token").AtName("secret_info_choice")
 							var savedSecretInfoChoice types.Object
 							stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 							} else {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenSecretInfoOneofModelAttributeMap)
@@ -24166,13 +24746,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					splunkReceiverAttributeMap["splunk_hec_token"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					splunkReceiverAttributeMap["splunk_hec_token"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("splunk_hec_token")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							splunkReceiverAttributeMap["splunk_hec_token"] = savedPointerObject
+						} else {
+							splunkReceiverAttributeMap["splunk_hec_token"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredOneOfField --> TlsChoice
@@ -24332,12 +24920,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -24377,11 +24961,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("splunk_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -24421,13 +25017,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
 												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-												// secret_info_choice object from prior Terraform state so that the model reflects what the
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 												// user originally configured and Terraform does not detect a false drift.
 												{
 													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
 													var savedSecretInfoChoice types.Object
 													stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 													} else {
 														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
@@ -24444,13 +25040,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -24530,6 +25134,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -24577,6 +25182,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -24672,12 +25278,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -24717,11 +25319,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.State.GetAttribute(ctx, path.Root("receiver_choice").AtName("sumo_logic_receiver").AtName("url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSumoLogicReceiverUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -24761,13 +25375,13 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
 						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
-						// secret_info_choice object from prior Terraform state so that the model reflects what the
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
 						// user originally configured and Terraform does not detect a false drift.
 						{
 							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("sumo_logic_receiver").AtName("url").AtName("secret_info_choice")
 							var savedSecretInfoChoice types.Object
 							stateHealDiags := request.State.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
-							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !savedSecretInfoChoice.IsUnknown() {
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
 							} else {
 								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlSecretInfoOneofModelAttributeMap)
@@ -24784,13 +25398,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 					sumoLogicReceiverAttributeMap["url"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					sumoLogicReceiverAttributeMap["url"] = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("sumo_logic_receiver").AtName("url")
+						var savedPointerObject types.Object
+						stateHealDiags := request.State.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							sumoLogicReceiverAttributeMap["url"] = savedPointerObject
+						} else {
+							sumoLogicReceiverAttributeMap["url"] = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlModelAttributeMap)
+						}
+					}
 				}
 
 				sumoLogicReceiverObj, sumoLogicReceiverObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSumoLogicReceiverModelAttributeMap, sumoLogicReceiverAttributeMap)
@@ -24823,13 +25445,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Read(ctx context.Context, request resour
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
-		data.ReceiverChoice = types.ObjectNull(GlobalLogReceiverReceiverModelAttributeMap)
-	}
 
-	// Restore prior state for ReceiverChoice. The API redacts sensitive fields
-	// in GET responses. Preserve prior state to keep state consistent.
-	if !priorReceiverChoice.IsNull() && !priorReceiverChoice.IsUnknown() {
-		data.ReceiverChoice = priorReceiverChoice
+		data.ReceiverChoice = types.ObjectNull(GlobalLogReceiverReceiverModelAttributeMap)
 	}
 
 	if response.Diagnostics.HasError() {
@@ -24856,7 +25473,6 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 	if response.Diagnostics.HasError() {
 		return
 	}
-	planReceiverChoice := data.ReceiverChoice
 	// For Optional+Computed map meta-attributes (labels, annotations), the MapMergeModifier
 	// sets the plan value to the prior state to satisfy Terraform Core's constraint
 	// (plan must equal config or prior state). We save the plan values so we can restore
@@ -28563,7 +29179,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 	// Strip backend-injected label keys that must not be sent in Create/Update requests.
 	// These keys are stored in state (for drift-free plans) but must be omitted from the
 	// API payload because the backend rejects them (e.g. "ves.io/config-propagation-destination").
-	for _, _omitKey := range []string{"ves.io/config-propagation-destination", "ves.io/app_type", "ves.io/api-scope", "ves.io/provider"} {
+	for _, _omitKey := range []string{"ves.io/config-propagation-destination"} {
 		delete(meta.Labels, _omitKey)
 	}
 
@@ -28626,8 +29242,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 		annotationsApiMap := metaData.GetAnnotations()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Annotations already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Annotations.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Annotations) {
 			if len(annotationsApiMap) > 0 {
 				annotationsMap, annotationsDiags := utils.StringMapToTerraformMap(metaData.GetAnnotations())
 				response.Diagnostics.Append(annotationsDiags...)
@@ -28675,8 +29291,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 		labelsApiMap := metaData.GetLabels()
 		// CREATE / UPDATE: store the plan value as-is so the apply result matches the plan.
 		// data.Labels already holds the correct plan value except when
-		// it is Unknown (config=null on first create) — in that case use the API response.
-		if data.Labels.IsUnknown() {
+		// it contains Unknown (e.g. config=null on first create or unknown map entry) — in that case use the API response.
+		if utils.ValueContainsUnknown(data.Labels) {
 			if len(labelsApiMap) > 0 {
 				labelsMap, labelsDiags := utils.StringMapToTerraformMap(metaData.GetLabels())
 				response.Diagnostics.Append(labelsDiags...)
@@ -28784,6 +29400,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 		}
 	} else {
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
+
 		data.FilterChoice = types.ObjectNull(GlobalLogReceiverFilterChoiceModelAttributeMap)
 	}
 
@@ -28872,6 +29489,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					requestLogsAttributeMap["sampling_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					requestLogsAttributeMap["sampling_choice"] = types.ObjectNull(GlobalLogReceiverLogTypeRequestLogsSamplingChoiceModelAttributeMap)
 				}
 
@@ -28914,6 +29532,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.LogTypeChoice = types.ObjectNull(GlobalLogReceiverLogTypeModelAttributeMap)
 	}
 
@@ -28981,11 +29600,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					awsCloudWatchReceiverAttributeMap["aws_cred"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsCloudWatchReceiverAttributeMap["aws_cred"] = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverAwsCredModelAttributeMap)
 				}
@@ -29051,6 +29669,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -29099,6 +29718,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -29147,6 +29767,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -29159,11 +29780,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					awsCloudWatchReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsCloudWatchReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverBatchModelAttributeMap)
 				}
@@ -29229,6 +29849,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -29241,11 +29862,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					awsCloudWatchReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					awsCloudWatchReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverAwsCloudWatchReceiverCompressionModelAttributeMap)
 				}
@@ -29325,12 +29945,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -29370,11 +29986,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("azure_event_hubs_receiver").AtName("connection_string").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -29413,7 +30041,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("azure_event_hubs_receiver").AtName("connection_string").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -29425,13 +30065,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					azureEventHubsReceiverAttributeMap["connection_string"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					azureEventHubsReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("azure_event_hubs_receiver").AtName("connection_string")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							azureEventHubsReceiverAttributeMap["connection_string"] = savedPointerObject
+						} else {
+							azureEventHubsReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureEventHubsReceiverConnectionStringModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredStringField --> Instance
@@ -29524,6 +30172,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -29572,6 +30221,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -29620,6 +30270,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -29632,11 +30283,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					azureReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					azureReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverBatchModelAttributeMap)
 				}
@@ -29702,6 +30352,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -29714,11 +30365,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					azureReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					azureReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverCompressionModelAttributeMap)
 				}
@@ -29761,12 +30411,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -29806,11 +30452,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("azure_receiver").AtName("connection_string").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverAzureReceiverConnectionStringSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -29849,7 +30507,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("azure_receiver").AtName("connection_string").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -29861,13 +30531,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					azureReceiverAttributeMap["connection_string"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					azureReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("azure_receiver").AtName("connection_string")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							azureReceiverAttributeMap["connection_string"] = savedPointerObject
+						} else {
+							azureReceiverAttributeMap["connection_string"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverConnectionStringModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredStringField --> ContainerName
@@ -29940,6 +30618,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverFilenameOptionsFolderModelAttributeMap)
 					}
 
@@ -29952,11 +30631,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					azureReceiverAttributeMap["filename_options"] = globalLogReceiverFilenameOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					azureReceiverAttributeMap["filename_options"] = types.ObjectNull(GlobalLogReceiverReceiverAzureReceiverFilenameOptionsModelAttributeMap)
 				}
@@ -30035,6 +30713,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -30083,6 +30762,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -30131,6 +30811,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -30143,11 +30824,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					datadogReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					datadogReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverBatchModelAttributeMap)
 				}
@@ -30213,6 +30893,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -30225,11 +30906,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					datadogReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					datadogReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverCompressionModelAttributeMap)
 				}
@@ -30272,12 +30952,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -30317,11 +30993,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("datadog_receiver").AtName("datadog_api_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -30360,7 +31048,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeySecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("datadog_api_key").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeySecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -30372,13 +31072,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					datadogReceiverAttributeMap["datadog_api_key"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					datadogReceiverAttributeMap["datadog_api_key"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeyModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("datadog_api_key")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							datadogReceiverAttributeMap["datadog_api_key"] = savedPointerObject
+						} else {
+							datadogReceiverAttributeMap["datadog_api_key"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverDatadogApiKeyModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredOneOfField --> EndpointChoice
@@ -30428,6 +31136,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					datadogReceiverAttributeMap["endpoint_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					datadogReceiverAttributeMap["endpoint_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverEndpointChoiceModelAttributeMap)
 				}
 
@@ -30506,6 +31215,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["ca_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsCaChoiceModelAttributeMap)
 							}
 
@@ -30585,12 +31295,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -30630,11 +31336,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("datadog_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -30673,7 +31391,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 												globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -30685,13 +31415,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("datadog_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -30721,6 +31459,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["mtls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 							}
 
@@ -30768,6 +31507,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -30815,6 +31555,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -30845,6 +31586,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					datadogReceiverAttributeMap["tls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					datadogReceiverAttributeMap["tls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverDatadogReceiverTlsChoiceModelAttributeMap)
 				}
 
@@ -30922,6 +31664,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -30970,6 +31713,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -31018,6 +31762,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -31030,11 +31775,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					gcpBucketReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverBatchModelAttributeMap)
 				}
@@ -31108,6 +31852,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -31120,11 +31865,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					gcpBucketReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverCompressionModelAttributeMap)
 				}
@@ -31191,6 +31935,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverFilenameOptionsFolderModelAttributeMap)
 					}
 
@@ -31203,11 +31948,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					gcpBucketReceiverAttributeMap["filename_options"] = globalLogReceiverFilenameOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["filename_options"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverFilenameOptionsModelAttributeMap)
 				}
@@ -31253,11 +31997,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					gcpBucketReceiverAttributeMap["gcp_cred"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					gcpBucketReceiverAttributeMap["gcp_cred"] = types.ObjectNull(GlobalLogReceiverReceiverGcpBucketReceiverGcpCredModelAttributeMap)
 				}
@@ -31342,12 +32085,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -31387,11 +32126,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_basic").AtName("password").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -31430,7 +32181,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 									globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
-									globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordSecretInfoOneofModelAttributeMap)
+									// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+									// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+									// user originally configured and Terraform does not detect a false drift.
+									{
+										savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_basic").AtName("password").AtName("secret_info_choice")
+										var savedSecretInfoChoice types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+											globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+										} else {
+											globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordSecretInfoOneofModelAttributeMap)
+										}
+									}
 								}
 
 								// This field needs to be converted to a types.ObjectValue before assignment.
@@ -31442,13 +32205,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								authBasicAttributeMap["password"] = globalLogReceiverSecretTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
-								// The target is a types.Object, so we use types.ObjectNull.
-								authBasicAttributeMap["password"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordModelAttributeMap)
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
+								// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+								{
+									savedPointerObjectPath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_basic").AtName("password")
+									var savedPointerObject types.Object
+									stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+									if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+										authBasicAttributeMap["password"] = savedPointerObject
+									} else {
+										authBasicAttributeMap["password"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthBasicPasswordModelAttributeMap)
+									}
+								}
 							}
 
 							// resource specToModelNested StringField --> UserName
@@ -31523,12 +32294,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 											}
 
 											// resource specToModelNested RequiredStringField --> Location
-											if blindfoldSecretInfoElement.GetLocation() != "" {
-												blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-											} else {
-												// Empty string, set to null
-												blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-											}
+											// Write-only attribute must remain null in Terraform state.
+											blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 											// resource specToModelNested StringField --> StoreProvider
 											if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -31568,11 +32335,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 											}
 
 											// resource specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
+											// State Healing: preserve prior value when API returns empty or redacted for this field.
+											{
+												apiValUrl := clearSecretInfoElement.GetUrl()
+												isRedactedUrl := false
+												isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+												if apiValUrl != "" && !isRedactedUrl {
+													clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+												} else {
+													var priorValUrl types.String
+													priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_token").AtName("token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+													if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+														clearSecretInfoAttributeMap["url"] = priorValUrl
+													} else {
+														clearSecretInfoAttributeMap["url"] = types.StringNull()
+													}
+												}
 											}
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -31611,7 +32390,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 									globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 								} else {
 									// The OneOf field is nil in the source spec, so set the Terraform object to null.
-									globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenSecretInfoOneofModelAttributeMap)
+									// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+									// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+									// user originally configured and Terraform does not detect a false drift.
+									{
+										savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_token").AtName("token").AtName("secret_info_choice")
+										var savedSecretInfoChoice types.Object
+										stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+										if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+											globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+										} else {
+											globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenSecretInfoOneofModelAttributeMap)
+										}
+									}
 								}
 
 								// This field needs to be converted to a types.ObjectValue before assignment.
@@ -31623,13 +32414,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								authTokenAttributeMap["token"] = globalLogReceiverSecretTypeModelObj
 
 							} else {
-								// The source field is nil (e.g. redacted by the API).
-								// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-								// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-								// because the API may always return a non-nil struct (with REDACTED values) for this field,
-								// making this else-branch unreachable. The child OneOf handles the actual healing.
-								// The target is a types.Object, so we use types.ObjectNull.
-								authTokenAttributeMap["token"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenModelAttributeMap)
+								// The source field is nil (e.g. omitted or stripped by the API).
+								// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+								// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+								// to heal inside specToModelNested.
+								// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+								{
+									savedPointerObjectPath := path.Root("receiver_choice").AtName("http_receiver").AtName("auth_choice").AtName("auth_token").AtName("token")
+									var savedPointerObject types.Object
+									stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+									if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+										authTokenAttributeMap["token"] = savedPointerObject
+									} else {
+										authTokenAttributeMap["token"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenTokenModelAttributeMap)
+									}
+								}
 							}
 
 							authTokenObj, authTokenObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverAuthChoiceAuthTokenModelAttributeMap, authTokenAttributeMap)
@@ -31659,6 +32458,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					httpReceiverAttributeMap["auth_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					httpReceiverAttributeMap["auth_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverAuthChoiceModelAttributeMap)
 				}
 
@@ -31715,6 +32515,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -31763,6 +32564,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -31811,6 +32613,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -31823,11 +32626,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					httpReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverBatchModelAttributeMap)
 				}
@@ -31893,6 +32695,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -31905,11 +32708,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					httpReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					httpReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverCompressionModelAttributeMap)
 				}
@@ -31989,6 +32791,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["ca_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsCaChoiceModelAttributeMap)
 							}
 
@@ -32068,12 +32871,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -32113,11 +32912,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("http_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -32156,7 +32967,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 												globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("http_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -32168,13 +32991,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("http_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -32204,6 +33035,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["mtls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 							}
 
@@ -32251,6 +33083,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -32298,6 +33131,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -32328,6 +33162,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					httpReceiverAttributeMap["tls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					httpReceiverAttributeMap["tls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverHttpReceiverTlsChoiceModelAttributeMap)
 				}
 
@@ -32413,6 +33248,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -32461,6 +33297,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -32509,6 +33346,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -32521,11 +33359,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					kafkaReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					kafkaReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverBatchModelAttributeMap)
 				}
@@ -32605,6 +33442,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -32617,11 +33455,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					kafkaReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					kafkaReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverCompressionModelAttributeMap)
 				}
@@ -32709,6 +33546,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["ca_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsCaChoiceModelAttributeMap)
 							}
 
@@ -32788,12 +33626,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -32833,11 +33667,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("kafka_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -32876,7 +33722,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 												globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("kafka_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -32888,13 +33746,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("kafka_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -32924,6 +33790,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["mtls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 							}
 
@@ -32971,6 +33838,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -33018,6 +33886,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -33048,6 +33917,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					kafkaReceiverAttributeMap["tls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					kafkaReceiverAttributeMap["tls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverKafkaReceiverTlsChoiceModelAttributeMap)
 				}
 
@@ -33110,12 +33980,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -33155,11 +34021,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("new_relic_receiver").AtName("api_key").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverNewRelicReceiverApiKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -33198,7 +34076,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeySecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("new_relic_receiver").AtName("api_key").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeySecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -33210,13 +34100,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					newRelicReceiverAttributeMap["api_key"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					newRelicReceiverAttributeMap["api_key"] = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeyModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("new_relic_receiver").AtName("api_key")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							newRelicReceiverAttributeMap["api_key"] = savedPointerObject
+						} else {
+							newRelicReceiverAttributeMap["api_key"] = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverApiKeyModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested OneOfField --> EndpointChoice
@@ -33263,6 +34161,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					newRelicReceiverAttributeMap["endpoint_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					newRelicReceiverAttributeMap["endpoint_choice"] = types.ObjectNull(GlobalLogReceiverReceiverNewRelicReceiverEndpointChoiceModelAttributeMap)
 				}
 
@@ -33340,6 +34239,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -33388,6 +34288,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -33436,6 +34337,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -33448,11 +34350,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					qradarReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					qradarReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverBatchModelAttributeMap)
 				}
@@ -33518,6 +34419,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -33530,11 +34432,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					qradarReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					qradarReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverCompressionModelAttributeMap)
 				}
@@ -33614,6 +34515,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["ca_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsCaChoiceModelAttributeMap)
 							}
 
@@ -33693,12 +34595,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -33738,11 +34636,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("qradar_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -33781,7 +34691,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 												globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("qradar_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -33793,13 +34715,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("qradar_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -33829,6 +34759,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["mtls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 							}
 
@@ -33876,6 +34807,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -33923,6 +34855,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -33953,6 +34886,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					qradarReceiverAttributeMap["tls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					qradarReceiverAttributeMap["tls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverQradarReceiverTlsChoiceModelAttributeMap)
 				}
 
@@ -34026,11 +34960,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					s3ReceiverAttributeMap["aws_cred"] = objectRefTypeModelModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["aws_cred"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverAwsCredModelAttributeMap)
 				}
@@ -34096,6 +35029,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -34144,6 +35078,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -34192,6 +35127,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -34204,11 +35140,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					s3ReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverBatchModelAttributeMap)
 				}
@@ -34282,6 +35217,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -34294,11 +35230,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					s3ReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverCompressionModelAttributeMap)
 				}
@@ -34365,6 +35300,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverFilenameOptionsTypeModel.FolderChoice = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverFilenameOptionsFolderModelAttributeMap)
 					}
 
@@ -34377,11 +35313,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					s3ReceiverAttributeMap["filename_options"] = globalLogReceiverFilenameOptionsTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					s3ReceiverAttributeMap["filename_options"] = types.ObjectNull(GlobalLogReceiverReceiverS3ReceiverFilenameOptionsModelAttributeMap)
 				}
@@ -34460,6 +35395,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchBytesChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchBatchBytesModelAttributeMap)
 					}
 
@@ -34508,6 +35444,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchEventsChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchBatchEventsModelAttributeMap)
 					}
 
@@ -34556,6 +35493,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverBatchOptionTypeModel.BatchTimeoutChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchBatchTimeoutModelAttributeMap)
 					}
 
@@ -34568,11 +35506,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					splunkReceiverAttributeMap["batch"] = globalLogReceiverBatchOptionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					splunkReceiverAttributeMap["batch"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverBatchModelAttributeMap)
 				}
@@ -34638,6 +35575,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverCompressionTypeModel.CompressionChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 						globalLogReceiverCompressionTypeModel.CompressionChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverCompressionCompressionChoiceModelAttributeMap)
 					}
 
@@ -34650,11 +35588,10 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					splunkReceiverAttributeMap["compression"] = globalLogReceiverCompressionTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-					// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-					// because the API may always return a non-nil struct (with REDACTED values) for this field,
-					// making this else-branch unreachable. The child OneOf handles the actual healing.
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
 					// The target is a types.Object, so we use types.ObjectNull.
 					splunkReceiverAttributeMap["compression"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverCompressionModelAttributeMap)
 				}
@@ -34705,12 +35642,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -34750,11 +35683,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("splunk_receiver").AtName("splunk_hec_token").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -34793,7 +35738,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("splunk_hec_token").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -34805,13 +35762,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					splunkReceiverAttributeMap["splunk_hec_token"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					splunkReceiverAttributeMap["splunk_hec_token"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("splunk_hec_token")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							splunkReceiverAttributeMap["splunk_hec_token"] = savedPointerObject
+						} else {
+							splunkReceiverAttributeMap["splunk_hec_token"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverSplunkHecTokenModelAttributeMap)
+						}
+					}
 				}
 
 				// resource specToModelNested RequiredOneOfField --> TlsChoice
@@ -34889,6 +35854,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["ca_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["ca_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsCaChoiceModelAttributeMap)
 							}
 
@@ -34968,12 +35934,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Location
-														if blindfoldSecretInfoElement.GetLocation() != "" {
-															blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-														} else {
-															// Empty string, set to null
-															blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-														}
+														// Write-only attribute must remain null in Terraform state.
+														blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 														// resource specToModelNested StringField --> StoreProvider
 														if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -35013,11 +35975,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 														}
 
 														// resource specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
+														// State Healing: preserve prior value when API returns empty or redacted for this field.
+														{
+															apiValUrl := clearSecretInfoElement.GetUrl()
+															isRedactedUrl := false
+															isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+															if apiValUrl != "" && !isRedactedUrl {
+																clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+															} else {
+																var priorValUrl types.String
+																priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("splunk_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+																if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+																	clearSecretInfoAttributeMap["url"] = priorValUrl
+																} else {
+																	clearSecretInfoAttributeMap["url"] = types.StringNull()
+																}
+															}
 														}
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -35056,7 +36030,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 												globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 											} else {
 												// The OneOf field is nil in the source spec, so set the Terraform object to null.
-												globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+												// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+												// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+												// user originally configured and Terraform does not detect a false drift.
+												{
+													savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url").AtName("secret_info_choice")
+													var savedSecretInfoChoice types.Object
+													stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+													if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+													} else {
+														globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlSecretInfoOneofModelAttributeMap)
+													}
+												}
 											}
 
 											// This field needs to be converted to a types.ObjectValue before assignment.
@@ -35068,13 +36054,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 											mtlsEnableAttributeMap["key_url"] = globalLogReceiverSecretTypeModelObj
 
 										} else {
-											// The source field is nil (e.g. redacted by the API).
-											// Note: When NeedsStateHealing is true for a PointerField, the healing is already handled
-											// by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted here
-											// because the API may always return a non-nil struct (with REDACTED values) for this field,
-											// making this else-branch unreachable. The child OneOf handles the actual healing.
-											// The target is a types.Object, so we use types.ObjectNull.
-											mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+											// The source field is nil (e.g. omitted or stripped by the API).
+											// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+											// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+											// to heal inside specToModelNested.
+											// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+											{
+												savedPointerObjectPath := path.Root("receiver_choice").AtName("splunk_receiver").AtName("tls_choice").AtName("use_tls").AtName("mtls_choice").AtName("mtls_enable").AtName("key_url")
+												var savedPointerObject types.Object
+												stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+												if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+													mtlsEnableAttributeMap["key_url"] = savedPointerObject
+												} else {
+													mtlsEnableAttributeMap["key_url"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableKeyUrlModelAttributeMap)
+												}
+											}
 										}
 
 										mtlsEnableObj, mtlsEnableObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceMtlsEnableModelAttributeMap, mtlsEnableAttributeMap)
@@ -35104,6 +36098,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["mtls_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["mtls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsMtlsChoiceModelAttributeMap)
 							}
 
@@ -35151,6 +36146,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["verify_certificate_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_certificate_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsVerifyCertificateModelAttributeMap)
 							}
 
@@ -35198,6 +36194,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								useTlsAttributeMap["verify_hostname_choice"] = finalObj
 							} else {
 								// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 								useTlsAttributeMap["verify_hostname_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceUseTlsVerifyHostnameModelAttributeMap)
 							}
 
@@ -35228,6 +36225,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					splunkReceiverAttributeMap["tls_choice"] = finalObj
 				} else {
 					// The OneOf field is nil in the source spec, so set the Terraform object to null.
+
 					splunkReceiverAttributeMap["tls_choice"] = types.ObjectNull(GlobalLogReceiverReceiverSplunkReceiverTlsChoiceModelAttributeMap)
 				}
 
@@ -35290,12 +36288,8 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Location
-								if blindfoldSecretInfoElement.GetLocation() != "" {
-									blindfoldSecretInfoAttributeMap["location"] = types.StringValue(blindfoldSecretInfoElement.GetLocation())
-								} else {
-									// Empty string, set to null
-									blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
-								}
+								// Write-only attribute must remain null in Terraform state.
+								blindfoldSecretInfoAttributeMap["location"] = types.StringNull()
 
 								// resource specToModelNested StringField --> StoreProvider
 								if blindfoldSecretInfoElement.GetStoreProvider() != "" {
@@ -35335,11 +36329,23 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 								}
 
 								// resource specToModelNested RequiredStringField --> Url
-								if clearSecretInfoElement.GetUrl() != "" {
-									clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-								} else {
-									// Empty string, set to null
-									clearSecretInfoAttributeMap["url"] = types.StringNull()
+								// State Healing: preserve prior value when API returns empty or redacted for this field.
+								{
+									apiValUrl := clearSecretInfoElement.GetUrl()
+									isRedactedUrl := false
+									isRedactedUrl = strings.EqualFold(apiValUrl, "Redacted") || strings.EqualFold(apiValUrl, "[redacted]") || (len(apiValUrl) >= 4 && strings.Trim(apiValUrl, "*") == "")
+
+									if apiValUrl != "" && !isRedactedUrl {
+										clearSecretInfoAttributeMap["url"] = types.StringValue(apiValUrl)
+									} else {
+										var priorValUrl types.String
+										priorDiagsUrl := request.Plan.GetAttribute(ctx, path.Root("receiver_choice").AtName("sumo_logic_receiver").AtName("url").AtName("secret_info_choice").AtName("clear_secret_info").AtName("url"), &priorValUrl)
+										if !priorDiagsUrl.HasError() && !priorValUrl.IsNull() && !utils.ValueContainsUnknown(priorValUrl) {
+											clearSecretInfoAttributeMap["url"] = priorValUrl
+										} else {
+											clearSecretInfoAttributeMap["url"] = types.StringNull()
+										}
+									}
 								}
 
 								clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSumoLogicReceiverUrlSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
@@ -35378,7 +36384,19 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 						globalLogReceiverSecretTypeModel.SecretInfoChoice = finalObj
 					} else {
 						// The OneOf field is nil in the source spec, so set the Terraform object to null.
-						globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlSecretInfoOneofModelAttributeMap)
+						// State Healing: The API redacted the OneOf secret field (returned nil). Restore the entire
+						// secret_info_choice object from prior Terraform state/plan so that the model reflects what the
+						// user originally configured and Terraform does not detect a false drift.
+						{
+							savedSecretInfoChoicePath := path.Root("receiver_choice").AtName("sumo_logic_receiver").AtName("url").AtName("secret_info_choice")
+							var savedSecretInfoChoice types.Object
+							stateHealDiags := request.Plan.GetAttribute(ctx, savedSecretInfoChoicePath, &savedSecretInfoChoice)
+							if !stateHealDiags.HasError() && !savedSecretInfoChoice.IsNull() && !utils.ValueContainsUnknown(savedSecretInfoChoice) {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = savedSecretInfoChoice
+							} else {
+								globalLogReceiverSecretTypeModel.SecretInfoChoice = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlSecretInfoOneofModelAttributeMap)
+							}
+						}
 					}
 
 					// This field needs to be converted to a types.ObjectValue before assignment.
@@ -35390,13 +36408,21 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 					sumoLogicReceiverAttributeMap["url"] = globalLogReceiverSecretTypeModelObj
 
 				} else {
-					// The source field is nil (e.g. redacted by the API).
-					// Note: When NeedsStateHealing is true for a RequiredPointerField, the healing is already
-					// handled by the child OneOfField (e.g. secret_info_choice). No stateHealingSetter is emitted
-					// here because the API may always return a non-nil struct (with REDACTED values) for this
-					// field, making this else-branch unreachable. The child OneOf handles the actual healing.
-					// The target is a types.Object, so we use types.ObjectNull.
-					sumoLogicReceiverAttributeMap["url"] = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlModelAttributeMap)
+					// The source field is nil (e.g. omitted or stripped by the API).
+					// When NeedsStateHealing is true, restore the nested pointer object from prior State/Plan
+					// via stateHealingPointerObjectSetter; non-nil responses with redacted children continue
+					// to heal inside specToModelNested.
+					// State Healing: Restore a redacted OneOf-pointer object from prior state/plan.
+					{
+						savedPointerObjectPath := path.Root("receiver_choice").AtName("sumo_logic_receiver").AtName("url")
+						var savedPointerObject types.Object
+						stateHealDiags := request.Plan.GetAttribute(ctx, savedPointerObjectPath, &savedPointerObject)
+						if !stateHealDiags.HasError() && !savedPointerObject.IsNull() && !utils.ValueContainsUnknown(savedPointerObject) {
+							sumoLogicReceiverAttributeMap["url"] = savedPointerObject
+						} else {
+							sumoLogicReceiverAttributeMap["url"] = types.ObjectNull(GlobalLogReceiverReceiverSumoLogicReceiverUrlModelAttributeMap)
+						}
+					}
 				}
 
 				sumoLogicReceiverObj, sumoLogicReceiverObjDiags := types.ObjectValue(GlobalLogReceiverReceiverSumoLogicReceiverModelAttributeMap, sumoLogicReceiverAttributeMap)
@@ -35429,6 +36455,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 		// The oneof field is nil in the source spec, so set the Terraform object to null.
 		// Apply State Healing if the API redacted this OneOf field (e.g. secret_info_choice):
 		// restore the prior Terraform state value so Terraform does not detect a false drift.
+
 		data.ReceiverChoice = types.ObjectNull(GlobalLogReceiverReceiverModelAttributeMap)
 	}
 
@@ -35457,9 +36484,6 @@ func (r *ResourceF5XCGlobalLogReceiver) Update(ctx context.Context, request reso
 		}
 		data.Labels = mergedMap
 	}
-	// Restore plan value for ReceiverChoice. The API redacts sensitive fields
-	// in GET responses. Restoring the plan value ensures apply result == plan.
-	data.ReceiverChoice = utils.ResolveUnknowns(planReceiverChoice, data.ReceiverChoice)
 
 	// Save updated data into Terraform state
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
@@ -35501,7 +36525,7 @@ func (r *ResourceF5XCGlobalLogReceiver) Delete(ctx context.Context, request reso
 	err = r.client.DeleteObject(ctx, ves_io_schema_global_log_receiver.ObjectType, data.Namespace.ValueString(), data.Name.ValueString(), opts...)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") {
+		if strings.Contains(err.Error(), "status code 404") || strings.Contains(err.Error(), "NotFound") || strings.Contains(err.Error(), "object not found") {
 			// Object already gone, Terraform take it easy
 			return
 		}

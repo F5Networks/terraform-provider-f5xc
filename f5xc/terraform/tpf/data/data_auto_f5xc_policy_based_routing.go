@@ -588,8 +588,8 @@ func (d *DataSourceF5XCPolicyBasedRouting) Metadata(ctx context.Context, request
 func (r *DataSourceF5XCPolicyBasedRouting) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Policy based routing is used to control how different classes of traffic is forwarded and QOS is<br>applied over WAN interfaces in SDWAN scenarios.",
-		Description:         "Policy based routing is used to control how different classes of traffic is forwarded and QOS is applied over WAN interfaces in SDWAN scenarios.",
+		MarkdownDescription: "Use this data source to get information about an existing policy_based_routing object.",
+		Description:         "Use this data source to get information about an existing policy_based_routing object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

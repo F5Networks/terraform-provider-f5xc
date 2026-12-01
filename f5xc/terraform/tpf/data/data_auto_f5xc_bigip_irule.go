@@ -58,8 +58,8 @@ func (d *DataSourceF5XCBigipIrule) Metadata(ctx context.Context, request datasou
 func (r *DataSourceF5XCBigipIrule) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "BIG-IP iRule Service manages iRule Library for customers",
-		Description:         "BIG-IP iRule Service manages iRule Library for customers",
+		MarkdownDescription: "Use this data source to get information about an existing bigip_irule object.",
+		Description:         "Use this data source to get information about an existing bigip_irule object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

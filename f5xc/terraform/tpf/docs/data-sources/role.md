@@ -14,12 +14,12 @@
 page_title: "f5xc_role Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  Defines the role the user has in a namespace. There are two kinds of roles:<br>* user defines roles - each tenant can define a set of their roles suiting their needs.<br>* built-in roles - volterra defined roles. Admins are free to use them but can't amend them nor can they remove them.
+  Use this data source to get information about an existing role object.
 ---
 
 # f5xc_role (Data Source)
 
-Defines the role the user has in a namespace. There are two kinds of roles:<br>* user defines roles - each tenant can define a set of their roles suiting their needs.<br>* built-in roles - volterra defined roles. Admins are free to use them but can't amend them nor can they remove them.
+Use this data source to get information about an existing role object.
 
 ## Example Usage
 

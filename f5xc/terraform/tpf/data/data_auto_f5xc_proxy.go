@@ -2696,8 +2696,8 @@ func (d *DataSourceF5XCProxy) Metadata(ctx context.Context, request datasource.M
 func (r *DataSourceF5XCProxy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Proxy view defines a required parameters that can be used in CRUD, to create and manage a Proxy.<br><br>View will create following child objects.<br><br>* virtual_host<br>* advertise_policy<br>* service_policy_set",
-		Description:         "Proxy view defines a required parameters that can be used in CRUD, to create and manage a Proxy. View will create following child objects. virtual_host advertise_policy service_policy_set",
+		MarkdownDescription: "Use this data source to get information about an existing proxy object.",
+		Description:         "Use this data source to get information about an existing proxy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{
@@ -6513,12 +6513,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -6746,12 +6742,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -7393,12 +7385,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -7626,12 +7614,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -8111,12 +8095,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -8344,12 +8324,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -8991,12 +8967,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -9224,12 +9196,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 																}
 
 																// data specToModelNested RequiredStringField --> Url
-																if clearSecretInfoElement.GetUrl() != "" {
-																	clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-																} else {
-																	// Empty string, set to null
-																	clearSecretInfoAttributeMap["url"] = types.StringNull()
-																}
+																// State Healing: preserve empty string — do not convert "" to null for this field.
+																clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 																clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 																response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -9795,12 +9763,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 														}
 
 														// data specToModelNested RequiredStringField --> Url
-														if clearSecretInfoElement.GetUrl() != "" {
-															clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-														} else {
-															// Empty string, set to null
-															clearSecretInfoAttributeMap["url"] = types.StringNull()
-														}
+														// State Healing: preserve empty string — do not convert "" to null for this field.
+														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 														clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceDynamicProxyProxyChoiceHttpsProxyTlsParamsTlsCertificatesPrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 														response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -10497,12 +10461,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -10730,12 +10690,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionRequestHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -11377,12 +11333,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseCookiesToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -11610,12 +11562,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 													}
 
 													// data specToModelNested RequiredStringField --> Url
-													if clearSecretInfoElement.GetUrl() != "" {
-														clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-													} else {
-														// Empty string, set to null
-														clearSecretInfoAttributeMap["url"] = types.StringNull()
-													}
+													// State Healing: preserve empty string — do not convert "" to null for this field.
+													clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 													clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyProxyChoiceHttpProxyMoreOptionResponseHeadersToAddValueChoiceSecretValueSecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 													response.Diagnostics.Append(clearSecretInfoObjDiags...)
@@ -12706,12 +12654,8 @@ func (d *DataSourceF5XCProxy) Read(ctx context.Context, request datasource.ReadR
 											}
 
 											// data specToModelNested RequiredStringField --> Url
-											if clearSecretInfoElement.GetUrl() != "" {
-												clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
-											} else {
-												// Empty string, set to null
-												clearSecretInfoAttributeMap["url"] = types.StringNull()
-											}
+											// State Healing: preserve empty string — do not convert "" to null for this field.
+											clearSecretInfoAttributeMap["url"] = types.StringValue(clearSecretInfoElement.GetUrl())
 
 											clearSecretInfoObj, clearSecretInfoObjDiags := types.ObjectValue(ProxyTlsInterceptionChoiceTlsInterceptSigningCertChoiceCustomCertificatePrivateKeySecretInfoOneofClearSecretInfoModelAttributeMap, clearSecretInfoAttributeMap)
 											response.Diagnostics.Append(clearSecretInfoObjDiags...)

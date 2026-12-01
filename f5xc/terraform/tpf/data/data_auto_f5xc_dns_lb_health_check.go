@@ -205,8 +205,8 @@ func (d *DataSourceF5XCDnsLbHealthCheck) Metadata(ctx context.Context, request d
 func (r *DataSourceF5XCDnsLbHealthCheck) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DNS Load Balancer Health Check object is used for configuring DNS Load Balancer Health Checks",
-		Description:         "DNS Load Balancer Health Check object is used for configuring DNS Load Balancer Health Checks",
+		MarkdownDescription: "Use this data source to get information about an existing dns_lb_health_check object.",
+		Description:         "Use this data source to get information about an existing dns_lb_health_check object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

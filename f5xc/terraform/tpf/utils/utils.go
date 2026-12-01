@@ -131,6 +131,35 @@ func defaultTransientCreateRetryConfig() transientCreateRetryConfig {
 	}
 }
 
+// transientUpdateRetryConfig controls update retry behavior; it mirrors
+// transientCreateRetryConfig and transientDeleteRetryConfig so all three
+// helpers share identical semantics.
+type transientUpdateRetryConfig struct {
+	maxAttempts   int
+	retryInterval time.Duration
+	sleep         func(time.Duration)
+}
+
+// defaultTransientUpdateRetryConfig returns the production update-retry config:
+// 6 attempts, 5s between attempts (up to ~30s total), using time.Sleep.
+//
+// Why: centralizes the production retry budget for transient update failures
+// while keeping test injection cleanly separated in updateWithTransientRetryWithConfig.
+//
+// How: returns a transientUpdateRetryConfig with 6 attempts, 5s interval, and time.Sleep.
+//
+// Parameters: none.
+//
+// Return value:
+//   - transientUpdateRetryConfig: ready-to-use config with production defaults.
+func defaultTransientUpdateRetryConfig() transientUpdateRetryConfig {
+	return transientUpdateRetryConfig{
+		maxAttempts:   6,
+		retryInterval: 5 * time.Second,
+		sleep:         time.Sleep,
+	}
+}
+
 // IsNotFoundError reports whether err represents a not-found response.
 func IsNotFoundError(err error) bool {
 	if err == nil {
@@ -237,6 +266,26 @@ func IsTransientDeleteError(err error) bool {
 // Return value:
 //   - bool: true when err represents a retryable transient backend condition.
 func IsTransientCreateError(err error) bool {
+	return isTransientError(err)
+}
+
+// IsTransientUpdateError reports whether err matches known transient update failures.
+//
+// Why: it is used by the retry-transient update strategy to avoid failing
+// immediately when an update/replace is issued during an async backend
+// deployment window (e.g. replacing a DNS zone immediately after creation while
+// the previous zone change is still pending), which surfaces as HTTP 500/503 or
+// "previous dns zone change is pending".
+//
+// How: delegates to isTransientError to match lower-cased error text against
+// transientErrorSubstrings.
+//
+// Parameters:
+//   - err: the error returned by the update call; a nil error is never transient.
+//
+// Return value:
+//   - bool: true when err represents a retryable transient backend condition.
+func IsTransientUpdateError(err error) bool {
 	return isTransientError(err)
 }
 
@@ -394,6 +443,104 @@ func createWithTransientRetryWithConfig(
 	}
 
 	return resp, err
+}
+
+// UpdateWithTransientRetry executes an update/replace operation with retries for
+// known transient backend failures.
+//
+// Why: updating a resource immediately after creation or a prior change (e.g.
+// replacing a DNS zone right after creating it) can transiently fail with HTTP
+// 500/503 or "previous dns zone change is pending" while the backend finishes
+// deploying the previous change. Retrying with a short backoff lets the update
+// succeed once the deployment window closes instead of failing the apply.
+//
+// How: delegates to updateWithTransientRetryWithConfig with the production
+// default config (6 attempts, 5s interval).
+//
+// Parameters:
+//   - ctx: context used for cancellation checks and structured logging.
+//   - resourceName: human-readable resource name used in retry log messages.
+//   - updateFn: the update operation to execute; must not be nil.
+//
+// Return value:
+//   - error: nil on success; otherwise the last (transient, exhausted) or first
+//     non-transient error, or an error if updateFn is nil.
+//
+// Example:
+//
+//	err = utils.UpdateWithTransientRetry(ctx, "dns_zone", func() error {
+//	    return r.client.ReplaceObject(ctx, ves_io_schema_dns_zone.ObjectType, req)
+//	})
+func UpdateWithTransientRetry(ctx context.Context, resourceName string, updateFn func() error) error {
+	return updateWithTransientRetryWithConfig(ctx, resourceName, updateFn, defaultTransientUpdateRetryConfig())
+}
+
+// updateWithTransientRetryWithConfig is the internal implementation of
+// UpdateWithTransientRetry that accepts an explicit config, allowing tests to
+// inject zero-duration sleeps and a small attempt count.
+//
+// Why: separates retry orchestration from wall-clock sleeps so unit tests run
+// deterministically without waiting seconds.
+//
+// How: executes updateFn up to maxAttempts times. On nil error it returns nil.
+// On non-transient errors (including HTTP 404), cancelled contexts, or when all
+// attempts are exhausted, it returns the error immediately; otherwise it logs a
+// warning and sleeps retryInterval before the next attempt.
+//
+// Parameters:
+//   - ctx: context used for cancellation checks and structured logging.
+//   - resourceName: human-readable resource name used in retry log messages.
+//   - updateFn: the update operation to execute; must not be nil.
+//   - cfg: configuration controlling max attempts, retry interval, and sleep function.
+//
+// Return value:
+//   - error: nil on success; otherwise the last (transient, exhausted) or first
+//     non-transient error, or an error if updateFn is nil.
+func updateWithTransientRetryWithConfig(
+	ctx context.Context,
+	resourceName string,
+	updateFn func() error,
+	cfg transientUpdateRetryConfig,
+) error {
+	if updateFn == nil {
+		return fmt.Errorf("update operation is nil")
+	}
+
+	maxAttempts := cfg.maxAttempts
+	if maxAttempts < 1 {
+		maxAttempts = 1
+	}
+
+	retryInterval := cfg.retryInterval
+	if retryInterval < 0 {
+		retryInterval = 0
+	}
+
+	sleepFn := cfg.sleep
+	if sleepFn == nil {
+		sleepFn = time.Sleep
+	}
+
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		err := updateFn()
+		if err == nil {
+			return nil
+		}
+		if !IsTransientUpdateError(err) {
+			return err
+		}
+		if attempt == maxAttempts {
+			return err
+		}
+		if ctx != nil && ctx.Err() != nil {
+			return err
+		}
+
+		tflog.Warn(ctx, fmt.Sprintf("Transient update error for %s (attempt %d/%d): %s. Retrying in %s.", resourceName, attempt, maxAttempts, err, retryInterval))
+		sleepFn(retryInterval)
+	}
+
+	return nil
 }
 
 // waitForPendingInitializersConfig holds configuration for WaitForPendingInitializers.
@@ -1223,37 +1370,45 @@ var backendDefaultNSValues = map[string]bool{
 	"ns2staging.f5clouddns-test.com": true,
 }
 
-// isBackendDefaultRRSet reports whether the given RRSet object exactly matches one
-// of the known backend-injected default RRSets.
+// extractRRSetRecordTuple extracts the concrete (recordType, name, ttl, values)
+// identity tuple from an RRSet object, ignoring description.
 //
-// How: it extracts the selected record branch (type, name, rdata values) and the
-// TTL, then compares them against backendDefaultRRSets using order-insensitive
-// value comparison. Any element whose fields cannot be read concretely returns
-// false so that ambiguous records are never mistaken for a default.
+// Why: Both backend-default detection and reference-list comparison need to inspect
+// the concrete record branch, record name, TTL, and string values of an RRSet element
+// while ignoring description (which may be unknown in a plan, null, or user-set).
+//
+// How: Validates that value is a non-null, non-unknown types.Object with a known
+// type_record_set_choice branch, optional string name, known int64 ttl, and concrete
+// string slice values.
 //
 // Parameters:
 //   - value: an RRSet list element (expected to be a types.Object).
 //
 // Return values:
-//   - bool: true only when the record matches a known backend default.
-func isBackendDefaultRRSet(value attr.Value) bool {
+//   - backendDefaultRRSet: the extracted record tuple when ok is true.
+//   - bool: true when all tuple fields are present and known, false otherwise.
+//
+// Example:
+//
+//	tuple, ok := extractRRSetRecordTuple(elem)
+func extractRRSetRecordTuple(value attr.Value) (backendDefaultRRSet, bool) {
 	rrset, ok := value.(types.Object)
 	if !ok || rrset.IsNull() || rrset.IsUnknown() {
-		return false
+		return backendDefaultRRSet{}, false
 	}
 
 	typeChoiceValue, exists := rrset.Attributes()["type_record_set_choice"]
 	if !exists {
-		return false
+		return backendDefaultRRSet{}, false
 	}
 	typeChoice, ok := typeChoiceValue.(types.Object)
 	if !ok || typeChoice.IsNull() || typeChoice.IsUnknown() {
-		return false
+		return backendDefaultRRSet{}, false
 	}
 
 	branchName, branchValue, ok := selectedKnownRRSetBranch(typeChoice)
 	if !ok {
-		return false
+		return backendDefaultRRSet{}, false
 	}
 	recordType := strings.ToUpper(strings.TrimSuffix(branchName, "_record"))
 
@@ -1261,7 +1416,7 @@ func isBackendDefaultRRSet(value attr.Value) bool {
 	if nameValue, hasName := branchValue.Attributes()["name"]; hasName {
 		nameAttr, isString := nameValue.(types.String)
 		if !isString || nameAttr.IsUnknown() {
-			return false
+			return backendDefaultRRSet{}, false
 		}
 		if !nameAttr.IsNull() {
 			recordName = nameAttr.ValueString()
@@ -1270,28 +1425,86 @@ func isBackendDefaultRRSet(value attr.Value) bool {
 
 	ttlValue, exists := rrset.Attributes()["ttl"]
 	if !exists {
-		return false
+		return backendDefaultRRSet{}, false
 	}
 	ttlAttr, ok := ttlValue.(types.Int64)
 	if !ok || ttlAttr.IsNull() || ttlAttr.IsUnknown() {
-		return false
+		return backendDefaultRRSet{}, false
 	}
 
 	recordValues, ok := rrsetBranchStringValues(branchValue)
 	if !ok {
-		return false
+		return backendDefaultRRSet{}, false
+	}
+
+	return backendDefaultRRSet{
+		recordType: recordType,
+		name:       recordName,
+		ttl:        ttlAttr.ValueInt64(),
+		values:     recordValues,
+	}, true
+}
+
+// extractBackendDefaultIdentity inspects value and returns its canonical
+// backendDefaultRRSet tuple when it matches one of backendDefaultRRSets.
+//
+// Why: Sharing exact default-tuple extraction between isBackendDefaultRRSet and
+// isConfiguredBackendDefaultRRSet allows distinguishing an unconfigured
+// backend-injected default NS record from the same default NS record when a user
+// explicitly declares it in HCL, without falsely matching custom apex NS records
+// that merely share the coarse "NS:" RRSet key.
+//
+// How: Extracts the concrete record tuple via extractRRSetRecordTuple and checks
+// for an unordered value match against backendDefaultRRSets.
+//
+// Parameters:
+//   - value: an RRSet list element (expected to be a types.Object).
+//
+// Return values:
+//   - backendDefaultRRSet: the matched canonical default tuple when ok is true.
+//   - bool: true only when value concretely matches a known backend default.
+//
+// Example:
+//
+//	def, ok := extractBackendDefaultIdentity(elem)
+func extractBackendDefaultIdentity(value attr.Value) (backendDefaultRRSet, bool) {
+	tuple, ok := extractRRSetRecordTuple(value)
+	if !ok {
+		return backendDefaultRRSet{}, false
 	}
 
 	for _, def := range backendDefaultRRSets {
-		if def.recordType == recordType &&
-			def.name == recordName &&
-			def.ttl == ttlAttr.ValueInt64() &&
-			stringSlicesEqualUnordered(def.values, recordValues) {
-			return true
+		if def.recordType == tuple.recordType &&
+			def.name == tuple.name &&
+			def.ttl == tuple.ttl &&
+			stringSlicesEqualUnordered(def.values, tuple.values) {
+			return def, true
 		}
 	}
 
-	return false
+	return backendDefaultRRSet{}, false
+}
+
+// isBackendDefaultRRSet reports whether the given RRSet object exactly matches one
+// of the known backend-injected default RRSets.
+//
+// Why: Enables identifying control-plane-injected default apex NS records so they
+// are not tracked in state when unconfigured by the user.
+//
+// How: Delegates to extractBackendDefaultIdentity and returns its boolean match flag.
+//
+// Parameters:
+//   - value: an RRSet list element (expected to be a types.Object).
+//
+// Return values:
+//   - bool: true only when the record matches a known backend default.
+//
+// Example:
+//
+//	if isBackendDefaultRRSet(elem) { ... }
+func isBackendDefaultRRSet(value attr.Value) bool {
+	_, ok := extractBackendDefaultIdentity(value)
+	return ok
 }
 
 // rrsetBranchStringValues extracts the concrete `values` string slice from an
@@ -1337,17 +1550,143 @@ func stringSlicesEqualUnordered(a, b []string) bool {
 	return true
 }
 
-// filterOutBackendDefaultRRSets returns the given elements minus any that match a
-// known backend-injected default RRSet.
-func filterOutBackendDefaultRRSets(elements []attr.Value) []attr.Value {
+// stringSliceIsNonEmptySubset reports whether subset is non-empty and every string
+// in subset appears in superset.
+//
+// Why: On multi-nameserver environments (such as Production with ns1 and ns2), a user
+// may explicitly configure either both default nameservers or a single one at TTL
+// 86400, and the control plane appends the second default nameserver into the same
+// apex NS RRSet. Checking non-empty subset membership lets isConfiguredBackendDefaultRRSet
+// retain that record while still rejecting custom hostnames (e.g. "ns1.custom.com").
+//
+// How: Builds a membership set over superset and verifies len(subset) > 0 and all
+// elements of subset exist in the set.
+//
+// Parameters:
+//   - subset: candidate configured string values.
+//   - superset: canonical backend default string values.
+//
+// Return values:
+//   - bool: true when subset is non-empty and contained within superset.
+//
+// Example:
+//
+//	ok := stringSliceIsNonEmptySubset([]string{"ns1.f5clouddns.com"}, []string{"ns1.f5clouddns.com", "ns2.f5clouddns.com"})
+func stringSliceIsNonEmptySubset(subset, superset []string) bool {
+	if len(subset) == 0 || len(superset) == 0 {
+		return false
+	}
+	allowed := make(map[string]bool, len(superset))
+	for _, s := range superset {
+		allowed[s] = true
+	}
+	for _, item := range subset {
+		if !allowed[item] {
+			return false
+		}
+	}
+	return true
+}
+
+// isConfiguredBackendDefaultRRSet reports whether candidate is a backend-default
+// RRSet that the user explicitly declared in refElements (planned or prior state).
+//
+// Why: Unconditionally dropping backendDefaultRRSets on Read wipes user-declared
+// default apex NS records to null and causes a perpetual "+ default_rr_set_group"
+// diff (incrementing SOA serial on every apply). Conversely, matching coarsely on
+// the "NS:" key would fail to filter standalone defaults alongside custom apex NS
+// records (TTL != 86400 or custom hostnames) and would mask out-of-band deletions
+// of custom apex NS records.
+//
+// How: Extracts the canonical backendDefaultRRSet identity of candidate via
+// extractBackendDefaultIdentity and checks whether any element in refElements has
+// the same (recordType, name, ttl) with values forming a non-empty subset of the
+// matched default's values.
+//
+// Parameters:
+//   - candidate: an API-derived RRSet element to test.
+//   - refElements: planned or prior state RRSet elements (may be empty or nil).
+//
+// Return values:
+//   - bool: true when candidate is a backend default explicitly configured in refElements.
+//
+// Example:
+//
+//	if isConfiguredBackendDefaultRRSet(apiElem, priorElements) { ... }
+func isConfiguredBackendDefaultRRSet(candidate attr.Value, refElements []attr.Value) bool {
+	def, ok := extractBackendDefaultIdentity(candidate)
+	if !ok || len(refElements) == 0 {
+		return false
+	}
+
+	for _, refElem := range refElements {
+		refTuple, refOK := extractRRSetRecordTuple(refElem)
+		if !refOK {
+			continue
+		}
+		if refTuple.recordType == def.recordType &&
+			refTuple.name == def.name &&
+			refTuple.ttl == def.ttl &&
+			stringSliceIsNonEmptySubset(refTuple.values, def.values) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// filterOutUnconfiguredBackendDefaultRRSets returns elements minus any
+// backend-injected default RRSet that is not explicitly configured in refElements.
+//
+// Why: Preserves user-declared default apex NS records across Apply and Read while
+// continuing to suppress control-plane-injected defaults when the user did not
+// configure them (or removed them from HCL).
+//
+// How: Iterates over elements and excludes any element that satisfies
+// isBackendDefaultRRSet(element) unless isConfiguredBackendDefaultRRSet(element, refElements)
+// is true.
+//
+// Parameters:
+//   - refElements: planned or prior state RRSet elements (nil when unconfigured/unknown).
+//   - elements: API-derived RRSet elements to filter.
+//
+// Return values:
+//   - []attr.Value: filtered slice preserving element order.
+//
+// Example:
+//
+//	apiFiltered := filterOutUnconfiguredBackendDefaultRRSets(priorElements, sanitizedAPIElems)
+func filterOutUnconfiguredBackendDefaultRRSets(refElements, elements []attr.Value) []attr.Value {
 	filtered := make([]attr.Value, 0, len(elements))
 	for _, element := range elements {
-		if isBackendDefaultRRSet(element) {
+		if isBackendDefaultRRSet(element) && !isConfiguredBackendDefaultRRSet(element, refElements) {
 			continue
 		}
 		filtered = append(filtered, element)
 	}
 	return filtered
+}
+
+// filterOutBackendDefaultRRSets returns the given elements minus any that match a
+// known backend-injected default RRSet.
+//
+// Why: Used when there is no configured reference list (for example, an unknown
+// post-removal plan or an initial import read without prior state) so all
+// control-plane-injected default RRSets are excluded.
+//
+// How: Delegates to filterOutUnconfiguredBackendDefaultRRSets with a nil reference slice.
+//
+// Parameters:
+//   - elements: API-derived RRSet elements to filter.
+//
+// Return values:
+//   - []attr.Value: slice with all backend-default RRSets removed.
+//
+// Example:
+//
+//	filtered := filterOutBackendDefaultRRSets(api.Elements())
+func filterOutBackendDefaultRRSets(elements []attr.Value) []attr.Value {
+	return filterOutUnconfiguredBackendDefaultRRSets(nil, elements)
 }
 
 // stripBackendDefaultNSValues removes backend-injected default nameserver hostnames
@@ -1915,9 +2254,9 @@ func MergeRRSetListForApply(ctx context.Context, planned, api types.List) (types
 
 	// Sanitize any positional description cross-contamination introduced by
 	// specToModel when backend default records shifted raw API indices, then
-	// filter out backend-injected default RRSets before indexing.
+	// filter out unconfigured backend-injected default RRSets before indexing.
 	sanitizedAPIElems := sanitizeIndexShiftedDescriptions(planned.Elements(), api.Elements())
-	apiFiltered := filterOutBackendDefaultRRSets(sanitizedAPIElems)
+	apiFiltered := filterOutUnconfiguredBackendDefaultRRSets(planned.Elements(), sanitizedAPIElems)
 
 	apiByKey, ok := indexRRSetAttrValues(apiFiltered)
 	if !ok {
@@ -2331,8 +2670,13 @@ func MergeRRSetListForRead(ctx context.Context, prior, api types.List) (types.Li
 		return mergeRRSetGroupListForRead(ctx, elementType, prior, api)
 	}
 
-	sanitizedAPIElems := sanitizeIndexShiftedDescriptions(prior.Elements(), api.Elements())
-	apiFiltered := filterOutBackendDefaultRRSets(sanitizedAPIElems)
+	var priorElements []attr.Value
+	if !prior.IsNull() && !prior.IsUnknown() {
+		priorElements = prior.Elements()
+	}
+
+	sanitizedAPIElems := sanitizeIndexShiftedDescriptions(priorElements, api.Elements())
+	apiFiltered := filterOutUnconfiguredBackendDefaultRRSets(priorElements, sanitizedAPIElems)
 
 	// First read (no prior state, e.g. ImportState): state is the filtered API list
 	// with any backend-injected default apex NS values stripped.

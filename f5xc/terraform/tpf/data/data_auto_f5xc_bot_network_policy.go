@@ -223,8 +223,8 @@ func (d *DataSourceF5XCBotNetworkPolicy) Metadata(ctx context.Context, request d
 func (r *DataSourceF5XCBotNetworkPolicy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Configures Bot network Policy",
-		Description:         "Configures Bot network Policy",
+		MarkdownDescription: "Use this data source to get information about an existing bot_network_policy object.",
+		Description:         "Use this data source to get information about an existing bot_network_policy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

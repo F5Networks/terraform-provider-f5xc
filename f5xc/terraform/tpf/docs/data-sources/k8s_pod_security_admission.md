@@ -14,12 +14,12 @@
 page_title: "f5xc_k8s_pod_security_admission Data Source - F5 XC Distributed Cloud"
 subcategory: "Compute & Workloads"
 description: |-
-  Pod security admission allows users to enforce Pod Security Standards
+  Use this data source to get information about an existing k8s_pod_security_admission object.
 ---
 
 # f5xc_k8s_pod_security_admission (Data Source)
 
-Pod security admission allows users to enforce Pod Security Standards
+Use this data source to get information about an existing k8s_pod_security_admission object.
 
 ## Example Usage
 

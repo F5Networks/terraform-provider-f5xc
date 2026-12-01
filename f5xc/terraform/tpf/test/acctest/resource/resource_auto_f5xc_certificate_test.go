@@ -36,7 +36,7 @@ func TestAccResourceAutoF5XCCertificate_basic(t *testing.T) {
 		CheckDestroy:             testAccCheckCertificateDestroyProducer(t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccResourceAutoF5XCCertificateConfig_basic(name, namespace),
+				Config: testAccResourceAutoF5XCCertificateConfig_basicWithPair(t, name, namespace),
 			},
 			{
 				ResourceName:                         "f5xc_certificate.example",
@@ -47,7 +47,7 @@ func TestAccResourceAutoF5XCCertificate_basic(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: "uid",
 			},
 			{
-				Config: testAccResourceAutoF5XCCertificateConfig_basicUpdated(name, namespace),
+				Config: testAccResourceAutoF5XCCertificateConfig_basicUpdatedWithPair(t, name, namespace),
 			},
 			{
 				ResourceName:                         "f5xc_certificate.example",
@@ -96,11 +96,72 @@ func testAccCheckCertificateDestroyProducer(t *testing.T) func(*terraform.State)
 }
 
 func testAccResourceAutoF5XCCertificateConfig_basic(name, namespace string) string {
+	return testAccResourceAutoF5XCCertificateConfig_withClearKey(name, namespace, "Certificate example", TestCertB64, TestKeyB64)
+}
+
+// testAccResourceAutoF5XCCertificateConfig_basicWithPair renders the initial basic
+// certificate HCL config using a matched (cert, clear key) pair from env or fixtures.
+//
+// Why: Uses F5XC_PEM_CERT and F5XC_PEM_KEY when configured while keeping DocExampleConfig
+// pinned to the built-in static fixture.
+//
+// How: Resolves the matched pair via testCertAndClearKeyB64 and delegates to
+// testAccResourceAutoF5XCCertificateConfig_withClearKey.
+//
+// Parameters:
+//   - t: active Go test or benchmark handle.
+//   - name: certificate resource name.
+//   - namespace: target F5 XC namespace.
+//
+// Returns:
+//   - string: HCL configuration for acceptance testing.
+func testAccResourceAutoF5XCCertificateConfig_basicWithPair(t testing.TB, name, namespace string) string {
+	certB64, keyB64 := testCertAndClearKeyB64(t)
+	return testAccResourceAutoF5XCCertificateConfig_withClearKey(name, namespace, "Certificate example", certB64, keyB64)
+}
+
+// testAccResourceAutoF5XCCertificateConfig_basicUpdatedWithPair renders the updated basic
+// certificate HCL config using a matched (cert, clear key) pair from env or fixtures.
+//
+// Why: Keeps the update step consistent with the initial create step when custom PEM env vars are set.
+//
+// How: Resolves the matched pair via testCertAndClearKeyB64 and delegates to
+// testAccResourceAutoF5XCCertificateConfig_withClearKey.
+//
+// Parameters:
+//   - t: active Go test or benchmark handle.
+//   - name: certificate resource name.
+//   - namespace: target F5 XC namespace.
+//
+// Returns:
+//   - string: HCL configuration for acceptance testing.
+func testAccResourceAutoF5XCCertificateConfig_basicUpdatedWithPair(t testing.TB, name, namespace string) string {
+	certB64, keyB64 := testCertAndClearKeyB64(t)
+	return testAccResourceAutoF5XCCertificateConfig_withClearKey(name, namespace, "Certificate example updated", certB64, keyB64)
+}
+
+// testAccResourceAutoF5XCCertificateConfig_withClearKey renders an f5xc_certificate HCL
+// config using clear_secret_info for the private key.
+//
+// Why: Avoids duplicating the HCL template across initial, updated, and doc-example configs.
+//
+// How: Formats name, namespace, description, base64 certificate, and base64 clear key into HCL.
+//
+// Parameters:
+//   - name: certificate resource name.
+//   - namespace: target F5 XC namespace.
+//   - description: certificate description string.
+//   - certB64: single-base64-encoded PEM certificate without "string:///".
+//   - keyB64: single-base64-encoded PEM private key without "string:///".
+//
+// Returns:
+//   - string: HCL configuration for acceptance testing.
+func testAccResourceAutoF5XCCertificateConfig_withClearKey(name, namespace, description, certB64, keyB64 string) string {
 	return fmt.Sprintf(`
 resource "f5xc_certificate" "example" {
   name        = %q
   namespace   = %q
-  description = "Certificate example"
+  description = %q
 
   certificate_url = "string:///%s"
 
@@ -112,30 +173,11 @@ resource "f5xc_certificate" "example" {
     }
   }
 }
-`, name, namespace, TestCertB64, TestKeyB64)
-}
-
-func testAccResourceAutoF5XCCertificateConfig_basicUpdated(name, namespace string) string {
-	return fmt.Sprintf(`
-resource "f5xc_certificate" "example" {
-  name        = %q
-  namespace   = %q
-  description = "Certificate example updated"
-
-  certificate_url = "string:///%s"
-
-  private_key = {
-    secret_info_choice = {
-      clear_secret_info = {
-        url = "string:///%s"
-      }
-    }
-  }
-}
-`, name, namespace, TestCertB64, TestKeyB64)
+`, name, namespace, description, certB64, keyB64)
 }
 
 func testAccResourceAutoF5XCCertificateConfig_withPrivateKey(t testing.TB, name, namespace string) string {
+	certB64, blindfoldKeyB64 := testCertAndBlindfoldKeyB64(t)
 	return fmt.Sprintf(`
 resource "f5xc_certificate" "example" {
   name        = %q
@@ -152,5 +194,5 @@ resource "f5xc_certificate" "example" {
     }
   }
 }
-`, name, namespace, TestCertB64, blindFoldKeyB64(t))
+`, name, namespace, certB64, blindfoldKeyB64)
 }

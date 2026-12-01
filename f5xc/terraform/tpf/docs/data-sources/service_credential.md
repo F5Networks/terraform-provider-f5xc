@@ -14,12 +14,12 @@
 page_title: "f5xc_service_credential Data Source - F5 XC Distributed Cloud"
 subcategory: "Identity & Secret Management"
 description: |-
-  Object keeps track of various object credentials downloaded by users.
+  Use this data source to get information about an existing service_credential object.
 ---
 
 # f5xc_service_credential (Data Source)
 
-Object keeps track of various object credentials downloaded by users.
+Use this data source to get information about an existing service_credential object.
 
 ## Example Usage
 

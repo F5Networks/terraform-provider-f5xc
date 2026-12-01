@@ -969,8 +969,8 @@ func (d *DataSourceF5XCDnsProxy) Metadata(ctx context.Context, request datasourc
 func (r *DataSourceF5XCDnsProxy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "DNS Proxy view defines the required parameters that can be used in CRUD, to create and manage DNS Proxy.<br>It can be used to create DNS Proxy.<br><br>View will create the following child objects.<br><br>* Virtual-host<br>* default route<br>* clusters<br>* endpoints<br>* advertise policy",
-		Description:         "DNS Proxy view defines the required parameters that can be used in CRUD, to create and manage DNS Proxy. It can be used to create DNS Proxy. View will create the following child objects. Virtual-host default route clusters endpoints advertise policy",
+		MarkdownDescription: "Use this data source to get information about an existing dns_proxy object.",
+		Description:         "Use this data source to get information about an existing dns_proxy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

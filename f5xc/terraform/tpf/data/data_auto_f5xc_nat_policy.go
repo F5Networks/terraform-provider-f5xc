@@ -543,8 +543,8 @@ func (d *DataSourceF5XCNatPolicy) Metadata(ctx context.Context, request datasour
 func (r *DataSourceF5XCNatPolicy) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "NAT Policy object represents the configuration of Network Address Translation parameters on<br>F5XC Customer Edge sites. The following properties can be configured in this object:<br>Site where the NAT objects are applicable<br>Ingress points where the NAT policies need to be applied<br>Match criteria of the packet to apply NAT Policy<br>Action to take if the Match criteria passes",
-		Description:         "NAT Policy object represents the configuration of Network Address Translation parameters on F5XC Customer Edge sites. The following properties can be configured in this object: Site where the NAT objects are applicable Ingress points where the NAT policies need to be applied Match criteria of the packet to apply NAT Policy Action to take if the Match criteria passes",
+		MarkdownDescription: "Use this data source to get information about an existing nat_policy object.",
+		Description:         "Use this data source to get information about an existing nat_policy object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

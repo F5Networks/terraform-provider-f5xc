@@ -153,8 +153,8 @@ func (d *DataSourceF5XCNginxServiceDiscovery) Metadata(ctx context.Context, requ
 func (r *DataSourceF5XCNginxServiceDiscovery) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "NGINX Service discovery in F5XC",
-		Description:         "NGINX Service discovery in F5XC",
+		MarkdownDescription: "Use this data source to get information about an existing nginx_service_discovery object.",
+		Description:         "Use this data source to get information about an existing nginx_service_discovery object.",
 
 		Attributes: map[string]schema.Attribute{
 			"annotations": schema.MapAttribute{

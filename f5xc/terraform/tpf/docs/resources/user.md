@@ -52,11 +52,14 @@ resource "f5xc_user" "example" {
 
 - `group_names` (List of String) Groups Group list must be associated to this user.
 - `idm_type` (List of String) IDM Type Type of the Identity management required for the user. if SSO is not enabled, set this to VOLTERRA_MANAGED VOLTERRA_MANGED user is a local user fully managed by Volterra's User Access Management.<br>**Allowed Values (choose one):** `['SSO', 'UNDEFINED', 'VOLTERRA_MANAGED']`<br>**Default:** `SSO`
-- `name` (String) Username This is an optional field meant to be used as username. Inside Volterra's UAM, email is already treated as user's username and as best practice, recommendation is to keep this same as email field. if not specified, this field will be set same as email field.
 - `namespace` (String) namespace All users of a tenant must be created in tenant's system namespace.<br>**Default:** `system`<br>**Allowed Values (choose one):** `['system']`
 - `namespace_roles` (Attributes Set) Namespace roles List of directly attached roles that the user has for each namespace. (see [below for nested schema](#nestedatt--namespace_roles))
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
 - `type` (List of String) User type Type of the user account (USER, SERVICE)<br>**Allowed Values (choose one):** `['DEBUG', 'SERVICE', 'USER']`<br>**Default:** `USER`
+
+### Read-Only
+
+- `name` (String) Username This is an optional field meant to be used as username. Inside Volterra's UAM, email is already treated as user's username and as best practice, recommendation is to keep this same as email field. if not specified, this field will be set same as email field.
 
 <a id="nestedatt--namespace_roles"></a>
 ### Nested Schema for `namespace_roles`

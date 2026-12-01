@@ -5143,11 +5143,8 @@ func (r *ResourceF5XCDnsZone) Schema(ctx context.Context, request resource.Schem
 								MarkdownDescription: "Last AXFR timestamp Last successful zone transfer timestamp.",
 								CustomType:          timetypes.RFC3339Type{},
 								Required:            false,
-								Optional:            true,
+								Optional:            false,
 								Computed:            true,
-								PlanModifiers: []planmodifier.String{
-									stringplanmodifier.UseNonNullStateForUnknown(),
-								},
 							},
 							"primary_servers": schema.ListAttribute{
 								Description:         "List of zone primary servers",
@@ -5167,12 +5164,12 @@ func (r *ResourceF5XCDnsZone) Schema(ctx context.Context, request resource.Schem
 							},
 							"tsig_key_algorithm": schema.ListAttribute{
 								Description:         "TSIG Key Algorithm TSIG key value must be compatible with the specified algorithm",
-								MarkdownDescription: "TSIG Key Algorithm TSIG key value must be compatible with the specified algorithm<br>**Allowed Values (choose one):** `['HMAC_SHA1', 'HMAC_SHA224', 'HMAC_SHA256', 'HMAC_SHA384', 'HMAC_SHA512']`<br>**Default:** `HMAC_MD5`",
+								MarkdownDescription: "TSIG Key Algorithm TSIG key value must be compatible with the specified algorithm<br>**Allowed Values (choose one):** `['HMAC_SHA1', 'HMAC_SHA224', 'HMAC_SHA256', 'HMAC_SHA384', 'HMAC_SHA512']`<br>**Default:** `UNDEFINED`",
 								ElementType:         types.StringType,
 								Required:            false,
 								Optional:            true,
 								Computed:            true,
-								Default:             listdefault.StaticValue(utils.GetListStringDefaultValue("HMAC_MD5")),
+								Default:             listdefault.StaticValue(utils.GetListStringDefaultValue("UNDEFINED")),
 								Validators: []validator.List{
 									listvalidator.ValueStringsAre(stringvalidator.OneOf([]string{"HMAC_SHA1", "HMAC_SHA224", "HMAC_SHA256", "HMAC_SHA384", "HMAC_SHA512"}...)),
 									listvalidator.SizeAtMost(1),
@@ -8480,7 +8477,7 @@ func (r *ResourceF5XCDnsZone) Create(ctx context.Context, request resource.Creat
 					}
 				}
 			} else {
-				if v, ok := ves_io_schema_dns_zone.TSIGKeyAlgorithm_value["HMAC_MD5"]; ok {
+				if v, ok := ves_io_schema_dns_zone.TSIGKeyAlgorithm_value["UNDEFINED"]; ok {
 					secondaryOneOfSpec.Secondary.TsigKeyAlgorithm = ves_io_schema_dns_zone.TSIGKeyAlgorithm(v)
 				}
 			}
@@ -20521,7 +20518,7 @@ func (r *ResourceF5XCDnsZone) Update(ctx context.Context, request resource.Updat
 					}
 				}
 			} else {
-				if v, ok := ves_io_schema_dns_zone.TSIGKeyAlgorithm_value["HMAC_MD5"]; ok {
+				if v, ok := ves_io_schema_dns_zone.TSIGKeyAlgorithm_value["UNDEFINED"]; ok {
 					secondaryOneOfSpec.Secondary.TsigKeyAlgorithm = ves_io_schema_dns_zone.TSIGKeyAlgorithm(v)
 				}
 			}

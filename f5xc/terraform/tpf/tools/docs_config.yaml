@@ -172,8 +172,6 @@ resources:
         api_url: https://docs.cloud.f5.com/docs-v2/api/malicious-user-mitigation
     mitigated_domain:
         api_url: https://docs.cloud.f5.com/docs-v2/api/mitigated-domain
-    mobile_base_config:
-        api_url: https://docs.cloud.f5.com/docs-v2/api/mobile-base-config
     namespace:
         api_url: https://docs.cloud.f5.com/docs-v2/api/namespace
     nat_policy:

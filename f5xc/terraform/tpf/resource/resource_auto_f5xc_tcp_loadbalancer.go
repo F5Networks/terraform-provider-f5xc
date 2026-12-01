@@ -6340,6 +6340,20 @@ func (r *ResourceF5XCTcpLoadbalancer) Create(ctx context.Context, request resour
 			for i, originPoolsWeightsElement := range originPoolsWeightsElements {
 				originPoolsWeightsSpec[i] = &ves_io_schema_views.OriginPoolWithWeight{}
 
+				// resource modelToSpecNested MapOfStringField --> EndpointSubsets
+				if !originPoolsWeightsElement.EndpointSubsets.IsNull() && !originPoolsWeightsElement.EndpointSubsets.IsUnknown() {
+					var mapOfString map[string]string
+					diags = originPoolsWeightsElement.EndpointSubsets.ElementsAs(ctx, &mapOfString, false)
+					response.Diagnostics.Append(diags...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+
+					originPoolsWeightsSpec[i].EndpointSubsets = mapOfString
+				} else {
+					originPoolsWeightsSpec[i].EndpointSubsets = nil
+				}
+
 				// resource modelToSpecNested RequiredOneOfField --> PoolChoice
 				if !originPoolsWeightsElement.PoolChoice.IsNull() && !originPoolsWeightsElement.PoolChoice.IsUnknown() {
 					originPoolsWeightsPoolChoiceModel := TcpLoadbalancerPoolChoice{}
@@ -16657,6 +16671,20 @@ func (r *ResourceF5XCTcpLoadbalancer) Update(ctx context.Context, request resour
 
 			for i, originPoolsWeightsElement := range originPoolsWeightsElements {
 				originPoolsWeightsSpec[i] = &ves_io_schema_views.OriginPoolWithWeight{}
+
+				// resource modelToSpecNested MapOfStringField --> EndpointSubsets
+				if !originPoolsWeightsElement.EndpointSubsets.IsNull() && !originPoolsWeightsElement.EndpointSubsets.IsUnknown() {
+					var mapOfString map[string]string
+					diags = originPoolsWeightsElement.EndpointSubsets.ElementsAs(ctx, &mapOfString, false)
+					response.Diagnostics.Append(diags...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+
+					originPoolsWeightsSpec[i].EndpointSubsets = mapOfString
+				} else {
+					originPoolsWeightsSpec[i].EndpointSubsets = nil
+				}
 
 				// resource modelToSpecNested RequiredOneOfField --> PoolChoice
 				if !originPoolsWeightsElement.PoolChoice.IsNull() && !originPoolsWeightsElement.PoolChoice.IsUnknown() {

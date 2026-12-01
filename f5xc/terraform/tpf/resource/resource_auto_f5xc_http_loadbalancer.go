@@ -23454,6 +23454,10 @@ func (r *ResourceF5XCHttpLoadbalancer) Schema(ctx context.Context, request resou
 																			Computed:            true,
 																			Default:             stringdefault.StaticString("The requested URL was rejected. Please consult with your administrator."),
 																			Validators: []validator.String{
+																				stringvalidator.RegexMatches(
+																					regexp.MustCompile(`^string:///[^\s]*$`),
+																					"must match pattern `^string:///[^\\s]*$`",
+																				),
 																				stringvalidator.LengthAtMost(4096),
 																				stringvalidator.RegexMatches(
 																					regexp.MustCompile(`^([a-zA-Z][a-zA-Z0-9+\-.]*://[^\s]*|/[^\s]*)$`),
@@ -57233,6 +57237,20 @@ func (r *ResourceF5XCHttpLoadbalancer) Create(ctx context.Context, request resou
 			for i, defaultRoutePoolsElement := range defaultRoutePoolsElements {
 				defaultRoutePoolsSpec[i] = &ves_io_schema_views.OriginPoolWithWeight{}
 
+				// resource modelToSpecNested MapOfStringField --> EndpointSubsets
+				if !defaultRoutePoolsElement.EndpointSubsets.IsNull() && !defaultRoutePoolsElement.EndpointSubsets.IsUnknown() {
+					var mapOfString map[string]string
+					diags = defaultRoutePoolsElement.EndpointSubsets.ElementsAs(ctx, &mapOfString, false)
+					response.Diagnostics.Append(diags...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+
+					defaultRoutePoolsSpec[i].EndpointSubsets = mapOfString
+				} else {
+					defaultRoutePoolsSpec[i].EndpointSubsets = nil
+				}
+
 				// resource modelToSpecNested RequiredOneOfField --> PoolChoice
 				if !defaultRoutePoolsElement.PoolChoice.IsNull() && !defaultRoutePoolsElement.PoolChoice.IsUnknown() {
 					defaultRoutePoolsPoolChoiceModel := HttpLoadbalancerPoolChoice{}
@@ -68364,6 +68382,20 @@ func (r *ResourceF5XCHttpLoadbalancer) Create(ctx context.Context, request resou
 								simpleRouteOneOfSpec.SimpleRoute.OriginPools[ii] = &ves_io_schema_views.OriginPoolWithWeight{}
 
 								// Recursively process nested elements
+
+								// resource modelToSpecNested MapOfStringField --> EndpointSubsets
+								if !originPoolsElement.EndpointSubsets.IsNull() && !originPoolsElement.EndpointSubsets.IsUnknown() {
+									var mapOfString map[string]string
+									diags = originPoolsElement.EndpointSubsets.ElementsAs(ctx, &mapOfString, false)
+									response.Diagnostics.Append(diags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+
+									originPoolsSpec[ii].EndpointSubsets = mapOfString
+								} else {
+									originPoolsSpec[ii].EndpointSubsets = nil
+								}
 
 								// resource modelToSpecNested RequiredOneOfField --> PoolChoice
 								if !originPoolsElement.PoolChoice.IsNull() && !originPoolsElement.PoolChoice.IsUnknown() {
@@ -162911,6 +162943,20 @@ func (r *ResourceF5XCHttpLoadbalancer) Update(ctx context.Context, request resou
 			for i, defaultRoutePoolsElement := range defaultRoutePoolsElements {
 				defaultRoutePoolsSpec[i] = &ves_io_schema_views.OriginPoolWithWeight{}
 
+				// resource modelToSpecNested MapOfStringField --> EndpointSubsets
+				if !defaultRoutePoolsElement.EndpointSubsets.IsNull() && !defaultRoutePoolsElement.EndpointSubsets.IsUnknown() {
+					var mapOfString map[string]string
+					diags = defaultRoutePoolsElement.EndpointSubsets.ElementsAs(ctx, &mapOfString, false)
+					response.Diagnostics.Append(diags...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+
+					defaultRoutePoolsSpec[i].EndpointSubsets = mapOfString
+				} else {
+					defaultRoutePoolsSpec[i].EndpointSubsets = nil
+				}
+
 				// resource modelToSpecNested RequiredOneOfField --> PoolChoice
 				if !defaultRoutePoolsElement.PoolChoice.IsNull() && !defaultRoutePoolsElement.PoolChoice.IsUnknown() {
 					defaultRoutePoolsPoolChoiceModel := HttpLoadbalancerPoolChoice{}
@@ -174042,6 +174088,20 @@ func (r *ResourceF5XCHttpLoadbalancer) Update(ctx context.Context, request resou
 								simpleRouteOneOfSpec.SimpleRoute.OriginPools[ii] = &ves_io_schema_views.OriginPoolWithWeight{}
 
 								// Recursively process nested elements
+
+								// resource modelToSpecNested MapOfStringField --> EndpointSubsets
+								if !originPoolsElement.EndpointSubsets.IsNull() && !originPoolsElement.EndpointSubsets.IsUnknown() {
+									var mapOfString map[string]string
+									diags = originPoolsElement.EndpointSubsets.ElementsAs(ctx, &mapOfString, false)
+									response.Diagnostics.Append(diags...)
+									if response.Diagnostics.HasError() {
+										return
+									}
+
+									originPoolsSpec[ii].EndpointSubsets = mapOfString
+								} else {
+									originPoolsSpec[ii].EndpointSubsets = nil
+								}
 
 								// resource modelToSpecNested RequiredOneOfField --> PoolChoice
 								if !originPoolsElement.PoolChoice.IsNull() && !originPoolsElement.PoolChoice.IsUnknown() {

@@ -1257,10 +1257,13 @@ Required:
 
 Optional:
 
-- `last_axfr_timestamp` (String) Last AXFR timestamp Last successful zone transfer timestamp.
-- `tsig_key_algorithm` (List of String) TSIG Key Algorithm TSIG key value must be compatible with the specified algorithm<br>**Allowed Values (choose one):** `['HMAC_SHA1', 'HMAC_SHA224', 'HMAC_SHA256', 'HMAC_SHA384', 'HMAC_SHA512']`<br>**Default:** `HMAC_MD5`
+- `tsig_key_algorithm` (List of String) TSIG Key Algorithm TSIG key value must be compatible with the specified algorithm<br>**Allowed Values (choose one):** `['HMAC_SHA1', 'HMAC_SHA224', 'HMAC_SHA256', 'HMAC_SHA384', 'HMAC_SHA512']`<br>**Default:** `UNDEFINED`
 - `tsig_key_name` (String) TSIG Key Name TSIG key name as used in TSIG protocol extension<br>**Default:** ``
 - `tsig_key_value` (Attributes) TSIG Key value (see [below for nested schema](#nestedatt--dns_type_choice--secondary--tsig_key_value))
+
+Read-Only:
+
+- `last_axfr_timestamp` (String) Last AXFR timestamp Last successful zone transfer timestamp.
 
 <a id="nestedatt--dns_type_choice--secondary--tsig_key_value"></a>
 ### Nested Schema for `dns_type_choice.secondary.tsig_key_value`

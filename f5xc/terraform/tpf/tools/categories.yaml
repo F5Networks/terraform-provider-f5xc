@@ -62,6 +62,7 @@ resources:
   bot_allowlist_policy: "Bot Defense"
   bot_endpoint_policy: "Bot Defense"
   bot_network_policy: "Bot Defense"
+  mobile_base_config: "Bot Defense"
 
   # Cloud & Infrastructure Sites
   appstack_site: "Cloud & Infrastructure Sites"
@@ -188,6 +189,5 @@ resources:
   irule: "System & Governance"
   known_label: "System & Governance"
   known_label_key: "System & Governance"
-  mobile_base_config: "System & Governance"
   namespace: "System & Governance"
   tf_params_action: "System & Governance"

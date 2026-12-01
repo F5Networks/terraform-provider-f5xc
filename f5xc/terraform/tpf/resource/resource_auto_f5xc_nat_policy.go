@@ -2016,6 +2016,232 @@ func (r *ResourceF5XCNatPolicy) Create(ctx context.Context, request resource.Cre
 
 				}
 
+				// resource modelToSpecNested OneOfField --> ProtocolChoice
+				if !criteriaModel.ProtocolChoice.IsNull() && !criteriaModel.ProtocolChoice.IsUnknown() {
+					criteriaProtocolChoiceModel := NatPolicyProtoChoice{}
+					response.Diagnostics.Append(criteriaModel.ProtocolChoice.As(ctx, &criteriaProtocolChoiceModel, basetypes.ObjectAsOptions{})...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+
+					// resource modelToSpecNested BoolOfOneOfPointerField --> Any
+					if !criteriaProtocolChoiceModel.Any.IsNull() && !criteriaProtocolChoiceModel.Any.IsUnknown() {
+						anySpecBool := &ves_io_schema_nat_policy.MatchCriteriaType_Any{}
+						anySpecBool.Any = &ves_io_schema.Empty{}
+						criteriaSpec.ProtocolChoice = anySpecBool
+					}
+
+					// resource modelToSpecNested BoolOfOneOfPointerField --> Icmp
+					if !criteriaProtocolChoiceModel.Icmp.IsNull() && !criteriaProtocolChoiceModel.Icmp.IsUnknown() {
+						icmpSpecBool := &ves_io_schema_nat_policy.MatchCriteriaType_Icmp{}
+						icmpSpecBool.Icmp = &ves_io_schema.Empty{}
+						criteriaSpec.ProtocolChoice = icmpSpecBool
+					}
+
+					// resource modelToSpecNested PointerOfOneOfField --> Tcp
+					if !criteriaProtocolChoiceModel.Tcp.IsNull() && !criteriaProtocolChoiceModel.Tcp.IsUnknown() {
+						var natPolicyTcpModel NatPolicyTcp
+						response.Diagnostics.Append(criteriaProtocolChoiceModel.Tcp.As(ctx, &natPolicyTcpModel, basetypes.ObjectAsOptions{})...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						tcpOneOfSpec := &ves_io_schema_nat_policy.MatchCriteriaType_Tcp{}
+						tcpOneOfSpec.Tcp = &ves_io_schema_nat_policy.PortConfiguration{}
+						criteriaSpec.ProtocolChoice = tcpOneOfSpec
+
+						// resource modelToSpecNested PointerField --> DestinationPort
+						if !natPolicyTcpModel.DestinationPort.IsNull() && !natPolicyTcpModel.DestinationPort.IsUnknown() {
+							var destinationPortModel NatPolicyPortMatcherType
+							response.Diagnostics.Append(natPolicyTcpModel.DestinationPort.As(ctx, &destinationPortModel, basetypes.ObjectAsOptions{})...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+
+							destinationPortSpec := &ves_io_schema.PortMatcherType{}
+							tcpOneOfSpec.Tcp.DestinationPort = destinationPortSpec
+
+							// resource modelToSpecNested OneOfField --> PortMatch
+							if !destinationPortModel.PortMatchChoice.IsNull() && !destinationPortModel.PortMatchChoice.IsUnknown() {
+								destinationPortPortMatchChoiceModel := NatPolicyPortMatchChoice{}
+								response.Diagnostics.Append(destinationPortModel.PortMatchChoice.As(ctx, &destinationPortPortMatchChoiceModel, basetypes.ObjectAsOptions{})...)
+								if response.Diagnostics.HasError() {
+									return
+								}
+
+								// resource modelToSpecNested BoolOfOneOfPointerField --> NoPortMatch
+								if !destinationPortPortMatchChoiceModel.NoPortMatch.IsNull() && !destinationPortPortMatchChoiceModel.NoPortMatch.IsUnknown() {
+									noPortMatchSpecBool := &ves_io_schema.PortMatcherType_NoPortMatch{}
+									noPortMatchSpecBool.NoPortMatch = &ves_io_schema.Empty{}
+									destinationPortSpec.PortMatch = noPortMatchSpecBool
+								}
+
+								// resource modelToSpecNested UintOfOneOfField --> Port
+								if !destinationPortPortMatchChoiceModel.Port.IsNull() {
+									portSpecUint := &ves_io_schema.PortMatcherType_Port{}
+									portSpecUint.Port = uint32(destinationPortPortMatchChoiceModel.Port.ValueInt64())
+									destinationPortSpec.PortMatch = portSpecUint
+								}
+
+								// resource modelToSpecNested StringOfOneOfField --> PortRanges
+								if !destinationPortPortMatchChoiceModel.PortRanges.IsNull() && !destinationPortPortMatchChoiceModel.PortRanges.IsUnknown() {
+									portRangesSpecStr := &ves_io_schema.PortMatcherType_PortRanges{}
+									portRangesSpecStr.PortRanges = string(destinationPortPortMatchChoiceModel.PortRanges.ValueString())
+									destinationPortSpec.PortMatch = portRangesSpecStr
+								}
+
+							}
+
+						}
+
+						// resource modelToSpecNested PointerField --> SourcePort
+						if !natPolicyTcpModel.SourcePort.IsNull() && !natPolicyTcpModel.SourcePort.IsUnknown() {
+							var sourcePortModel NatPolicyPortMatcherType
+							response.Diagnostics.Append(natPolicyTcpModel.SourcePort.As(ctx, &sourcePortModel, basetypes.ObjectAsOptions{})...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+
+							sourcePortSpec := &ves_io_schema.PortMatcherType{}
+							tcpOneOfSpec.Tcp.SourcePort = sourcePortSpec
+
+							// resource modelToSpecNested OneOfField --> PortMatch
+							if !sourcePortModel.PortMatchChoice.IsNull() && !sourcePortModel.PortMatchChoice.IsUnknown() {
+								sourcePortPortMatchChoiceModel := NatPolicyPortMatchChoice{}
+								response.Diagnostics.Append(sourcePortModel.PortMatchChoice.As(ctx, &sourcePortPortMatchChoiceModel, basetypes.ObjectAsOptions{})...)
+								if response.Diagnostics.HasError() {
+									return
+								}
+
+								// resource modelToSpecNested BoolOfOneOfPointerField --> NoPortMatch
+								if !sourcePortPortMatchChoiceModel.NoPortMatch.IsNull() && !sourcePortPortMatchChoiceModel.NoPortMatch.IsUnknown() {
+									noPortMatchSpecBool := &ves_io_schema.PortMatcherType_NoPortMatch{}
+									noPortMatchSpecBool.NoPortMatch = &ves_io_schema.Empty{}
+									sourcePortSpec.PortMatch = noPortMatchSpecBool
+								}
+
+								// resource modelToSpecNested UintOfOneOfField --> Port
+								if !sourcePortPortMatchChoiceModel.Port.IsNull() {
+									portSpecUint := &ves_io_schema.PortMatcherType_Port{}
+									portSpecUint.Port = uint32(sourcePortPortMatchChoiceModel.Port.ValueInt64())
+									sourcePortSpec.PortMatch = portSpecUint
+								}
+
+								// resource modelToSpecNested StringOfOneOfField --> PortRanges
+								if !sourcePortPortMatchChoiceModel.PortRanges.IsNull() && !sourcePortPortMatchChoiceModel.PortRanges.IsUnknown() {
+									portRangesSpecStr := &ves_io_schema.PortMatcherType_PortRanges{}
+									portRangesSpecStr.PortRanges = string(sourcePortPortMatchChoiceModel.PortRanges.ValueString())
+									sourcePortSpec.PortMatch = portRangesSpecStr
+								}
+
+							}
+
+						}
+
+					}
+
+					// resource modelToSpecNested PointerOfOneOfField --> Udp
+					if !criteriaProtocolChoiceModel.Udp.IsNull() && !criteriaProtocolChoiceModel.Udp.IsUnknown() {
+						var natPolicyUdpModel NatPolicyUdp
+						response.Diagnostics.Append(criteriaProtocolChoiceModel.Udp.As(ctx, &natPolicyUdpModel, basetypes.ObjectAsOptions{})...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						udpOneOfSpec := &ves_io_schema_nat_policy.MatchCriteriaType_Udp{}
+						udpOneOfSpec.Udp = &ves_io_schema_nat_policy.PortConfiguration{}
+						criteriaSpec.ProtocolChoice = udpOneOfSpec
+
+						// resource modelToSpecNested PointerField --> DestinationPort
+						if !natPolicyUdpModel.DestinationPort.IsNull() && !natPolicyUdpModel.DestinationPort.IsUnknown() {
+							var destinationPortModel NatPolicyPortMatcherType
+							response.Diagnostics.Append(natPolicyUdpModel.DestinationPort.As(ctx, &destinationPortModel, basetypes.ObjectAsOptions{})...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+
+							destinationPortSpec := &ves_io_schema.PortMatcherType{}
+							udpOneOfSpec.Udp.DestinationPort = destinationPortSpec
+
+							// resource modelToSpecNested OneOfField --> PortMatch
+							if !destinationPortModel.PortMatchChoice.IsNull() && !destinationPortModel.PortMatchChoice.IsUnknown() {
+								destinationPortPortMatchChoiceModel := NatPolicyPortMatchChoice{}
+								response.Diagnostics.Append(destinationPortModel.PortMatchChoice.As(ctx, &destinationPortPortMatchChoiceModel, basetypes.ObjectAsOptions{})...)
+								if response.Diagnostics.HasError() {
+									return
+								}
+
+								// resource modelToSpecNested BoolOfOneOfPointerField --> NoPortMatch
+								if !destinationPortPortMatchChoiceModel.NoPortMatch.IsNull() && !destinationPortPortMatchChoiceModel.NoPortMatch.IsUnknown() {
+									noPortMatchSpecBool := &ves_io_schema.PortMatcherType_NoPortMatch{}
+									noPortMatchSpecBool.NoPortMatch = &ves_io_schema.Empty{}
+									destinationPortSpec.PortMatch = noPortMatchSpecBool
+								}
+
+								// resource modelToSpecNested UintOfOneOfField --> Port
+								if !destinationPortPortMatchChoiceModel.Port.IsNull() {
+									portSpecUint := &ves_io_schema.PortMatcherType_Port{}
+									portSpecUint.Port = uint32(destinationPortPortMatchChoiceModel.Port.ValueInt64())
+									destinationPortSpec.PortMatch = portSpecUint
+								}
+
+								// resource modelToSpecNested StringOfOneOfField --> PortRanges
+								if !destinationPortPortMatchChoiceModel.PortRanges.IsNull() && !destinationPortPortMatchChoiceModel.PortRanges.IsUnknown() {
+									portRangesSpecStr := &ves_io_schema.PortMatcherType_PortRanges{}
+									portRangesSpecStr.PortRanges = string(destinationPortPortMatchChoiceModel.PortRanges.ValueString())
+									destinationPortSpec.PortMatch = portRangesSpecStr
+								}
+
+							}
+
+						}
+
+						// resource modelToSpecNested PointerField --> SourcePort
+						if !natPolicyUdpModel.SourcePort.IsNull() && !natPolicyUdpModel.SourcePort.IsUnknown() {
+							var sourcePortModel NatPolicyPortMatcherType
+							response.Diagnostics.Append(natPolicyUdpModel.SourcePort.As(ctx, &sourcePortModel, basetypes.ObjectAsOptions{})...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+
+							sourcePortSpec := &ves_io_schema.PortMatcherType{}
+							udpOneOfSpec.Udp.SourcePort = sourcePortSpec
+
+							// resource modelToSpecNested OneOfField --> PortMatch
+							if !sourcePortModel.PortMatchChoice.IsNull() && !sourcePortModel.PortMatchChoice.IsUnknown() {
+								sourcePortPortMatchChoiceModel := NatPolicyPortMatchChoice{}
+								response.Diagnostics.Append(sourcePortModel.PortMatchChoice.As(ctx, &sourcePortPortMatchChoiceModel, basetypes.ObjectAsOptions{})...)
+								if response.Diagnostics.HasError() {
+									return
+								}
+
+								// resource modelToSpecNested BoolOfOneOfPointerField --> NoPortMatch
+								if !sourcePortPortMatchChoiceModel.NoPortMatch.IsNull() && !sourcePortPortMatchChoiceModel.NoPortMatch.IsUnknown() {
+									noPortMatchSpecBool := &ves_io_schema.PortMatcherType_NoPortMatch{}
+									noPortMatchSpecBool.NoPortMatch = &ves_io_schema.Empty{}
+									sourcePortSpec.PortMatch = noPortMatchSpecBool
+								}
+
+								// resource modelToSpecNested UintOfOneOfField --> Port
+								if !sourcePortPortMatchChoiceModel.Port.IsNull() {
+									portSpecUint := &ves_io_schema.PortMatcherType_Port{}
+									portSpecUint.Port = uint32(sourcePortPortMatchChoiceModel.Port.ValueInt64())
+									sourcePortSpec.PortMatch = portSpecUint
+								}
+
+								// resource modelToSpecNested StringOfOneOfField --> PortRanges
+								if !sourcePortPortMatchChoiceModel.PortRanges.IsNull() && !sourcePortPortMatchChoiceModel.PortRanges.IsUnknown() {
+									portRangesSpecStr := &ves_io_schema.PortMatcherType_PortRanges{}
+									portRangesSpecStr.PortRanges = string(sourcePortPortMatchChoiceModel.PortRanges.ValueString())
+									sourcePortSpec.PortMatch = portRangesSpecStr
+								}
+
+							}
+
+						}
+
+					}
+
+				}
+
 				// resource modelToSpecNested ArrayOfStringField --> SourceCidr
 				if !criteriaModel.SourceCidr.IsNull() && !criteriaModel.SourceCidr.IsUnknown() {
 					{
@@ -5663,6 +5889,232 @@ func (r *ResourceF5XCNatPolicy) Update(ctx context.Context, request resource.Upd
 						siteLocalNetworkSpecBool := &ves_io_schema_nat_policy.MatchCriteriaType_SiteLocalNetwork{}
 						siteLocalNetworkSpecBool.SiteLocalNetwork = &ves_io_schema.Empty{}
 						criteriaSpec.NetworkChoice = siteLocalNetworkSpecBool
+					}
+
+				}
+
+				// resource modelToSpecNested OneOfField --> ProtocolChoice
+				if !criteriaModel.ProtocolChoice.IsNull() && !criteriaModel.ProtocolChoice.IsUnknown() {
+					criteriaProtocolChoiceModel := NatPolicyProtoChoice{}
+					response.Diagnostics.Append(criteriaModel.ProtocolChoice.As(ctx, &criteriaProtocolChoiceModel, basetypes.ObjectAsOptions{})...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+
+					// resource modelToSpecNested BoolOfOneOfPointerField --> Any
+					if !criteriaProtocolChoiceModel.Any.IsNull() && !criteriaProtocolChoiceModel.Any.IsUnknown() {
+						anySpecBool := &ves_io_schema_nat_policy.MatchCriteriaType_Any{}
+						anySpecBool.Any = &ves_io_schema.Empty{}
+						criteriaSpec.ProtocolChoice = anySpecBool
+					}
+
+					// resource modelToSpecNested BoolOfOneOfPointerField --> Icmp
+					if !criteriaProtocolChoiceModel.Icmp.IsNull() && !criteriaProtocolChoiceModel.Icmp.IsUnknown() {
+						icmpSpecBool := &ves_io_schema_nat_policy.MatchCriteriaType_Icmp{}
+						icmpSpecBool.Icmp = &ves_io_schema.Empty{}
+						criteriaSpec.ProtocolChoice = icmpSpecBool
+					}
+
+					// resource modelToSpecNested PointerOfOneOfField --> Tcp
+					if !criteriaProtocolChoiceModel.Tcp.IsNull() && !criteriaProtocolChoiceModel.Tcp.IsUnknown() {
+						var natPolicyTcpModel NatPolicyTcp
+						response.Diagnostics.Append(criteriaProtocolChoiceModel.Tcp.As(ctx, &natPolicyTcpModel, basetypes.ObjectAsOptions{})...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						tcpOneOfSpec := &ves_io_schema_nat_policy.MatchCriteriaType_Tcp{}
+						tcpOneOfSpec.Tcp = &ves_io_schema_nat_policy.PortConfiguration{}
+						criteriaSpec.ProtocolChoice = tcpOneOfSpec
+
+						// resource modelToSpecNested PointerField --> DestinationPort
+						if !natPolicyTcpModel.DestinationPort.IsNull() && !natPolicyTcpModel.DestinationPort.IsUnknown() {
+							var destinationPortModel NatPolicyPortMatcherType
+							response.Diagnostics.Append(natPolicyTcpModel.DestinationPort.As(ctx, &destinationPortModel, basetypes.ObjectAsOptions{})...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+
+							destinationPortSpec := &ves_io_schema.PortMatcherType{}
+							tcpOneOfSpec.Tcp.DestinationPort = destinationPortSpec
+
+							// resource modelToSpecNested OneOfField --> PortMatch
+							if !destinationPortModel.PortMatchChoice.IsNull() && !destinationPortModel.PortMatchChoice.IsUnknown() {
+								destinationPortPortMatchChoiceModel := NatPolicyPortMatchChoice{}
+								response.Diagnostics.Append(destinationPortModel.PortMatchChoice.As(ctx, &destinationPortPortMatchChoiceModel, basetypes.ObjectAsOptions{})...)
+								if response.Diagnostics.HasError() {
+									return
+								}
+
+								// resource modelToSpecNested BoolOfOneOfPointerField --> NoPortMatch
+								if !destinationPortPortMatchChoiceModel.NoPortMatch.IsNull() && !destinationPortPortMatchChoiceModel.NoPortMatch.IsUnknown() {
+									noPortMatchSpecBool := &ves_io_schema.PortMatcherType_NoPortMatch{}
+									noPortMatchSpecBool.NoPortMatch = &ves_io_schema.Empty{}
+									destinationPortSpec.PortMatch = noPortMatchSpecBool
+								}
+
+								// resource modelToSpecNested UintOfOneOfField --> Port
+								if !destinationPortPortMatchChoiceModel.Port.IsNull() {
+									portSpecUint := &ves_io_schema.PortMatcherType_Port{}
+									portSpecUint.Port = uint32(destinationPortPortMatchChoiceModel.Port.ValueInt64())
+									destinationPortSpec.PortMatch = portSpecUint
+								}
+
+								// resource modelToSpecNested StringOfOneOfField --> PortRanges
+								if !destinationPortPortMatchChoiceModel.PortRanges.IsNull() && !destinationPortPortMatchChoiceModel.PortRanges.IsUnknown() {
+									portRangesSpecStr := &ves_io_schema.PortMatcherType_PortRanges{}
+									portRangesSpecStr.PortRanges = string(destinationPortPortMatchChoiceModel.PortRanges.ValueString())
+									destinationPortSpec.PortMatch = portRangesSpecStr
+								}
+
+							}
+
+						}
+
+						// resource modelToSpecNested PointerField --> SourcePort
+						if !natPolicyTcpModel.SourcePort.IsNull() && !natPolicyTcpModel.SourcePort.IsUnknown() {
+							var sourcePortModel NatPolicyPortMatcherType
+							response.Diagnostics.Append(natPolicyTcpModel.SourcePort.As(ctx, &sourcePortModel, basetypes.ObjectAsOptions{})...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+
+							sourcePortSpec := &ves_io_schema.PortMatcherType{}
+							tcpOneOfSpec.Tcp.SourcePort = sourcePortSpec
+
+							// resource modelToSpecNested OneOfField --> PortMatch
+							if !sourcePortModel.PortMatchChoice.IsNull() && !sourcePortModel.PortMatchChoice.IsUnknown() {
+								sourcePortPortMatchChoiceModel := NatPolicyPortMatchChoice{}
+								response.Diagnostics.Append(sourcePortModel.PortMatchChoice.As(ctx, &sourcePortPortMatchChoiceModel, basetypes.ObjectAsOptions{})...)
+								if response.Diagnostics.HasError() {
+									return
+								}
+
+								// resource modelToSpecNested BoolOfOneOfPointerField --> NoPortMatch
+								if !sourcePortPortMatchChoiceModel.NoPortMatch.IsNull() && !sourcePortPortMatchChoiceModel.NoPortMatch.IsUnknown() {
+									noPortMatchSpecBool := &ves_io_schema.PortMatcherType_NoPortMatch{}
+									noPortMatchSpecBool.NoPortMatch = &ves_io_schema.Empty{}
+									sourcePortSpec.PortMatch = noPortMatchSpecBool
+								}
+
+								// resource modelToSpecNested UintOfOneOfField --> Port
+								if !sourcePortPortMatchChoiceModel.Port.IsNull() {
+									portSpecUint := &ves_io_schema.PortMatcherType_Port{}
+									portSpecUint.Port = uint32(sourcePortPortMatchChoiceModel.Port.ValueInt64())
+									sourcePortSpec.PortMatch = portSpecUint
+								}
+
+								// resource modelToSpecNested StringOfOneOfField --> PortRanges
+								if !sourcePortPortMatchChoiceModel.PortRanges.IsNull() && !sourcePortPortMatchChoiceModel.PortRanges.IsUnknown() {
+									portRangesSpecStr := &ves_io_schema.PortMatcherType_PortRanges{}
+									portRangesSpecStr.PortRanges = string(sourcePortPortMatchChoiceModel.PortRanges.ValueString())
+									sourcePortSpec.PortMatch = portRangesSpecStr
+								}
+
+							}
+
+						}
+
+					}
+
+					// resource modelToSpecNested PointerOfOneOfField --> Udp
+					if !criteriaProtocolChoiceModel.Udp.IsNull() && !criteriaProtocolChoiceModel.Udp.IsUnknown() {
+						var natPolicyUdpModel NatPolicyUdp
+						response.Diagnostics.Append(criteriaProtocolChoiceModel.Udp.As(ctx, &natPolicyUdpModel, basetypes.ObjectAsOptions{})...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						udpOneOfSpec := &ves_io_schema_nat_policy.MatchCriteriaType_Udp{}
+						udpOneOfSpec.Udp = &ves_io_schema_nat_policy.PortConfiguration{}
+						criteriaSpec.ProtocolChoice = udpOneOfSpec
+
+						// resource modelToSpecNested PointerField --> DestinationPort
+						if !natPolicyUdpModel.DestinationPort.IsNull() && !natPolicyUdpModel.DestinationPort.IsUnknown() {
+							var destinationPortModel NatPolicyPortMatcherType
+							response.Diagnostics.Append(natPolicyUdpModel.DestinationPort.As(ctx, &destinationPortModel, basetypes.ObjectAsOptions{})...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+
+							destinationPortSpec := &ves_io_schema.PortMatcherType{}
+							udpOneOfSpec.Udp.DestinationPort = destinationPortSpec
+
+							// resource modelToSpecNested OneOfField --> PortMatch
+							if !destinationPortModel.PortMatchChoice.IsNull() && !destinationPortModel.PortMatchChoice.IsUnknown() {
+								destinationPortPortMatchChoiceModel := NatPolicyPortMatchChoice{}
+								response.Diagnostics.Append(destinationPortModel.PortMatchChoice.As(ctx, &destinationPortPortMatchChoiceModel, basetypes.ObjectAsOptions{})...)
+								if response.Diagnostics.HasError() {
+									return
+								}
+
+								// resource modelToSpecNested BoolOfOneOfPointerField --> NoPortMatch
+								if !destinationPortPortMatchChoiceModel.NoPortMatch.IsNull() && !destinationPortPortMatchChoiceModel.NoPortMatch.IsUnknown() {
+									noPortMatchSpecBool := &ves_io_schema.PortMatcherType_NoPortMatch{}
+									noPortMatchSpecBool.NoPortMatch = &ves_io_schema.Empty{}
+									destinationPortSpec.PortMatch = noPortMatchSpecBool
+								}
+
+								// resource modelToSpecNested UintOfOneOfField --> Port
+								if !destinationPortPortMatchChoiceModel.Port.IsNull() {
+									portSpecUint := &ves_io_schema.PortMatcherType_Port{}
+									portSpecUint.Port = uint32(destinationPortPortMatchChoiceModel.Port.ValueInt64())
+									destinationPortSpec.PortMatch = portSpecUint
+								}
+
+								// resource modelToSpecNested StringOfOneOfField --> PortRanges
+								if !destinationPortPortMatchChoiceModel.PortRanges.IsNull() && !destinationPortPortMatchChoiceModel.PortRanges.IsUnknown() {
+									portRangesSpecStr := &ves_io_schema.PortMatcherType_PortRanges{}
+									portRangesSpecStr.PortRanges = string(destinationPortPortMatchChoiceModel.PortRanges.ValueString())
+									destinationPortSpec.PortMatch = portRangesSpecStr
+								}
+
+							}
+
+						}
+
+						// resource modelToSpecNested PointerField --> SourcePort
+						if !natPolicyUdpModel.SourcePort.IsNull() && !natPolicyUdpModel.SourcePort.IsUnknown() {
+							var sourcePortModel NatPolicyPortMatcherType
+							response.Diagnostics.Append(natPolicyUdpModel.SourcePort.As(ctx, &sourcePortModel, basetypes.ObjectAsOptions{})...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+
+							sourcePortSpec := &ves_io_schema.PortMatcherType{}
+							udpOneOfSpec.Udp.SourcePort = sourcePortSpec
+
+							// resource modelToSpecNested OneOfField --> PortMatch
+							if !sourcePortModel.PortMatchChoice.IsNull() && !sourcePortModel.PortMatchChoice.IsUnknown() {
+								sourcePortPortMatchChoiceModel := NatPolicyPortMatchChoice{}
+								response.Diagnostics.Append(sourcePortModel.PortMatchChoice.As(ctx, &sourcePortPortMatchChoiceModel, basetypes.ObjectAsOptions{})...)
+								if response.Diagnostics.HasError() {
+									return
+								}
+
+								// resource modelToSpecNested BoolOfOneOfPointerField --> NoPortMatch
+								if !sourcePortPortMatchChoiceModel.NoPortMatch.IsNull() && !sourcePortPortMatchChoiceModel.NoPortMatch.IsUnknown() {
+									noPortMatchSpecBool := &ves_io_schema.PortMatcherType_NoPortMatch{}
+									noPortMatchSpecBool.NoPortMatch = &ves_io_schema.Empty{}
+									sourcePortSpec.PortMatch = noPortMatchSpecBool
+								}
+
+								// resource modelToSpecNested UintOfOneOfField --> Port
+								if !sourcePortPortMatchChoiceModel.Port.IsNull() {
+									portSpecUint := &ves_io_schema.PortMatcherType_Port{}
+									portSpecUint.Port = uint32(sourcePortPortMatchChoiceModel.Port.ValueInt64())
+									sourcePortSpec.PortMatch = portSpecUint
+								}
+
+								// resource modelToSpecNested StringOfOneOfField --> PortRanges
+								if !sourcePortPortMatchChoiceModel.PortRanges.IsNull() && !sourcePortPortMatchChoiceModel.PortRanges.IsUnknown() {
+									portRangesSpecStr := &ves_io_schema.PortMatcherType_PortRanges{}
+									portRangesSpecStr.PortRanges = string(sourcePortPortMatchChoiceModel.PortRanges.ValueString())
+									sourcePortSpec.PortMatch = portRangesSpecStr
+								}
+
+							}
+
+						}
+
 					}
 
 				}

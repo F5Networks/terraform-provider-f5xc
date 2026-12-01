@@ -28,7 +28,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -13836,7 +13835,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																									mapvalidator.SizeAtMost(128),
 																								},
 																								PlanModifiers: []planmodifier.Map{
-																									mapplanmodifier.UseStateForUnknown(),
+																									mapplanmodifier.UseNonNullStateForUnknown(),
 																								},
 																								NestedObject: schema.NestedAttributeObject{
 																									Attributes: map[string]schema.Attribute{
@@ -14077,9 +14076,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																Computed:            true,
 																Validators: []validator.Int64{
 																	int64validator.Between(0, 255),
-																},
-																PlanModifiers: []planmodifier.Int64{
-																	int64planmodifier.UseNonNullStateForUnknown(),
 																},
 															},
 															"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -14905,7 +14901,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -15146,9 +15142,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -15976,7 +15969,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -16217,9 +16210,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -17047,7 +17037,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -17288,9 +17278,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -18217,7 +18204,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																									mapvalidator.SizeAtMost(128),
 																								},
 																								PlanModifiers: []planmodifier.Map{
-																									mapplanmodifier.UseStateForUnknown(),
+																									mapplanmodifier.UseNonNullStateForUnknown(),
 																								},
 																								NestedObject: schema.NestedAttributeObject{
 																									Attributes: map[string]schema.Attribute{
@@ -18458,9 +18445,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																Computed:            true,
 																Validators: []validator.Int64{
 																	int64validator.Between(0, 255),
-																},
-																PlanModifiers: []planmodifier.Int64{
-																	int64planmodifier.UseNonNullStateForUnknown(),
 																},
 															},
 															"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -19286,7 +19270,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -19527,9 +19511,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -20357,7 +20338,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -20598,9 +20579,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -21527,7 +21505,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																									mapvalidator.SizeAtMost(128),
 																								},
 																								PlanModifiers: []planmodifier.Map{
-																									mapplanmodifier.UseStateForUnknown(),
+																									mapplanmodifier.UseNonNullStateForUnknown(),
 																								},
 																								NestedObject: schema.NestedAttributeObject{
 																									Attributes: map[string]schema.Attribute{
@@ -21768,9 +21746,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																Computed:            true,
 																Validators: []validator.Int64{
 																	int64validator.Between(0, 255),
-																},
-																PlanModifiers: []planmodifier.Int64{
-																	int64planmodifier.UseNonNullStateForUnknown(),
 																},
 															},
 															"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -22596,7 +22571,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -22837,9 +22812,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -23667,7 +23639,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -23908,9 +23880,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -24738,7 +24707,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -24979,9 +24948,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -25809,7 +25775,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -26050,9 +26016,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -26979,7 +26942,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																									mapvalidator.SizeAtMost(128),
 																								},
 																								PlanModifiers: []planmodifier.Map{
-																									mapplanmodifier.UseStateForUnknown(),
+																									mapplanmodifier.UseNonNullStateForUnknown(),
 																								},
 																								NestedObject: schema.NestedAttributeObject{
 																									Attributes: map[string]schema.Attribute{
@@ -27220,9 +27183,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																Computed:            true,
 																Validators: []validator.Int64{
 																	int64validator.Between(0, 255),
-																},
-																PlanModifiers: []planmodifier.Int64{
-																	int64planmodifier.UseNonNullStateForUnknown(),
 																},
 															},
 															"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -28048,7 +28008,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -28289,9 +28249,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -29119,7 +29076,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -29360,9 +29317,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -30190,7 +30144,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -30431,9 +30385,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -31261,7 +31212,7 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																											mapvalidator.SizeAtMost(128),
 																										},
 																										PlanModifiers: []planmodifier.Map{
-																											mapplanmodifier.UseStateForUnknown(),
+																											mapplanmodifier.UseNonNullStateForUnknown(),
 																										},
 																										NestedObject: schema.NestedAttributeObject{
 																											Attributes: map[string]schema.Attribute{
@@ -31502,9 +31453,6 @@ func (r *ResourceF5XCSecuremeshSiteV2) Schema(ctx context.Context, request resou
 																		Computed:            true,
 																		Validators: []validator.Int64{
 																			int64validator.Between(0, 255),
-																		},
-																		PlanModifiers: []planmodifier.Int64{
-																			int64planmodifier.UseNonNullStateForUnknown(),
 																		},
 																	},
 																	"site_to_site_connectivity_interface_choice": schema.SingleNestedAttribute{
@@ -35688,6 +35636,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 								}
 
+								// resource modelToSpecNested UintField --> Priority
+								if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+									notManagedSpec.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+								}
+
 								// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 								if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 									interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -36553,6 +36506,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -37424,6 +37382,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 									}
 
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 									if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 										interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -38291,6 +38254,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -39273,6 +39241,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 								}
 
+								// resource modelToSpecNested UintField --> Priority
+								if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+									notManagedSpec.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+								}
+
 								// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 								if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 									interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -40138,6 +40111,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -41007,6 +40985,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -41989,6 +41972,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 								}
 
+								// resource modelToSpecNested UintField --> Priority
+								if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+									notManagedSpec.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+								}
+
 								// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 								if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 									interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -42854,6 +42842,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -43725,6 +43718,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 									}
 
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 									if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 										interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -44594,6 +44592,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 									}
 
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 									if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 										interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -45461,6 +45464,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -46443,6 +46451,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 								}
 
+								// resource modelToSpecNested UintField --> Priority
+								if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+									notManagedSpec.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+								}
+
 								// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 								if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 									interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -47308,6 +47321,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -48179,6 +48197,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 									}
 
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 									if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 										interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -49048,6 +49071,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 									}
 
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 									if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 										interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -49915,6 +49943,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Create(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -114216,6 +114249,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 								}
 
+								// resource modelToSpecNested UintField --> Priority
+								if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+									notManagedSpec.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+								}
+
 								// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 								if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 									interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -115081,6 +115119,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -115952,6 +115995,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 									}
 
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 									if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 										interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -116819,6 +116867,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -117801,6 +117854,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 								}
 
+								// resource modelToSpecNested UintField --> Priority
+								if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+									notManagedSpec.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+								}
+
 								// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 								if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 									interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -118666,6 +118724,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -119535,6 +119598,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -120517,6 +120585,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 								}
 
+								// resource modelToSpecNested UintField --> Priority
+								if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+									notManagedSpec.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+								}
+
 								// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 								if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 									interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -121382,6 +121455,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -122253,6 +122331,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 									}
 
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 									if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 										interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -123122,6 +123205,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 									}
 
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 									if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 										interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -123989,6 +124077,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -124971,6 +125064,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 								}
 
+								// resource modelToSpecNested UintField --> Priority
+								if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+									notManagedSpec.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+								}
+
 								// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 								if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 									interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -125836,6 +125934,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
@@ -126707,6 +126810,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 									}
 
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 									if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 										interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -127576,6 +127684,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 									}
 
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice
 									if !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsNull() && !interfaceListElement.SiteToSiteConnectivityInterfaceChoice.IsUnknown() {
 										interfaceListSiteToSiteConnectivityInterfaceChoiceModel := SecuremeshSiteV2SiteToSiteConnectivityIfaceChoice{}
@@ -128443,6 +128556,11 @@ func (r *ResourceF5XCSecuremeshSiteV2) Update(ctx context.Context, request resou
 
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !interfaceListElement.Priority.IsNull() && !interfaceListElement.Priority.IsUnknown() {
+										notManagedOneOfSpec.NotManaged.NodeList[i].InterfaceList[ii].Priority = uint32(uint32(interfaceListElement.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> SiteToSiteConnectivityInterfaceChoice

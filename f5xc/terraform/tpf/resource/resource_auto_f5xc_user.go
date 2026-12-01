@@ -143,7 +143,7 @@ func (r *ResourceF5XCUser) Schema(ctx context.Context, request resource.SchemaRe
 				Description:         "Username This is an optional field meant to be used as username. Inside Volterra's UAM, email is already treated as user's username and as best practice, recommendation is to keep this same as email field. if not specified, this field will be set same as email field.",
 				MarkdownDescription: "Username This is an optional field meant to be used as username. Inside Volterra's UAM, email is already treated as user's username and as best practice, recommendation is to keep this same as email field. if not specified, this field will be set same as email field.",
 				Required:            false,
-				Optional:            true,
+				Optional:            false,
 				Computed:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),

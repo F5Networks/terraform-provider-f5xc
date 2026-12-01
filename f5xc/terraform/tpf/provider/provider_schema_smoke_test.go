@@ -37,9 +37,19 @@ type schemaAttribute interface {
 	GetMarkdownDescription() string
 }
 
-// dataSourceLookupKeys are the only top-level attributes a data source may
-// require. Every other input must be optional so a lookup by name works.
+// dataSourceLookupKeys are the default top-level attributes a standard data source
+// may require. Every other input must be optional so a lookup by name works.
 var dataSourceLookupKeys = map[string]bool{"name": true, "namespace": true}
+
+// dataSourceSpecificLookupKeys lists additional required lookup keys for manual
+// sub-resource data sources addressed by composite path parameters rather than name.
+var dataSourceSpecificLookupKeys = map[string]map[string]bool{
+	"f5xc_mobile_base_config": {
+		"bot_endpoint_policy": true,
+		"version":             true,
+		"index":               true,
+	},
+}
 
 // schemaWalkResult collects the findings of one schema walk.
 type schemaWalkResult struct {
@@ -241,7 +251,8 @@ func TestProviderDataSources_SchemaSmoke(t *testing.T) {
 
 			for name, a := range resp.Schema.Attributes {
 				if a.IsRequired() {
-					assert.True(t, dataSourceLookupKeys[name], "top-level attribute %q is required but is not a lookup key", name)
+					allowed := dataSourceLookupKeys[name] || dataSourceSpecificLookupKeys[typeName][name]
+					assert.True(t, allowed, "top-level attribute %q is required but is not a lookup key", name)
 				}
 			}
 		})

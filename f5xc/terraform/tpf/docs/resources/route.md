@@ -123,9 +123,6 @@ Optional:
 - `response_headers_to_remove` (List of String) Header to be removed from response List of keys of Headers to be removed from the HTTP response being sent towards downstream.
 - `service_policy` (Attributes) service_policy service policy configuration at route level which overrides configuration at virtual-host level (see [below for nested schema](#nestedatt--routes--service_policy))
 - `waf_exclusion_choice` (Attributes) Enable the WAF Exclusion functionality for VirtualHost WAF Exclusion details at the route level The WAF Exclusion is evaluated sequentially and can only be matched once per request.<br>Exactly one of `inherited_waf_exclusion` or `waf_exclusion_policy` must be specified when `waf_exclusion_choice` is configured. (see [below for nested schema](#nestedatt--routes--waf_exclusion_choice))
-
-Read-Only:
-
 - `waf_type` (Attributes) Enable the WAF (Web Application Firewall) functionality for Route WAF can be used to analyze inbound and outbound HTTP/HTTPS traffic. WAF can be configured either in BLOCKing Mode or ALERTing Mode. In BLOCKing mode if WAF detects suspicious inbound/outbound traffic it blocks the request or response. In ALERTing mode if suspicious traffic is detected, WAF generates ALERTs with details on the suspicious traffic (instead of blocking traffic). waf_type is the App Firewall profile to use. waf_type specified at route level overrides waf configuration at VirtualHost level (see [below for nested schema](#nestedatt--routes--waf_type))
 
 <a id="nestedatt--routes--route_action_choice"></a>
@@ -999,16 +996,16 @@ Read-Only:
 
 Optional:
 
-- `ref_type_choice` (Attributes) Web Application Firewall (WAF) WAF can be used to analyze inbound and outbound HTTP/HTTPS traffic. WAF can be configured either in BLOCKing Mode or ALERTing Mode. In BLOCKing mode if WAF detects suspicious inbound/outbound traffic it blocks the request or response. In ALERTing mode if suspicious traffic is detected, WAF generates ALERTs with details on the suspicious traffic (instead of blocking traffic). (see [below for nested schema](#nestedatt--routes--waf_type--ref_type_choice))
+- `ref_type_choice` (Attributes) Web Application Firewall (WAF) WAF can be used to analyze inbound and outbound HTTP/HTTPS traffic. WAF can be configured either in BLOCKing Mode or ALERTing Mode. In BLOCKing mode if WAF detects suspicious inbound/outbound traffic it blocks the request or response. In ALERTing mode if suspicious traffic is detected, WAF generates ALERTs with details on the suspicious traffic (instead of blocking traffic).<br>Exactly one of `app_firewall`, `disable_waf`, or `inherit_waf` must be specified when `ref_type_choice` is configured. (see [below for nested schema](#nestedatt--routes--waf_type--ref_type_choice))
 
 <a id="nestedatt--routes--waf_type--ref_type_choice"></a>
 ### Nested Schema for `routes.waf_type.ref_type_choice`
 
 Optional:
 
-- `app_firewall` (Attributes) app_firewall A direct reference to an App Firewall configuration object (see [below for nested schema](#nestedatt--routes--waf_type--ref_type_choice--app_firewall))
-- `disable_waf` (Boolean) disable app firewall No App Firewall enforcement
-- `inherit_waf` (Boolean) inherit app firewall Any App Firewall configuration that was configured on a higher level will be enforced
+- `app_firewall` (Attributes) app_firewall A direct reference to an App Firewall configuration object<br>Conflicts with `disable_waf` and `inherit_waf`. (see [below for nested schema](#nestedatt--routes--waf_type--ref_type_choice--app_firewall))
+- `disable_waf` (Boolean) disable app firewall No App Firewall enforcement<br>Conflicts with `app_firewall` and `inherit_waf`.
+- `inherit_waf` (Boolean) inherit app firewall Any App Firewall configuration that was configured on a higher level will be enforced<br>Conflicts with `app_firewall` and `disable_waf`.
 
 <a id="nestedatt--routes--waf_type--ref_type_choice--app_firewall"></a>
 ### Nested Schema for `routes.waf_type.ref_type_choice.app_firewall`

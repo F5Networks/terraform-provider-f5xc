@@ -28,7 +28,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -3607,7 +3606,7 @@ func (r *ResourceF5XCSecuremeshSite) Schema(ctx context.Context, request resourc
 																								)),
 																							},
 																							PlanModifiers: []planmodifier.Map{
-																								mapplanmodifier.UseStateForUnknown(),
+																								mapplanmodifier.UseNonNullStateForUnknown(),
 																							},
 																						},
 																						"interfaces_addressing_choice": schema.SingleNestedAttribute{
@@ -3714,7 +3713,7 @@ func (r *ResourceF5XCSecuremeshSite) Schema(ctx context.Context, request resourc
 																												mapvalidator.SizeAtMost(128),
 																											},
 																											PlanModifiers: []planmodifier.Map{
-																												mapplanmodifier.UseStateForUnknown(),
+																												mapplanmodifier.UseNonNullStateForUnknown(),
 																											},
 																											NestedObject: schema.NestedAttributeObject{
 																												Attributes: map[string]schema.Attribute{
@@ -4242,7 +4241,7 @@ func (r *ResourceF5XCSecuremeshSite) Schema(ctx context.Context, request resourc
 																												mapvalidator.SizeAtMost(128),
 																											},
 																											PlanModifiers: []planmodifier.Map{
-																												mapplanmodifier.UseStateForUnknown(),
+																												mapplanmodifier.UseNonNullStateForUnknown(),
 																											},
 																											NestedObject: schema.NestedAttributeObject{
 																												Attributes: map[string]schema.Attribute{
@@ -4358,15 +4357,12 @@ func (r *ResourceF5XCSecuremeshSite) Schema(ctx context.Context, request resourc
 																			MarkdownDescription: "Maximum Packet Size (MTU) Maximum packet size (Maximum Transfer Unit) of the interface When configured, mtu must be between 512 and 9000",
 																			Required:            false,
 																			Optional:            true,
-																			Computed:            true,
+																			Computed:            false,
 																			Validators: []validator.Int64{
 																				int64validator.Any(
 																					int64validator.Between(512, 9000),
 																					int64validator.OneOf(0),
 																				),
-																			},
-																			PlanModifiers: []planmodifier.Int64{
-																				int64planmodifier.UseNonNullStateForUnknown(),
 																			},
 																		},
 																		"network_choice": schema.SingleNestedAttribute{
@@ -4528,12 +4524,9 @@ func (r *ResourceF5XCSecuremeshSite) Schema(ctx context.Context, request resourc
 																			MarkdownDescription: "Priority Priority of the network interface when multiple network interfaces are present in outside network Greater the value, higher the priority",
 																			Required:            false,
 																			Optional:            true,
-																			Computed:            true,
+																			Computed:            false,
 																			Validators: []validator.Int64{
 																				int64validator.Between(0, 255),
-																			},
-																			PlanModifiers: []planmodifier.Int64{
-																				int64planmodifier.UseNonNullStateForUnknown(),
 																			},
 																		},
 																		"vlan_choice": schema.SingleNestedAttribute{
@@ -8152,6 +8145,11 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 
 									}
 
+									// resource modelToSpecNested UintField --> Mtu
+									if !securemeshSiteEthernetIfaceModel.Mtu.IsNull() && !securemeshSiteEthernetIfaceModel.Mtu.IsUnknown() {
+										ethernetInterfaceOneOfSpec.EthernetInterface.Mtu = uint32(uint32(securemeshSiteEthernetIfaceModel.Mtu.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> NetworkChoice
 									if !securemeshSiteEthernetIfaceModel.NetworkChoice.IsNull() && !securemeshSiteEthernetIfaceModel.NetworkChoice.IsUnknown() {
 										ethernetInterfaceNetworkChoiceModel := SecuremeshSiteNetChoice{}
@@ -8245,6 +8243,11 @@ func (r *ResourceF5XCSecuremeshSite) Create(ctx context.Context, request resourc
 											ethernetInterfaceOneOfSpec.EthernetInterface.PrimaryChoice = notPrimarySpecBool
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !securemeshSiteEthernetIfaceModel.Priority.IsNull() && !securemeshSiteEthernetIfaceModel.Priority.IsUnknown() {
+										ethernetInterfaceOneOfSpec.EthernetInterface.Priority = uint32(uint32(securemeshSiteEthernetIfaceModel.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> VlanChoice
@@ -22843,6 +22846,11 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 
 									}
 
+									// resource modelToSpecNested UintField --> Mtu
+									if !securemeshSiteEthernetIfaceModel.Mtu.IsNull() && !securemeshSiteEthernetIfaceModel.Mtu.IsUnknown() {
+										ethernetInterfaceOneOfSpec.EthernetInterface.Mtu = uint32(uint32(securemeshSiteEthernetIfaceModel.Mtu.ValueInt64()))
+									}
+
 									// resource modelToSpecNested OneOfField --> NetworkChoice
 									if !securemeshSiteEthernetIfaceModel.NetworkChoice.IsNull() && !securemeshSiteEthernetIfaceModel.NetworkChoice.IsUnknown() {
 										ethernetInterfaceNetworkChoiceModel := SecuremeshSiteNetChoice{}
@@ -22936,6 +22944,11 @@ func (r *ResourceF5XCSecuremeshSite) Update(ctx context.Context, request resourc
 											ethernetInterfaceOneOfSpec.EthernetInterface.PrimaryChoice = notPrimarySpecBool
 										}
 
+									}
+
+									// resource modelToSpecNested UintField --> Priority
+									if !securemeshSiteEthernetIfaceModel.Priority.IsNull() && !securemeshSiteEthernetIfaceModel.Priority.IsUnknown() {
+										ethernetInterfaceOneOfSpec.EthernetInterface.Priority = uint32(uint32(securemeshSiteEthernetIfaceModel.Priority.ValueInt64()))
 									}
 
 									// resource modelToSpecNested OneOfField --> VlanChoice

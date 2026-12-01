@@ -9,7 +9,6 @@ resources:
   dns_zone_record: https://docs.cloud.f5.com/docs-v2/api/dns-zone-rrset
   irule: https://docs.cloud.f5.com/docs-v2/api/bigcne-irule
   mitigated_domain: https://docs.cloud.f5.com/docs-v2/api/shape-client-side-defense-mitigated-domain
-  mobile_base_config: https://docs.cloud.f5.com/docs-v2/api/shape-bot-defense-mobile-base-config
   nginx_service_discovery: https://docs.cloud.f5.com/docs-v2/api/nginx-one-nginx-service-discovery
   protected_application: https://docs.cloud.f5.com/docs-v2/api/shape-bot-defense-protected-application
   protected_domain: https://docs.cloud.f5.com/docs-v2/api/shape-client-side-defense-protected-domain

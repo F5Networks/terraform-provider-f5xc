@@ -80,7 +80,6 @@ resources:
     log_receiver: https://docs.cloud.f5.com/docs-v2/api/log-receiver
     malicious_user_mitigation: https://docs.cloud.f5.com/docs-v2/api/malicious-user-mitigation
     mitigated_domain: https://docs.cloud.f5.com/docs-v2/api/mitigated-domain
-    mobile_base_config: https://docs.cloud.f5.com/docs-v2/api/mobile-base-config
     namespace: https://docs.cloud.f5.com/docs-v2/api/namespace
     nat_policy: https://docs.cloud.f5.com/docs-v2/api/nat-policy
     network_connector: https://docs.cloud.f5.com/docs-v2/api/network-connector

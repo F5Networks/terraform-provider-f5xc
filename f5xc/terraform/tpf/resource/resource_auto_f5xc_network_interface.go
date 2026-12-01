@@ -1628,7 +1628,7 @@ func (r *ResourceF5XCNetworkInterface) Schema(ctx context.Context, request resou
 													)),
 												},
 												PlanModifiers: []planmodifier.Map{
-													mapplanmodifier.UseStateForUnknown(),
+													mapplanmodifier.UseNonNullStateForUnknown(),
 												},
 											},
 											"interfaces_addressing_choice": schema.SingleNestedAttribute{
@@ -1735,7 +1735,7 @@ func (r *ResourceF5XCNetworkInterface) Schema(ctx context.Context, request resou
 																	mapvalidator.SizeAtMost(128),
 																},
 																PlanModifiers: []planmodifier.Map{
-																	mapplanmodifier.UseStateForUnknown(),
+																	mapplanmodifier.UseNonNullStateForUnknown(),
 																},
 																NestedObject: schema.NestedAttributeObject{
 																	Attributes: map[string]schema.Attribute{
@@ -2263,7 +2263,7 @@ func (r *ResourceF5XCNetworkInterface) Schema(ctx context.Context, request resou
 																	mapvalidator.SizeAtMost(128),
 																},
 																PlanModifiers: []planmodifier.Map{
-																	mapplanmodifier.UseStateForUnknown(),
+																	mapplanmodifier.UseNonNullStateForUnknown(),
 																},
 																NestedObject: schema.NestedAttributeObject{
 																	Attributes: map[string]schema.Attribute{
@@ -2865,7 +2865,7 @@ func (r *ResourceF5XCNetworkInterface) Schema(ctx context.Context, request resou
 															mapvalidator.SizeAtMost(128),
 														},
 														PlanModifiers: []planmodifier.Map{
-															mapplanmodifier.UseStateForUnknown(),
+															mapplanmodifier.UseNonNullStateForUnknown(),
 														},
 														NestedObject: schema.NestedAttributeObject{
 															Attributes: map[string]schema.Attribute{
@@ -4166,6 +4166,13 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 
 			}
 
+			// resource modelToSpecNested UintField --> Mtu
+			if !netIfaceEthernetIfaceModel.Mtu.IsNull() && !netIfaceEthernetIfaceModel.Mtu.IsUnknown() {
+				ethernetInterfaceOneOfSpec.EthernetInterface.Mtu = uint32(uint32(netIfaceEthernetIfaceModel.Mtu.ValueInt64()))
+			} else {
+				ethernetInterfaceOneOfSpec.EthernetInterface.Mtu = uint32(0)
+			}
+
 			// resource modelToSpecNested OneOfField --> NetworkChoice
 			if !netIfaceEthernetIfaceModel.NetworkChoice.IsNull() && !netIfaceEthernetIfaceModel.NetworkChoice.IsUnknown() {
 				ethernetInterfaceNetworkChoiceModel := NetIfaceNetChoice{}
@@ -4266,6 +4273,13 @@ func (r *ResourceF5XCNetworkInterface) Create(ctx context.Context, request resou
 					ethernetInterfaceOneOfSpec.EthernetInterface.PrimaryChoice = notPrimarySpecBool
 				}
 
+			}
+
+			// resource modelToSpecNested UintField --> Priority
+			if !netIfaceEthernetIfaceModel.Priority.IsNull() && !netIfaceEthernetIfaceModel.Priority.IsUnknown() {
+				ethernetInterfaceOneOfSpec.EthernetInterface.Priority = uint32(uint32(netIfaceEthernetIfaceModel.Priority.ValueInt64()))
+			} else {
+				ethernetInterfaceOneOfSpec.EthernetInterface.Priority = uint32(0)
 			}
 
 			// resource modelToSpecNested OneOfField --> VlanChoice
@@ -12128,6 +12142,13 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 
 			}
 
+			// resource modelToSpecNested UintField --> Mtu
+			if !netIfaceEthernetIfaceModel.Mtu.IsNull() && !netIfaceEthernetIfaceModel.Mtu.IsUnknown() {
+				ethernetInterfaceOneOfSpec.EthernetInterface.Mtu = uint32(uint32(netIfaceEthernetIfaceModel.Mtu.ValueInt64()))
+			} else {
+				ethernetInterfaceOneOfSpec.EthernetInterface.Mtu = uint32(0)
+			}
+
 			// resource modelToSpecNested OneOfField --> NetworkChoice
 			if !netIfaceEthernetIfaceModel.NetworkChoice.IsNull() && !netIfaceEthernetIfaceModel.NetworkChoice.IsUnknown() {
 				ethernetInterfaceNetworkChoiceModel := NetIfaceNetChoice{}
@@ -12228,6 +12249,13 @@ func (r *ResourceF5XCNetworkInterface) Update(ctx context.Context, request resou
 					ethernetInterfaceOneOfSpec.EthernetInterface.PrimaryChoice = notPrimarySpecBool
 				}
 
+			}
+
+			// resource modelToSpecNested UintField --> Priority
+			if !netIfaceEthernetIfaceModel.Priority.IsNull() && !netIfaceEthernetIfaceModel.Priority.IsUnknown() {
+				ethernetInterfaceOneOfSpec.EthernetInterface.Priority = uint32(uint32(netIfaceEthernetIfaceModel.Priority.ValueInt64()))
+			} else {
+				ethernetInterfaceOneOfSpec.EthernetInterface.Priority = uint32(0)
 			}
 
 			// resource modelToSpecNested OneOfField --> VlanChoice

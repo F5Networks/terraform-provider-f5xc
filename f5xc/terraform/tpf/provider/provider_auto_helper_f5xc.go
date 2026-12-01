@@ -429,6 +429,7 @@ func (p *F5XCProvider) Configure(ctx context.Context, req provider.ConfigureRequ
 func (p *F5XCProvider) DataSources(_ context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
 		// Manual Data Sources
+		dataSourcesManual.NewDataSourceF5XCMobileBaseConfig,
 		dataSourcesManual.NewDataSourceF5XCSiteState,
 
 		// Auto Generated Data Sources
@@ -527,7 +528,6 @@ func (p *F5XCProvider) DataSources(_ context.Context) []func() datasource.DataSo
 		dataSources.NewDataSourceF5XCBotEndpointPolicy,
 		dataSources.NewDataSourceF5XCBotInfrastructure,
 		dataSources.NewDataSourceF5XCBotNetworkPolicy,
-		dataSources.NewDataSourceF5XCMobileBaseConfig,
 		dataSources.NewDataSourceF5XCProtectedApplication,
 		dataSources.NewDataSourceF5XCAllowedDomain,
 		dataSources.NewDataSourceF5XCMitigatedDomain,
@@ -664,7 +664,6 @@ func (p *F5XCProvider) Resources(_ context.Context) []func() resource.Resource {
 		resources.NewResourceF5XCLogReceiver,
 		resources.NewResourceF5XCMaliciousUserMitigation,
 		resources.NewResourceF5XCMitigatedDomain,
-		resources.NewResourceF5XCMobileBaseConfig,
 		resources.NewResourceF5XCNamespace,
 		resources.NewResourceF5XCNatPolicy,
 		resources.NewResourceF5XCNetworkConnector,

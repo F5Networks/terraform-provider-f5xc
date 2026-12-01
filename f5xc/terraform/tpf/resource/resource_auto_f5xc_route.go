@@ -31,7 +31,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -3485,9 +3484,6 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 														Validators: []validator.Int64{
 															int64validator.AtMost(65535),
 														},
-														PlanModifiers: []planmodifier.Int64{
-															int64planmodifier.UseNonNullStateForUnknown(),
-														},
 													},
 												},
 											},
@@ -4074,9 +4070,6 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 											Validators: []validator.Int64{
 												int64validator.AtMost(1800000),
 											},
-											PlanModifiers: []planmodifier.Int64{
-												int64planmodifier.UseNonNullStateForUnknown(),
-											},
 										},
 										"web_socket_config": schema.SingleNestedAttribute{
 											Description:         "web_socket_config Websocket configuration for each route",
@@ -4356,7 +4349,7 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 							Description:         "Enable the WAF (Web Application Firewall) functionality for Route WAF can be used to analyze inbound and outbound HTTP/HTTPS traffic. WAF can be configured either in BLOCKing Mode or ALERTing Mode. In BLOCKing mode if WAF detects suspicious inbound/outbound traffic it blocks the request or response. In ALERTing mode if suspicious traffic is detected, WAF generates ALERTs with details on the suspicious traffic (instead of blocking traffic). waf_type is the App Firewall profile to use. waf_type specified at route level overrides waf configuration at VirtualHost level",
 							MarkdownDescription: "Enable the WAF (Web Application Firewall) functionality for Route WAF can be used to analyze inbound and outbound HTTP/HTTPS traffic. WAF can be configured either in BLOCKing Mode or ALERTing Mode. In BLOCKing mode if WAF detects suspicious inbound/outbound traffic it blocks the request or response. In ALERTing mode if suspicious traffic is detected, WAF generates ALERTs with details on the suspicious traffic (instead of blocking traffic). waf_type is the App Firewall profile to use. waf_type specified at route level overrides waf configuration at VirtualHost level",
 							Required:            false,
-							Optional:            false,
+							Optional:            true,
 							Computed:            true,
 							PlanModifiers: []planmodifier.Object{
 								objectplanmodifier.UseNonNullStateForUnknown(),
@@ -4364,7 +4357,7 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 							Attributes: map[string]schema.Attribute{
 								"ref_type_choice": schema.SingleNestedAttribute{
 									Description:         "Web Application Firewall (WAF) WAF can be used to analyze inbound and outbound HTTP/HTTPS traffic. WAF can be configured either in BLOCKing Mode or ALERTing Mode. In BLOCKing mode if WAF detects suspicious inbound/outbound traffic it blocks the request or response. In ALERTing mode if suspicious traffic is detected, WAF generates ALERTs with details on the suspicious traffic (instead of blocking traffic).",
-									MarkdownDescription: "Web Application Firewall (WAF) WAF can be used to analyze inbound and outbound HTTP/HTTPS traffic. WAF can be configured either in BLOCKing Mode or ALERTing Mode. In BLOCKing mode if WAF detects suspicious inbound/outbound traffic it blocks the request or response. In ALERTing mode if suspicious traffic is detected, WAF generates ALERTs with details on the suspicious traffic (instead of blocking traffic).",
+									MarkdownDescription: "Web Application Firewall (WAF) WAF can be used to analyze inbound and outbound HTTP/HTTPS traffic. WAF can be configured either in BLOCKing Mode or ALERTing Mode. In BLOCKing mode if WAF detects suspicious inbound/outbound traffic it blocks the request or response. In ALERTing mode if suspicious traffic is detected, WAF generates ALERTs with details on the suspicious traffic (instead of blocking traffic).<br>Exactly one of `app_firewall`, `disable_waf`, or `inherit_waf` must be specified when `ref_type_choice` is configured.",
 									Required:            false,
 									Optional:            true,
 									Computed:            true,
@@ -4381,7 +4374,7 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 									Attributes: map[string]schema.Attribute{
 										"app_firewall": schema.SingleNestedAttribute{
 											Description:         "app_firewall A direct reference to an App Firewall configuration object",
-											MarkdownDescription: "app_firewall A direct reference to an App Firewall configuration object",
+											MarkdownDescription: "app_firewall A direct reference to an App Firewall configuration object<br>Conflicts with `disable_waf` and `inherit_waf`.",
 											Required:            false,
 											Optional:            true,
 											Computed:            false,
@@ -4434,7 +4427,7 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 										},
 										"disable_waf": schema.BoolAttribute{
 											Description:         "disable app firewall No App Firewall enforcement",
-											MarkdownDescription: "disable app firewall No App Firewall enforcement",
+											MarkdownDescription: "disable app firewall No App Firewall enforcement<br>Conflicts with `app_firewall` and `inherit_waf`.",
 											Required:            false,
 											Optional:            true,
 											Computed:            false,
@@ -4444,7 +4437,7 @@ func (r *ResourceF5XCRoute) Schema(ctx context.Context, request resource.SchemaR
 										},
 										"inherit_waf": schema.BoolAttribute{
 											Description:         "inherit app firewall Any App Firewall configuration that was configured on a higher level will be enforced",
-											MarkdownDescription: "inherit app firewall Any App Firewall configuration that was configured on a higher level will be enforced",
+											MarkdownDescription: "inherit app firewall Any App Firewall configuration that was configured on a higher level will be enforced<br>Conflicts with `app_firewall` and `disable_waf`.",
 											Required:            false,
 											Optional:            true,
 											Computed:            false,
@@ -6085,6 +6078,20 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 								}
 							}
 
+							// resource modelToSpecNested MapOfStringField --> EndpointSubsets
+							if !destinationsElement.EndpointSubsets.IsNull() && !destinationsElement.EndpointSubsets.IsUnknown() {
+								var mapOfString map[string]string
+								diags = destinationsElement.EndpointSubsets.ElementsAs(ctx, &mapOfString, false)
+								response.Diagnostics.Append(diags...)
+								if response.Diagnostics.HasError() {
+									return
+								}
+
+								destinationsSpec[ii].EndpointSubsets = mapOfString
+							} else {
+								destinationsSpec[ii].EndpointSubsets = nil
+							}
+
 							// resource modelToSpecNested UintField --> Priority
 							if !destinationsElement.Priority.IsNull() && !destinationsElement.Priority.IsUnknown() {
 								routeDestinationOneOfSpec.RouteDestination.Destinations[ii].Priority = uint32(uint32(destinationsElement.Priority.ValueInt64()))
@@ -6092,7 +6099,26 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 								routeDestinationOneOfSpec.RouteDestination.Destinations[ii].Priority = uint32(1)
 							}
 
+							// resource modelToSpecNested UintField --> Weight
+							if !destinationsElement.Weight.IsNull() && !destinationsElement.Weight.IsUnknown() {
+								routeDestinationOneOfSpec.RouteDestination.Destinations[ii].Weight = uint32(uint32(destinationsElement.Weight.ValueInt64()))
+							}
+
 						}
+					}
+
+					// resource modelToSpecNested MapOfStringField --> EndpointSubsets
+					if !routeRouteDestModel.EndpointSubsets.IsNull() && !routeRouteDestModel.EndpointSubsets.IsUnknown() {
+						var mapOfString map[string]string
+						diags = routeRouteDestModel.EndpointSubsets.ElementsAs(ctx, &mapOfString, false)
+						response.Diagnostics.Append(diags...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+
+						routeDestinationOneOfSpec.RouteDestination.EndpointSubsets = mapOfString
+					} else {
+						routeDestinationOneOfSpec.RouteDestination.EndpointSubsets = nil
 					}
 
 					// resource modelToSpecNested ArrayOfPointerField --> HashPolicy
@@ -6580,6 +6606,11 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 
 					}
 
+					// resource modelToSpecNested UintField --> Timeout
+					if !routeRouteDestModel.Timeout.IsNull() && !routeRouteDestModel.Timeout.IsUnknown() {
+						routeDestinationOneOfSpec.RouteDestination.Timeout = uint32(uint32(routeRouteDestModel.Timeout.ValueInt64()))
+					}
+
 					// resource modelToSpecNested PointerField --> WebSocketConfig
 					if !routeRouteDestModel.WebSocketConfig.IsNull() && !routeRouteDestModel.WebSocketConfig.IsUnknown() {
 						var webSocketConfigModel RouteWebsocketConfigType
@@ -6779,6 +6810,92 @@ func (r *ResourceF5XCRoute) Create(ctx context.Context, request resource.CreateR
 					}
 
 				}
+			}
+
+			// resource modelToSpecNested PointerField --> WafType
+			if !routesElement.WafType.IsNull() && !routesElement.WafType.IsUnknown() {
+				var wafTypeModel RouteWafType
+				response.Diagnostics.Append(routesElement.WafType.As(ctx, &wafTypeModel, basetypes.ObjectAsOptions{})...)
+				if response.Diagnostics.HasError() {
+					return
+				}
+
+				wafTypeSpec := &ves_io_schema.WafType{}
+				wafTypeSpec.RefType = &ves_io_schema.WafType_InheritWaf{
+					InheritWaf: &ves_io_schema.Empty{},
+				}
+				routesSpec[i].WafType = wafTypeSpec
+
+				// resource modelToSpecNested OneOfField --> RefType
+				if !wafTypeModel.RefTypeChoice.IsNull() && !wafTypeModel.RefTypeChoice.IsUnknown() {
+					wafTypeRefTypeChoiceModel := RouteRefTypeChoice{}
+					response.Diagnostics.Append(wafTypeModel.RefTypeChoice.As(ctx, &wafTypeRefTypeChoiceModel, basetypes.ObjectAsOptions{})...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+
+					// resource modelToSpecNested PointerOfOneOfField --> AppFirewall
+					if !wafTypeRefTypeChoiceModel.AppFirewall.IsNull() && !wafTypeRefTypeChoiceModel.AppFirewall.IsUnknown() {
+						var routeAppFirewallModel RouteAppFirewall
+						response.Diagnostics.Append(wafTypeRefTypeChoiceModel.AppFirewall.As(ctx, &routeAppFirewallModel, basetypes.ObjectAsOptions{})...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						appFirewallOneOfSpec := &ves_io_schema.WafType_AppFirewall{}
+						appFirewallOneOfSpec.AppFirewall = &ves_io_schema.AppFirewallRefType{}
+						wafTypeSpec.RefType = appFirewallOneOfSpec
+
+						// resource modelToSpecNested RequiredArrayOfPointerField --> AppFirewall
+						if !routeAppFirewallModel.AppFirewall.IsNull() && !routeAppFirewallModel.AppFirewall.IsUnknown() && len(routeAppFirewallModel.AppFirewall.Elements()) > 0 {
+							// 1. Convert the types.List into a slice of the model's Go struct
+							var appFirewallElements []ObjectRefTypeModel
+							response.Diagnostics.Append(routeAppFirewallModel.AppFirewall.ElementsAs(ctx, &appFirewallElements, false)...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+
+							// 2. Initialize the spec slice
+							appFirewallSpec := make([]*ves_io_schema.ObjectRefType, len(appFirewallElements))
+							appFirewallOneOfSpec.AppFirewall.AppFirewall = appFirewallSpec
+
+							// 3. Iterate over the converted Go slice
+							for ii, appFirewallElement := range appFirewallElements {
+								// Initialize the spec struct for the current element
+								appFirewallOneOfSpec.AppFirewall.AppFirewall[ii] = &ves_io_schema.ObjectRefType{}
+
+								// Recursively process nested elements
+
+								// resource modelToSpecNested RequiredStringField --> Name
+								if !appFirewallElement.Name.IsNull() && !appFirewallElement.Name.IsUnknown() {
+									appFirewallOneOfSpec.AppFirewall.AppFirewall[ii].Name = string(appFirewallElement.Name.ValueString())
+								}
+
+								// resource modelToSpecNested RequiredStringField --> Namespace
+								if !appFirewallElement.Namespace.IsNull() && !appFirewallElement.Namespace.IsUnknown() {
+									appFirewallOneOfSpec.AppFirewall.AppFirewall[ii].Namespace = string(appFirewallElement.Namespace.ValueString())
+								}
+
+							}
+						}
+
+					}
+
+					// resource modelToSpecNested BoolOfOneOfPointerField --> DisableWaf
+					if !wafTypeRefTypeChoiceModel.DisableWaf.IsNull() && !wafTypeRefTypeChoiceModel.DisableWaf.IsUnknown() {
+						disableWafSpecBool := &ves_io_schema.WafType_DisableWaf{}
+						disableWafSpecBool.DisableWaf = &ves_io_schema.Empty{}
+						wafTypeSpec.RefType = disableWafSpecBool
+					}
+
+					// resource modelToSpecNested BoolOfOneOfPointerField --> InheritWaf
+					if !wafTypeRefTypeChoiceModel.InheritWaf.IsNull() && !wafTypeRefTypeChoiceModel.InheritWaf.IsUnknown() {
+						inheritWafSpecBool := &ves_io_schema.WafType_InheritWaf{}
+						inheritWafSpecBool.InheritWaf = &ves_io_schema.Empty{}
+						wafTypeSpec.RefType = inheritWafSpecBool
+					}
+
+				}
+
 			}
 
 		}
@@ -16417,6 +16534,20 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 								}
 							}
 
+							// resource modelToSpecNested MapOfStringField --> EndpointSubsets
+							if !destinationsElement.EndpointSubsets.IsNull() && !destinationsElement.EndpointSubsets.IsUnknown() {
+								var mapOfString map[string]string
+								diags = destinationsElement.EndpointSubsets.ElementsAs(ctx, &mapOfString, false)
+								response.Diagnostics.Append(diags...)
+								if response.Diagnostics.HasError() {
+									return
+								}
+
+								destinationsSpec[ii].EndpointSubsets = mapOfString
+							} else {
+								destinationsSpec[ii].EndpointSubsets = nil
+							}
+
 							// resource modelToSpecNested UintField --> Priority
 							if !destinationsElement.Priority.IsNull() && !destinationsElement.Priority.IsUnknown() {
 								routeDestinationOneOfSpec.RouteDestination.Destinations[ii].Priority = uint32(uint32(destinationsElement.Priority.ValueInt64()))
@@ -16424,7 +16555,26 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 								routeDestinationOneOfSpec.RouteDestination.Destinations[ii].Priority = uint32(1)
 							}
 
+							// resource modelToSpecNested UintField --> Weight
+							if !destinationsElement.Weight.IsNull() && !destinationsElement.Weight.IsUnknown() {
+								routeDestinationOneOfSpec.RouteDestination.Destinations[ii].Weight = uint32(uint32(destinationsElement.Weight.ValueInt64()))
+							}
+
 						}
+					}
+
+					// resource modelToSpecNested MapOfStringField --> EndpointSubsets
+					if !routeRouteDestModel.EndpointSubsets.IsNull() && !routeRouteDestModel.EndpointSubsets.IsUnknown() {
+						var mapOfString map[string]string
+						diags = routeRouteDestModel.EndpointSubsets.ElementsAs(ctx, &mapOfString, false)
+						response.Diagnostics.Append(diags...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+
+						routeDestinationOneOfSpec.RouteDestination.EndpointSubsets = mapOfString
+					} else {
+						routeDestinationOneOfSpec.RouteDestination.EndpointSubsets = nil
 					}
 
 					// resource modelToSpecNested ArrayOfPointerField --> HashPolicy
@@ -16912,6 +17062,11 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 
 					}
 
+					// resource modelToSpecNested UintField --> Timeout
+					if !routeRouteDestModel.Timeout.IsNull() && !routeRouteDestModel.Timeout.IsUnknown() {
+						routeDestinationOneOfSpec.RouteDestination.Timeout = uint32(uint32(routeRouteDestModel.Timeout.ValueInt64()))
+					}
+
 					// resource modelToSpecNested PointerField --> WebSocketConfig
 					if !routeRouteDestModel.WebSocketConfig.IsNull() && !routeRouteDestModel.WebSocketConfig.IsUnknown() {
 						var webSocketConfigModel RouteWebsocketConfigType
@@ -17111,6 +17266,92 @@ func (r *ResourceF5XCRoute) Update(ctx context.Context, request resource.UpdateR
 					}
 
 				}
+			}
+
+			// resource modelToSpecNested PointerField --> WafType
+			if !routesElement.WafType.IsNull() && !routesElement.WafType.IsUnknown() {
+				var wafTypeModel RouteWafType
+				response.Diagnostics.Append(routesElement.WafType.As(ctx, &wafTypeModel, basetypes.ObjectAsOptions{})...)
+				if response.Diagnostics.HasError() {
+					return
+				}
+
+				wafTypeSpec := &ves_io_schema.WafType{}
+				wafTypeSpec.RefType = &ves_io_schema.WafType_InheritWaf{
+					InheritWaf: &ves_io_schema.Empty{},
+				}
+				routesSpec[i].WafType = wafTypeSpec
+
+				// resource modelToSpecNested OneOfField --> RefType
+				if !wafTypeModel.RefTypeChoice.IsNull() && !wafTypeModel.RefTypeChoice.IsUnknown() {
+					wafTypeRefTypeChoiceModel := RouteRefTypeChoice{}
+					response.Diagnostics.Append(wafTypeModel.RefTypeChoice.As(ctx, &wafTypeRefTypeChoiceModel, basetypes.ObjectAsOptions{})...)
+					if response.Diagnostics.HasError() {
+						return
+					}
+
+					// resource modelToSpecNested PointerOfOneOfField --> AppFirewall
+					if !wafTypeRefTypeChoiceModel.AppFirewall.IsNull() && !wafTypeRefTypeChoiceModel.AppFirewall.IsUnknown() {
+						var routeAppFirewallModel RouteAppFirewall
+						response.Diagnostics.Append(wafTypeRefTypeChoiceModel.AppFirewall.As(ctx, &routeAppFirewallModel, basetypes.ObjectAsOptions{})...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						appFirewallOneOfSpec := &ves_io_schema.WafType_AppFirewall{}
+						appFirewallOneOfSpec.AppFirewall = &ves_io_schema.AppFirewallRefType{}
+						wafTypeSpec.RefType = appFirewallOneOfSpec
+
+						// resource modelToSpecNested RequiredArrayOfPointerField --> AppFirewall
+						if !routeAppFirewallModel.AppFirewall.IsNull() && !routeAppFirewallModel.AppFirewall.IsUnknown() && len(routeAppFirewallModel.AppFirewall.Elements()) > 0 {
+							// 1. Convert the types.List into a slice of the model's Go struct
+							var appFirewallElements []ObjectRefTypeModel
+							response.Diagnostics.Append(routeAppFirewallModel.AppFirewall.ElementsAs(ctx, &appFirewallElements, false)...)
+							if response.Diagnostics.HasError() {
+								return
+							}
+
+							// 2. Initialize the spec slice
+							appFirewallSpec := make([]*ves_io_schema.ObjectRefType, len(appFirewallElements))
+							appFirewallOneOfSpec.AppFirewall.AppFirewall = appFirewallSpec
+
+							// 3. Iterate over the converted Go slice
+							for ii, appFirewallElement := range appFirewallElements {
+								// Initialize the spec struct for the current element
+								appFirewallOneOfSpec.AppFirewall.AppFirewall[ii] = &ves_io_schema.ObjectRefType{}
+
+								// Recursively process nested elements
+
+								// resource modelToSpecNested RequiredStringField --> Name
+								if !appFirewallElement.Name.IsNull() && !appFirewallElement.Name.IsUnknown() {
+									appFirewallOneOfSpec.AppFirewall.AppFirewall[ii].Name = string(appFirewallElement.Name.ValueString())
+								}
+
+								// resource modelToSpecNested RequiredStringField --> Namespace
+								if !appFirewallElement.Namespace.IsNull() && !appFirewallElement.Namespace.IsUnknown() {
+									appFirewallOneOfSpec.AppFirewall.AppFirewall[ii].Namespace = string(appFirewallElement.Namespace.ValueString())
+								}
+
+							}
+						}
+
+					}
+
+					// resource modelToSpecNested BoolOfOneOfPointerField --> DisableWaf
+					if !wafTypeRefTypeChoiceModel.DisableWaf.IsNull() && !wafTypeRefTypeChoiceModel.DisableWaf.IsUnknown() {
+						disableWafSpecBool := &ves_io_schema.WafType_DisableWaf{}
+						disableWafSpecBool.DisableWaf = &ves_io_schema.Empty{}
+						wafTypeSpec.RefType = disableWafSpecBool
+					}
+
+					// resource modelToSpecNested BoolOfOneOfPointerField --> InheritWaf
+					if !wafTypeRefTypeChoiceModel.InheritWaf.IsNull() && !wafTypeRefTypeChoiceModel.InheritWaf.IsUnknown() {
+						inheritWafSpecBool := &ves_io_schema.WafType_InheritWaf{}
+						inheritWafSpecBool.InheritWaf = &ves_io_schema.Empty{}
+						wafTypeSpec.RefType = inheritWafSpecBool
+					}
+
+				}
+
 			}
 
 		}

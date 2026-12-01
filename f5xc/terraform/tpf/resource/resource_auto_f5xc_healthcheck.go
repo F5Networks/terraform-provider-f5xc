@@ -316,7 +316,7 @@ func (r *ResourceF5XCHealthcheck) Schema(ctx context.Context, request resource.S
 									mapvalidator.SizeAtMost(16),
 								},
 								PlanModifiers: []planmodifier.Map{
-									mapplanmodifier.UseStateForUnknown(),
+									mapplanmodifier.UseNonNullStateForUnknown(),
 								},
 							},
 							"host_header_choice": schema.SingleNestedAttribute{

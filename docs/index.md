@@ -21,8 +21,8 @@ description: |-
 The F5 XC provider manages F5 Distributed Cloud Services (formerly Volterra)
 resources, including load balancers, origin pools, and sites.
 
-For production configuration, see the [Authentication](guides/authentication.md) and
-[Request throttling](guides/request-throttling.md) guides.
+For production configuration, see the [Authentication](guides/authentication.md),
+[Request throttling](guides/request-throttling.md), and [Origin Pool Delete](guides/origin-pool-delete.md) guides.
 
 ## Example Usage
 
@@ -256,6 +256,24 @@ Terraform identifies set elements by the values of all their fields, which has t
 - **Element changes are shown as remove plus add.** Changing any field of a set element is displayed as one element removed and another added, not as an in-place update.
 - **Computed fields in set elements** cannot be matched to prior state across element changes and may be shown as `(known after apply)`.
 
+### NAT Policy Protocol Matching
+
+In [`f5xc_nat_policy`](resources/nat_policy.md), the `rules[*].criteria.protocol_choice` attribute allows selecting `any`, `icmp`, `tcp`, or `udp` (including nested `source_port` and `destination_port` `port_match_choice` blocks for `tcp` and `udp`).
+
+Although the provider serializes the configured `protocol_choice` branch and port matchers in `Create` and `Update` payloads, a known upstream issue in the F5 XC API service currently accepts `icmp`, `tcp`, and `udp` configurations with `HTTP 200 OK` while resetting the stored match criteria on the backend to `any` (`protocol: "ALL"`) and clearing `source_port` and `destination_port`.
+
+> [!WARNING]
+> Until the upstream F5 XC API issue is resolved, [`f5xc_nat_policy`](resources/nat_policy.md) rules configured with `icmp`, `tcp`, or `udp` (and any `source_port` or `destination_port` restrictions) are persisted and evaluated by the F5 XC backend as matching **all protocols and all ports** (`any`). Do not rely on `protocol_choice` in `f5xc_nat_policy` as a security control; enforce protocol and port filtering with network policy or firewall resources where required.
+
+#### State Preservation and Import Behavior
+
+- **Apply and Refresh (`terraform apply` / `terraform plan`):** To prevent `Provider produced inconsistent result after apply` errors while the API returns the fallback `any` branch, the provider preserves the configured `protocol_choice` branch in `terraform.tfstate`. Once the upstream F5 XC API honors `protocol_choice`, existing configurations will take effect on a subsequent update without HCL changes.
+- **Import (`terraform import` / `import` block):** Importing an existing `f5xc_nat_policy` without prior Terraform state reads the backend's stored `protocol_choice = { any = true }` value. If your configuration specifies `icmp`, `tcp`, or `udp`, Terraform will show a plan diff to apply the configured branch.
+
+### Origin Pool Delete and Load Balancer References
+
+When you delete an [`f5xc_origin_pool`](resources/origin_pool.md) that a load balancer uses, the F5 XC API returns `HTTP 409`. To let the provider remove the origin pool from `f5xc_http_loadbalancer` resources before the delete, apply `labels = { "f5xc-terraform/unbind-group" = "true" }` to the origin pool and to the load balancers in an earlier apply. Refer to the [Origin Pool Delete](guides/origin-pool-delete.md) guide.
+
 ## Resources
 
 - [f5xc_active_alert_policies](resources/active_alert_policies.md)
@@ -341,7 +359,6 @@ Terraform identifies set elements by the values of all their fields, which has t
 - [f5xc_log_receiver](resources/log_receiver.md)
 - [f5xc_malicious_user_mitigation](resources/malicious_user_mitigation.md)
 - [f5xc_mitigated_domain](resources/mitigated_domain.md)
-- [f5xc_mobile_base_config](resources/mobile_base_config.md)
 - [f5xc_namespace](resources/namespace.md)
 - [f5xc_nat_policy](resources/nat_policy.md)
 - [f5xc_network_connector](resources/network_connector.md)

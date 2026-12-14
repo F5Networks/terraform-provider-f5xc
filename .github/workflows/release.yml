@@ -36,7 +36,7 @@ jobs:
           fi
           # Remove leading 'v' for artifact filenames (e.g. v0.3.1 -> 0.3.1)
           VERSION="${TAG#v}"
-          
+
           echo "tag=${TAG}" >> $GITHUB_OUTPUT
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
 
@@ -85,6 +85,39 @@ jobs:
             -o RELEASE_NOTES.md \
             "${BASE_URL}/RELEASE_NOTES.md"
           test -s RELEASE_NOTES.md
+
+      - name: Verify Linux binaries are statically linked
+        run: |
+          set -euo pipefail
+          for BIN in \
+            raw_binaries/terraform-provider-f5xc_linux_amd64 \
+            raw_binaries/terraform-provider-f5xc_linux_arm64; do
+            echo "Inspecting ${BIN}..."
+            FILE_OUT="$(file "${BIN}")"
+            echo "  ${FILE_OUT}"
+
+            if ! echo "${FILE_OUT}" | grep -q "statically linked"; then
+              echo "::error::${BIN} is not statically linked (must be built with CGO_ENABLED=0)"
+              exit 1
+            fi
+
+            if readelf -lW "${BIN}" | grep -Eq '^[[:space:]]+(INTERP|DYNAMIC)([[:space:]]|$)'; then
+              echo "::error::${BIN} contains dynamic ELF segments (INTERP/DYNAMIC)"
+              exit 1
+            fi
+          done
+
+          if command -v go >/dev/null 2>&1; then
+            META="$(go version -m raw_binaries/terraform-provider-f5xc_linux_amd64)"
+            if echo "${META}" | grep -Eq '^[[:space:]]+build[[:space:]]+CGO_ENABLED=1$'; then
+              echo "::error::terraform-provider-f5xc_linux_amd64 was built with CGO_ENABLED=1"
+              exit 1
+            fi
+            if echo "${META}" | grep -Eq '^[[:space:]]+build[[:space:]]+GOAMD64=v[2-9]'; then
+              echo "::error::terraform-provider-f5xc_linux_amd64 requires GOAMD64>v1 (must be GOAMD64=v1)"
+              exit 1
+            fi
+          fi
 
       - name: Package Binaries, SBOMs, and Registry Manifest
         run: |
